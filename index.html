@@ -327,7 +327,48 @@
   .gform textarea{width:100%;border-radius:10px;border:1px solid var(--line);background:#12151b;color:var(--txt);font:inherit;font-size:14px;padding:10px 12px;box-sizing:border-box;resize:vertical}
   .gmsg{font-size:13px;margin:10px 2px 0;line-height:1.45;color:var(--dim)}
   .gmsg.bad{color:var(--bad)} .gmsg.ok{color:#8fd694}
+  .ggrid .gn2 .gvar{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--txt)}
+  .ggrid .gn2 .gvar i{display:inline-block;width:10px;height:10px;border-radius:3px}
+  .gvol td.v{min-width:120px}
+  .gvol td.v b{font-size:15px}
+  .gvol td.v small{display:block;color:var(--dim2);font-size:11px;margin-top:1px}
+  .gvol .vb{height:5px;background:#1c2029;border-radius:3px;margin-bottom:4px;overflow:hidden}
+  .gvol .vb i{display:block;height:100%;background:var(--acc)}
+  .gvol td.up{color:#8fd694;font-weight:700} .gvol td.down{color:var(--bad);font-weight:700}
+  .gvol tfoot td small{display:block}
   .gley{font-size:12px;color:var(--dim2);margin:0 2px 20px;line-height:1.5}
+  .mz{max-width:1300px}
+  .mz button,.mzlink{min-height:34px;padding:0 11px;border-radius:9px;border:1px solid var(--line);background:#1c2029;color:var(--txt);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .mz button.pel{border-color:var(--bad);color:var(--bad)}
+  .mz button:disabled{opacity:.5}
+  .mzlink{color:var(--acc)}
+  .mzdias{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+  .mzdias button.on{background:var(--accd);border-color:var(--acc);color:var(--acc)}
+  .mzdias button.mzrest{font-style:italic}
+  .mzbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .mzbar label{font-size:11px;color:var(--dim);letter-spacing:.5px;text-transform:uppercase;display:inline-flex;gap:8px;align-items:center}
+  .mzbar select{min-height:36px;border-radius:9px;border:1px solid var(--line);background:#12151b;color:var(--txt);font-size:14px;padding:0 8px}
+  .mzbar .mzsep{flex:1}
+  .mz button.mzgo{background:var(--acc);border-color:var(--acc);color:#10140a}
+  .mzdias button i{color:var(--warn);font-style:normal;margin-left:3px}
+  .mzac{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .mzcab{margin-bottom:10px}
+  .mz input[type=text],.mz input[type=url]{min-height:36px;border-radius:9px;border:1px solid var(--line);background:#12151b;color:var(--txt);font-size:14px;padding:0 10px;box-sizing:border-box}
+  .mzg{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+  .mzg input{flex:1;font-weight:700;color:var(--acc)!important;letter-spacing:.4px}
+  .mze{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#171a21}
+  .mzer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .mzer .mzn{flex:2 1 260px;font-weight:700}
+  .mzer .mzl{flex:2 1 240px}
+  .mzt{border-collapse:collapse;width:100%}
+  .mzt th{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;text-align:left;padding:3px 4px}
+  .mzt td{padding:3px 4px;border:none;text-align:left}
+  .mzt td:first-child{color:var(--dim2);width:22px;text-align:center}
+  .mzt td input{width:100%}
+  .mzt th:nth-child(3),.mzt th:nth-child(4),.mzt th:nth-child(5){width:90px}
+  .mzt th:nth-child(2){width:120px}
+  .mzt td:last-child{width:40px}
+  .mzadd{margin-top:12px}
   .stn{font-size:11px;color:var(--dim2);margin:4px 2px 0}
   .sust{margin:10px 0 0}
   .sust button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#1c2029;color:var(--txt);font-size:13px;font-weight:600}
@@ -616,11 +657,11 @@
   <div class="bar"><i id="rBar"></i></div>
 </div>
 
-<script type="application/json" id="cambiosData">[{"v": "v1.3", "f": "28/11/2026", "c": ["«ROLL» pasa a llamarse «Microciclo» en toda la app. Las hojas pueden llevar en la cabecera «MICROCICLO 1, 2…» o la antigua «ROLL 1, 2…»: se leen igual."]}, {"v": "v1.2", "f": "26/11/2026", "c": ["La sesión se titula con el día que has tocado (por ejemplo «TORSO 1»); el rótulo de la hoja con el número de día ya no sale como título.", "La lista de series del ejercicio enseña todas: las hechas, la actual resaltada y las que faltan.", "Serie: peso, reps y RIR en la misma fila, con + encima y − debajo de cada uno. El RIR también se puede escribir (número, «RP» o «Fallo»).", "Fuera la tarjeta «Toca ahora» y su cálculo: la pantalla inicial es solo la elección de día.", "La rutina entera se pone al día con una sola llamada y solo baja los días que han cambiado.", "Si alguien cambió la hoja mientras registrabas, la serie no se pierde ni se escribe en otro sitio: aparece un aviso para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y el gimnasio se guardan en el servidor: sirven en cualquier móvil.", "Autorrellenar pregunta qué día fue el entreno (hoy por defecto).", "Elegir el ROLL a mano: no deja saltarse ROLL vacíos y pide un segundo toque para abrir uno ya hecho.", "Gestor: las altas quedan en pausa hasta pulsar «Activar», que antes comprueba su hoja; botón «Comprobar su hoja» en la ficha.", "Pantalla inicial nueva: un botón por día de entrenamiento; al tocarlo se abre la sesión en el ROLL que corresponde.", "Los días se agrupan en bloques separados por el descanso, y el día ya completado en el ROLL en curso lleva un tick.", "Tipo de servicio por persona (Entreno, Dieta o Completo): la app enseña solo lo contratado.", "Gestor: ficha de cada asesorado con servicio, estado, objetivo y notas privadas, guardada en un libro central.", "Salto de carga propio de cada ejercicio: se recuerda y lo usa la sugerencia.", "EJ Alternativo: cambiar un ejercicio solo para la sesión de hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios, con alta, baja y cambio de correo.", "Dieta: los botones del día pasan a llamarse Entreno y Rest."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Gestor (solo para quien administra, en ordenador): acceso a todos los usuarios, con la rutina de cada día en tabla y las gráficas de cada ejercicio.", "Los récords y las mejores marcas cuentan solo las sesiones del gimnasio habitual.", "Autorrellenar: copia en las series sin registrar los valores del ROLL anterior del mismo gimnasio.", "Al volver a la app se vuelve a leer la hoja, por si se ha escrito en ella a mano.", "Gimnasio de hoy: se elige entre los de tu lista u «otro». Se guarda junto a la fecha del ROLL y las comparaciones usan solo sesiones del mismo gimnasio.", "Los descansos se calculan con la fecha de cada sesión guardada en la hoja.", "La pantalla inicial indica qué día y qué ROLL toca según el orden de la hoja; si se salta un día, lo propone el primero para volver al orden.", "En la lista del día, cada ejercicio muestra sus técnicas (rest pause, drop set, EMOM, mini series, parciales, cadencia) y en qué series.", "Código de colores en peso, repeticiones y RIR según el objetivo y el ROLL anterior.", "Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás.", "La sugerencia indica si toca subir, mantener o bajar, y usa la serie anterior si no hay ROLL previo.", "Pantalla de progreso y récords por ROLL, con evolución y gráfica de cada ejercicio.", "Comparar dos ROLL de un ejercicio, serie a serie.", "La sugerencia de carga propone peso y repeticiones.", "Series de aproximación antes de la primera serie.", "Calculadora de discos (20, 10, 5, 2,5 y 1,25 kg, barra de 20) y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos.", "Botones grandes en la serie y «igual que la serie anterior».", "Lista de la compra: compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Total del día de la dieta con los macros en tres casillas.", "Aviso de versión nueva con botón de actualizar y esta lista de novedades.", "Cabecera de la pantalla inicial más limpia."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con la hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con fruta y verdura.", "Tabla de equivalencias de hidratos y suplementación destacada.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
+<script type="application/json" id="cambiosData">[{"v": "v1.3", "f": "28/11/2026", "c": ["1RM estimado ajustado por RIR en toda la app, como en la pestaña RESUMEN: carga × (1 + (reps + RIR) / 30), con FALLO, RP y DS como RIR 0.", "Gestor · Gráficas: una línea por variante del ejercicio («cambio: …»), fechas en el eje y puntos huecos para otro gimnasio o descarga («descarga» en AJUSTE).", "Gestor · Volumen: series efectivas, series totales y tonelaje por grupo muscular y microciclo, con el cambio frente al anterior.", "Gestor: editor de mesociclos para asesorados. Desde su ficha, «Nuevo mesociclo» monta la rutina nueva en una hoja borrador (en blanco o partiendo de la actual): días y descansos, bloques, ejercicios con su vídeo y series con config, reps, RIR, descanso y técnica. Cada día se guarda entero; «Activar» la pone en uso y deja la anterior de archivo.", "Biblioteca de ejercicios: sale de las hojas de todos con su enlace al vídeo, y se pueden añadir más.", "«ROLL» pasa a llamarse «Microciclo» en toda la app. Las hojas pueden llevar en la cabecera «MICROCICLO 1, 2…» o la antigua «ROLL 1, 2…»: se leen igual."]}, {"v": "v1.2", "f": "26/11/2026", "c": ["La sesión se titula con el día que has tocado (por ejemplo «TORSO 1»); el rótulo de la hoja con el número de día ya no sale como título.", "La lista de series del ejercicio enseña todas: las hechas, la actual resaltada y las que faltan.", "Serie: peso, reps y RIR en la misma fila, con + encima y − debajo de cada uno. El RIR también se puede escribir (número, «RP» o «Fallo»).", "Fuera la tarjeta «Toca ahora» y su cálculo: la pantalla inicial es solo la elección de día.", "La rutina entera se pone al día con una sola llamada y solo baja los días que han cambiado.", "Si alguien cambió la hoja mientras registrabas, la serie no se pierde ni se escribe en otro sitio: aparece un aviso para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y el gimnasio se guardan en el servidor: sirven en cualquier móvil.", "Autorrellenar pregunta qué día fue el entreno (hoy por defecto).", "Elegir el ROLL a mano: no deja saltarse ROLL vacíos y pide un segundo toque para abrir uno ya hecho.", "Gestor: las altas quedan en pausa hasta pulsar «Activar», que antes comprueba su hoja; botón «Comprobar su hoja» en la ficha.", "Pantalla inicial nueva: un botón por día de entrenamiento; al tocarlo se abre la sesión en el ROLL que corresponde.", "Los días se agrupan en bloques separados por el descanso, y el día ya completado en el ROLL en curso lleva un tick.", "Tipo de servicio por persona (Entreno, Dieta o Completo): la app enseña solo lo contratado.", "Gestor: ficha de cada asesorado con servicio, estado, objetivo y notas privadas, guardada en un libro central.", "Salto de carga propio de cada ejercicio: se recuerda y lo usa la sugerencia.", "EJ Alternativo: cambiar un ejercicio solo para la sesión de hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios, con alta, baja y cambio de correo.", "Dieta: los botones del día pasan a llamarse Entreno y Rest."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Gestor (solo para quien administra, en ordenador): acceso a todos los usuarios, con la rutina de cada día en tabla y las gráficas de cada ejercicio.", "Los récords y las mejores marcas cuentan solo las sesiones del gimnasio habitual.", "Autorrellenar: copia en las series sin registrar los valores del ROLL anterior del mismo gimnasio.", "Al volver a la app se vuelve a leer la hoja, por si se ha escrito en ella a mano.", "Gimnasio de hoy: se elige entre los de tu lista u «otro». Se guarda junto a la fecha del ROLL y las comparaciones usan solo sesiones del mismo gimnasio.", "Los descansos se calculan con la fecha de cada sesión guardada en la hoja.", "La pantalla inicial indica qué día y qué ROLL toca según el orden de la hoja; si se salta un día, lo propone el primero para volver al orden.", "En la lista del día, cada ejercicio muestra sus técnicas (rest pause, drop set, EMOM, mini series, parciales, cadencia) y en qué series.", "Código de colores en peso, repeticiones y RIR según el objetivo y el ROLL anterior.", "Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás.", "La sugerencia indica si toca subir, mantener o bajar, y usa la serie anterior si no hay ROLL previo.", "Pantalla de progreso y récords por ROLL, con evolución y gráfica de cada ejercicio.", "Comparar dos ROLL de un ejercicio, serie a serie.", "La sugerencia de carga propone peso y repeticiones.", "Series de aproximación antes de la primera serie.", "Calculadora de discos (20, 10, 5, 2,5 y 1,25 kg, barra de 20) y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos.", "Botones grandes en la serie y «igual que la serie anterior».", "Lista de la compra: compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Total del día de la dieta con los macros en tres casillas.", "Aviso de versión nueva con botón de actualizar y esta lista de novedades.", "Cabecera de la pantalla inicial más limpia."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con la hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con fruta y verdura.", "Tabla de equivalencias de hidratos y suplementación destacada.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.3';
-const BUILD=12;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=15;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -2086,7 +2127,7 @@ function renderCmp(e){
   const sel=(id,v)=>'<select id="'+id+'">'+rolls.map(n=>'<option value="'+n+'"'+(n===v?' selected':'')+'>Microciclo '+n+'</option>').join('')+'</select>';
   let ta=0, tb=0;
   const filas=e.sets.map((s,i)=>{
-    const a=s.hist[cmpA-1], b=s.hist[cmpB-1], va=setNum(a), vb=setNum(b);
+    const a=s.hist[cmpA-1], b=s.hist[cmpB-1], va=setNum(a,s), vb=setNum(b,s);
     const tx=c=>(hasVal(c.w)||hasVal(c.r))?esc(pesoTxt(c.w))+' × '+esc(c.r):'—';
     let d='—', cl='flat';
     if(va&&vb){
@@ -2095,7 +2136,7 @@ function renderCmp(e){
       if(dw) p.push((dw>0?'+':'−')+numfmt(Math.abs(dw))+' kg');
       if(dr) p.push((dr>0?'+':'−')+Math.abs(dr)+' rep');
       d=p.length?p.join(' · '):'igual';
-      const x=e1rm(va.w,va.r)-e1rm(vb.w,vb.r); cl=x>0.01?'up':(x<-0.01?'down':'flat');
+      const x=e1rm(va.w,va.r,va.rir)-e1rm(vb.w,vb.r,vb.rir); cl=x>0.01?'up':(x<-0.01?'down':'flat');
     }
     return '<tr><td>'+(i+1)+'</td><td>'+tx(a)+'</td><td>'+tx(b)+'</td><td class="'+cl+'">'+d+'</td></tr>';
   }).join('');
@@ -2109,19 +2150,27 @@ function renderCmp(e){
 
 /* ============ PROGRESO ============ */
 /* Todo sale de lo que ya hay en la hoja (los microciclos de cada día). No se guarda nada nuevo. */
-const e1rm=(w,r)=>w*(1+r/30);                       // Epley
-function setNum(c){
+/* 1RM estimado ajustado por RIR, el mismo criterio que la pestaña RESUMEN:
+   carga × (1 + (reps + RIR) / 30). FALLO, RP, RPP y DS cuentan como RIR 0. */
+const e1rm=(w,r,rir)=>w*(1+(r+(rir||0))/30);
+/* RIR de una serie para el 1RM: el apuntado; si no hay, el objetivo de la fila */
+function rirDe(c,s){
+  const t=String(c&&hasVal(c.rir)?c.rir:(s?s.rir:'')).toUpperCase().replace(',','.');
+  if(/FALLO|RPP|\bRP\b|\bDS\b|DROP/.test(t)) return 0;
+  const v=parseFloat(t); return isNaN(v)||v<0?0:Math.min(v,5);
+}
+function setNum(c,s){
   if(!c) return null;
   // series por tiempo (90s, 2 min): no son repeticiones, no entran en el 1RM
   if(/\d\s*(s|seg|min|'|")/i.test(String(c.r||''))) return null;
   const w=numDe(c.w), r=parseInt(c.r);
-  return (w===null||w<=0||isNaN(r)||r<1)?null:{w:w,r:r};
+  return (w===null||w<=0||isNaN(r)||r<1)?null:{w:w,r:r,rir:rirDe(c,s)};
 }
 /* Mejor serie del ejercicio en el Microciclo n (la de mayor 1RM estimado) */
 function mejorDe(e,n,fu){
   let m=null; if((fu&&fu[n])||sustRoll(e,n)) return null;
-  e.sets.forEach(s=>{ const v=setNum(s.hist[n-1]); if(!v) return;
-    const x=e1rm(v.w,v.r); if(!m||x>m.x) m={x:x,w:v.w,r:v.r,n:n}; });
+  e.sets.forEach(s=>{ const v=setNum(s.hist[n-1],s); if(!v) return;
+    const x=e1rm(v.w,v.r,v.rir); if(!m||x>m.x) m={x:x,w:v.w,r:v.r,rir:v.rir,n:n}; });
   return m;
 }
 /* Récord de la serie s en el Microciclo n frente a los microciclos anteriores (misma regla que recordDe) */
@@ -2252,6 +2301,7 @@ async function goGest(){
 }
 async function gestAbre(p){
   if(!p) return;
+  if(MZ){ mzGuardaLocal(); MZ=null; }
   $('gUsr').classList.remove('on'); gestUmsg=null; gestBaja=''; gestEdita='';
   gestP=p; gestPid=p.id; gestDat=null; gestDe=p.id;
   days[p.id]=(p.dias||[]).filter(t=>t&&!NODAY.test(t));
@@ -2275,6 +2325,7 @@ function salGest(){ gestPid=''; $('vGest').classList.add('hide'); document.body.
         aquí solo se pide y se pinta. ---- */
 let gestU=null, gestUmsg=null, gestBaja='', gestEdita='';   // (los dos últimos ya no se usan)
 async function gestUsuarios(recarga){
+  if(MZ){ mzGuardaLocal(); MZ=null; }
   $('gModo').innerHTML=''; $('gDias').innerHTML=''; $('sub').textContent='Usuarios';
   [...$('gProf').children].forEach(b=>b.classList.remove('on'));
   $('gUsr').classList.add('on');
@@ -2318,7 +2369,8 @@ function pintaUsuarios(){
       +(F.fijo?'':'<div class="chk" style="grid-column:1/-1"><input type="checkbox" id="gfCom"'+(/^s/i.test(F.compartida)?' checked':'')+'><span>Compartir su hoja de cálculo con su correo (no hace falta para usar la app)</span></div>')
       +'<div><button class="go2" id="gfOk">Guardar ficha</button></div>'
       +(F.fijo?'':'<div><button class="go2" id="gfChk">Comprobar su hoja</button></div>'
-        +(F.estado==='pausa'?'<div><button class="go2 go3" id="gfAct">Activar</button></div>':''))
+        +(F.estado==='pausa'?'<div><button class="go2 go3" id="gfAct">Activar</button></div>':'')
+        +(F.estado!=='baja'?'<div><button id="gfMeso">Nuevo mesociclo</button></div>':''))
       +'</div>'
       +(F.fijo?'':'<div class="gmsg" id="gfChkR">'+(F.estado==='pausa'?'En pausa: todavía no puede entrar. «Activar» comprueba antes su hoja.':'')+'</div>')
       +(F.fijo?'<div class="gmsg">Usuario fijo: su correo y su acceso se cambian en el script. Aquí se guardan su servicio y tus notas.</div>':'')
@@ -2357,6 +2409,7 @@ function pintaUsuarios(){
       await gestRefresca(); gestUsuarios();
     };
     const pinta=(r,cab)=>{ const c=$('gfChkR'); if(c) c.innerHTML=cab+(r.lineas.length?'<br>'+r.lineas.map(esc).join('<br>'):''); };
+    if($('gfMeso')) $('gfMeso').onclick=()=>mesoAbre(F);
     if($('gfChk')) $('gfChk').onclick=async()=>{
       const b=$('gfChk'); b.disabled=true; b.textContent='Comprobando…';
       try{ const r=await compruebaHoja(F); pinta(r,r.ok?'<b>La hoja está bien</b>: la app la sabe leer.':'<b>La hoja tiene problemas</b>:'); }
@@ -2415,6 +2468,246 @@ async function compruebaHoja(F){
   }
   return {ok:ok,lineas:lineas};
 }
+/* ============ EDITOR DE MESOCICLOS (gestor, solo asesorados) ============
+   El mesociclo nuevo se monta en una hoja borrador; el asesorado sigue con la
+   suya hasta «Activar». Cada día se guarda entero. Lo que aún no se ha
+   guardado se queda en este ordenador (MESOK) por si se cierra la pestaña. */
+const MESOK='tracker.meso.v1';
+let MZ=null;
+const mzId=()=>MZ&&MZ.F?MZ.F.id:'';
+const mzSerie=s=>({cfg:String((s&&s.cfg)||''),reps:String((s&&s.reps)||''),rir:String((s&&s.rir)||''),desc:String((s&&s.desc)||''),notas:String((s&&s.notas)||'')});
+const mzCopia=d=>({nombre:d.nombre,antes:d.antes||'',titulo:d.titulo||'',sucio:!!d.sucio,
+  filas:(d.filas||[]).map(f=>f.t==='g'?{t:'g',txt:String(f.txt||'')}:{t:'e',ej:String(f.ej||''),link:String(f.link||''),series:(f.series||[]).map(mzSerie)})});
+const esDescanso=n=>/^DESCANSO/i.test(String(n||'').trim());
+function mzGuardaLocal(){
+  try{ const all=JSON.parse(localStorage.getItem(MESOK)||'{}')||{};
+    if(MZ&&MZ.b){ const s=MZ.dias.filter(d=>d.sucio); if(s.length) all[mzId()]={hoja:MZ.b.hoja,dias:MZ.dias.map(mzCopia),sel:MZ.sel}; else delete all[mzId()]; }
+    localStorage.setItem(MESOK,JSON.stringify(all)); }catch(e){}
+}
+function mzOlvidaLocal(id){ try{ const all=JSON.parse(localStorage.getItem(MESOK)||'{}')||{}; delete all[id]; localStorage.setItem(MESOK,JSON.stringify(all)); }catch(e){} }
+async function mesoAbre(F){
+  MZ={F:F,b:null,dias:[],sel:0,bib:(MZ&&MZ.bib)||null,msg:null,confirma:''};
+  $('sub').textContent='Mesociclo nuevo · '+F.nombre;
+  $('gBody').innerHTML='<div class="msg">Buscando su borrador…</div>';
+  if(!MZ.bib) api({action:'g_biblio'},120000).then(r=>{ if(MZ){ MZ.bib=r.lista||[]; mzDatalist(); } }).catch(()=>{});
+  let r;
+  try{ r=await api({action:'g_meso_lee',id:F.id},90000); }
+  catch(e){ $('gBody').innerHTML='<div class="msg bad">No he podido leer el borrador: '+esc((e&&e.message)||e)+'.</div>'+mzVolverBtn(); mzVolverOn(); return; }
+  if(!MZ||MZ.F.id!==F.id) return;
+  mzCarga(r);
+  pintaMeso();
+}
+function mzCarga(r){
+  MZ.b=r.borrador||null;
+  MZ.dias=(r.dias||[]).map(d=>mzCopia(Object.assign({},d,{antes:d.nombre})));
+  if(MZ.b){
+    try{ const loc=(JSON.parse(localStorage.getItem(MESOK)||'{}')||{})[mzId()];
+      if(loc&&loc.hoja===MZ.b.hoja&&loc.dias){
+        // lo que quedó sin guardar en este ordenador manda sobre lo del borrador
+        const srv={}; MZ.dias.forEach(d=>srv[d.antes]=d);
+        MZ.dias=loc.dias.filter(d=>d.sucio||srv[d.antes]).map(d=>d.sucio?mzCopia(d):srv[d.antes]);
+        Object.keys(srv).forEach(k=>{ if(!MZ.dias.some(d=>d.antes===k)) MZ.dias.push(srv[k]); });
+        MZ.sel=Math.min(loc.sel||0,Math.max(0,MZ.dias.length-1));
+        if(MZ.dias.some(d=>d.sucio)) MZ.msg=['ok','He recuperado los cambios sin guardar que dejaste en este ordenador.'];
+      }
+    }catch(e){}
+  } else mzOlvidaLocal(mzId());
+  if(MZ.sel>=MZ.dias.length) MZ.sel=0;
+}
+const mzVolverBtn=()=>'<div class="gform" style="margin-top:12px"><div><button id="mzVolver">Volver a la ficha</button></div></div>';
+function mzVolverOn(){ const b=$('mzVolver'); if(b) b.onclick=()=>{ mzGuardaLocal(); const id=mzId(); MZ=null; gestFicha=id; gestUsuarios(false); }; }
+function mzDatalist(){
+  let dl=$('mzBib'); if(!dl){ dl=document.createElement('datalist'); dl.id='mzBib'; document.body.appendChild(dl); }
+  dl.innerHTML=((MZ&&MZ.bib)||[]).map(x=>'<option value="'+esc(x.n)+'">'+esc((x.g?x.g+' · ':'')+(x.l?'con vídeo':'sin vídeo'))+'</option>').join('');
+}
+const mzBibDe=n=>{ const k=String(n||'').trim().toLowerCase(); return ((MZ&&MZ.bib)||[]).find(x=>x.n.toLowerCase()===k)||null; };
+function pintaMeso(){
+  if(!MZ) return;
+  mzDatalist();
+  const F=MZ.F, msg=MZ.msg?'<div class="gmsg '+MZ.msg[0]+'" id="mzMsg">'+MZ.msg[1]+'</div>':'';
+  if(!MZ.b){
+    $('gBody').innerHTML='<div class="gu"><div class="card"><div class="lab">Mesociclo nuevo de '+esc(F.nombre)+'</div>'
+      +'<div class="gmsg" style="margin:0 0 12px">Se crea una hoja borrador aparte, con su LEYENDA y su dieta. '+esc(F.nombre)+' sigue con su rutina de ahora hasta que pulses «Activar».</div>'
+      +'<div class="gform"><div><label>Empezar</label><select id="mzDesde"><option value="actual">Desde su rutina actual</option><option value="blanco">En blanco</option></select></div>'
+      +'<div><label>Microciclos</label><select id="mzMicro">'+Array.from({length:12},(_,i)=>'<option'+(i+1===6?' selected':'')+'>'+(i+1)+'</option>').join('')+'</select></div>'
+      +'<div><button class="go2" id="mzCrea">Crear borrador</button></div></div>'+msg+'</div>'+mzVolverBtn()+'</div>';
+    mzVolverOn();
+    $('mzCrea').onclick=async()=>{
+      const b=$('mzCrea'); b.disabled=true; b.textContent='Creando el borrador…';
+      try{
+        await api({action:'g_meso_nuevo',id:F.id,micro:+$('mzMicro').value,desde:$('mzDesde').value},300000);
+        mzCarga(await api({action:'g_meso_lee',id:F.id},120000)); MZ.msg=['ok','Borrador creado.'];
+      }catch(e){ MZ.msg=['bad','No se ha podido crear: '+esc((e&&e.message)||e)+'.']; }
+      pintaMeso();
+    };
+    return;
+  }
+  const D=MZ.dias[MZ.sel]||null, url='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(MZ.b.hoja)+'/edit';
+  const conf=k=>MZ.confirma===k;
+  let h='<div class="mz"><div class="card"><div class="lab">Mesociclo nuevo de '+esc(F.nombre)+' · borrador</div>'
+    +'<div class="mzbar"><label>Microciclos <select id="mzMicro">'+Array.from({length:12},(_,i)=>'<option'+(i+1===MZ.b.micro?' selected':'')+'>'+(i+1)+'</option>').join('')+'</select></label>'
+    +'<button id="mzChk">Comprobar</button>'
+    +'<button class="mzgo" id="mzAct">'+(conf('act')?'Pulsa otra vez para activar':'Activar')+'</button>'
+    +'<a class="mzlink" href="'+url+'" target="_blank" rel="noopener">Abrir el borrador</a>'
+    +'<span class="mzsep"></span><button id="mzDes" class="'+(conf('des')?'pel':'')+'">'+(conf('des')?'Pulsa otra vez: a la papelera':'Descartar borrador')+'</button></div>'
+    +msg+'</div>'
+    +'<div class="mzdias">'+MZ.dias.map((d,i)=>'<button class="'+(i===MZ.sel?'on':'')+(esDescanso(d.nombre)?' mzrest':'')+'" data-i="'+i+'">'+esc(d.nombre||'(sin nombre)')+(d.sucio?' <i>•</i>':'')+'</button>').join('')
+    +'<button data-nuevo="dia">+ Día</button><button data-nuevo="descanso">+ Descanso</button></div>';
+  if(D){
+    h+='<div class="card"><div class="gform mzcab"><div><label>Pestaña</label><input type="text" id="mzNom" maxlength="60" value="'+esc(D.nombre)+'"></div>'
+      +'<div style="grid-column:span 2"><label>Título (fila 1)</label><input type="text" id="mzTit" maxlength="120" value="'+esc(D.titulo)+'" placeholder="DIA 1 · ESPALDA · BÍCEPS"></div>'
+      +'<div class="mzac"><button data-mv="-1" title="Mover a la izquierda">◀</button><button data-mv="1" title="Mover a la derecha">▶</button>'
+      +'<button data-quita="1" class="'+(conf('quita')?'pel':'')+'">'+(conf('quita')?'¿Seguro?':'Quitar día')+'</button></div></div>';
+    if(esDescanso(D.nombre)&&!D.filas.length) h+='<div class="gmsg">Día de descanso. Puede ir vacío o llevar algo suave (abdomen, cardio): añádelo abajo.</div>';
+    D.filas.forEach((f,i)=>{
+      const mv='<span class="mzac"><button data-up="'+i+'" title="Subir">↑</button><button data-dn="'+i+'" title="Bajar">↓</button><button data-del="'+i+'" title="Quitar">✕</button></span>';
+      if(f.t==='g'){ h+='<div class="mzg"><input type="text" data-g="'+i+'" maxlength="200" value="'+esc(f.txt)+'" placeholder="BLOQUE · por ejemplo DORSAL — nota para todo el bloque">'+mv+'</div>'; return; }
+      const bb=mzBibDe(f.ej), guardable=f.ej.trim()&&(!bb||(f.link&&bb.l!==f.link));
+      h+='<div class="mze"><div class="mzer"><input type="text" class="mzn" data-ej="'+i+'" list="mzBib" maxlength="120" value="'+esc(f.ej)+'" placeholder="Ejercicio (empieza a escribir para buscar)">'
+        +'<input type="url" class="mzl" data-ln="'+i+'" maxlength="500" value="'+esc(f.link)+'" placeholder="Enlace al vídeo (opcional)">'
+        +(f.link&&/^https?:\/\//i.test(f.link)?'<a class="mzlink" href="'+esc(f.link)+'" target="_blank" rel="noopener">ver</a>':'')
+        +(guardable?'<button data-bib="'+i+'" title="Guardar en la biblioteca">★ Biblioteca</button>':'')+mv+'</div>'
+        +'<table class="mzt"><thead><tr><th>#</th><th>Config</th><th>Reps</th><th>RIR</th><th>Descanso</th><th>Notas / técnica</th><th></th></tr></thead><tbody>'
+        +f.series.map((s,j)=>'<tr><td>'+(j+1)+'</td>'+['cfg','reps','rir','desc','notas'].map(k=>'<td><input type="text" data-s="'+i+'|'+j+'|'+k+'" value="'+esc(s[k])+'" maxlength="'+(k==='notas'?500:k==='cfg'?60:20)+'"'
+          +'></td>').join('')
+          +'<td><button data-sdel="'+i+'|'+j+'" title="Quitar serie">✕</button></td></tr>').join('')
+        +'</tbody></table><div class="mzac"><button data-sadd="'+i+'">+ Serie</button></div></div>';
+    });
+    h+='<div class="mzac mzadd"><button data-add="g">+ Bloque</button><button data-add="e">+ Ejercicio</button></div>'
+      +'<div class="gform" style="margin-top:12px"><div><button class="go2" id="mzSave">'+(D.sucio||!D.antes?'Guardar día':'Guardado')+'</button></div></div>'
+      +'<div class="gmsg" id="mzDmsg"></div></div>';
+  } else h+='<div class="card"><div class="gmsg">El borrador no tiene días todavía. Pulsa «+ Día».</div></div>';
+  h+=mzVolverBtn()+'<div class="gley">Cada día se guarda entero en el borrador. Reps, RIR o descanso: cada serie necesita al menos uno. '
+    +'Lo que no has guardado se queda en este ordenador. «Activar» copia la LEYENDA y la dieta que tenga en ese momento, cambia su ficha a la hoja nueva y deja la antigua de archivo.</div></div>';
+  $('gBody').innerHTML=h;
+  mzVolverOn(); mzEventos();
+}
+function mzSucio(){ const D=MZ.dias[MZ.sel]; if(!D) return; if(!D.sucio){ D.sucio=true; const b=$('mzSave'); if(b) b.textContent='Guardar día';
+  const c=document.querySelector('.mzdias button.on'); if(c&&!c.querySelector('i')) c.insertAdjacentHTML('beforeend',' <i>•</i>'); } mzGuardaLocal(); }
+function mzEventos(){
+  const B=$('gBody'), D=MZ.dias[MZ.sel], Q=s=>[...B.querySelectorAll(s)];
+  const re=()=>{ MZ.confirma=''; pintaMeso(); };
+  Q('.mzdias [data-i]').forEach(b=>b.onclick=()=>{ MZ.sel=+b.dataset.i; MZ.msg=null; re(); });
+  Q('.mzdias [data-nuevo]').forEach(b=>b.onclick=()=>{
+    const rest=b.dataset.nuevo==='descanso', base=rest?'DESCANSO ':'DIA ';
+    let k=1; while(MZ.dias.some(d=>d.nombre.toUpperCase()===base+k)) k++;
+    MZ.dias.push({nombre:base+k,antes:'',titulo:rest?'DESCANSO':'',sucio:true,filas:rest?[]:[{t:'e',ej:'',link:'',series:[mzSerie({desc:'2 min'})]}]});
+    MZ.sel=MZ.dias.length-1; MZ.msg=null; mzGuardaLocal(); re(); });
+  const mm=$('mzMicro'); if(mm) mm.onchange=async()=>{
+    const n=+mm.value; mm.disabled=true; MZ.msg=['ok','Rehaciendo los días con '+n+' microciclos…']; pintaMeso();
+    try{ const r=await api({action:'g_meso_micro',id:mzId(),micro:n},300000); MZ.b=r.borrador; MZ.msg=['ok','Ahora lleva '+MZ.b.micro+' microciclos.']; }
+    catch(e){ MZ.msg=['bad','No se ha podido cambiar: '+esc((e&&e.message)||e)+'.']; }
+    pintaMeso(); };
+  if($('mzChk')) $('mzChk').onclick=async()=>{ const b=$('mzChk'); b.disabled=true; b.textContent='Comprobando…'; MZ.msg=await mzComprueba(); re(); };
+  if($('mzAct')) $('mzAct').onclick=async()=>{
+    if(MZ.dias.some(d=>d.sucio)){ MZ.msg=['bad','Antes guarda los días con cambios (los marcados con •).']; re(); return; }
+    if(MZ.confirma!=='act'){ MZ.confirma='act'; pintaMeso(); return; }
+    const b=$('mzAct'); b.disabled=true; b.textContent='Activando…';
+    try{
+      const r=await api({action:'g_meso_activa',id:mzId()},300000);
+      const id=mzId(), nom=MZ.F.nombre; mzOlvidaLocal(id); MZ=null;
+      gestUmsg=['ok','<b>Mesociclo nuevo activado</b> para '+esc(nom)+'. Su app lo verá al abrirla. La hoja anterior queda de archivo. '
+        +'<a href="https://docs.google.com/spreadsheets/d/'+encodeURIComponent(r.hoja)+'/edit" target="_blank" rel="noopener" style="color:var(--acc)">Abrir su hoja nueva</a>'];
+      gestFicha=id; delete gestLey[id]; await gestRefresca(); gestUsuarios(); return;
+    }catch(e){
+      const val=e&&e.datos&&e.datos.validacion;
+      MZ.msg=['bad',val?'<b>No se activa</b>: el borrador tiene errores.<br>'+(val.errores||[]).slice(0,10).map(x=>esc((x.pestana?x.pestana+' ':'')+(x.celda?x.celda+': ':'')+x.mensaje)).join('<br>')
+        :'No se ha podido activar: '+esc((e&&e.message)||e)+'.'];
+    }
+    re(); };
+  if($('mzDes')) $('mzDes').onclick=async()=>{
+    if(MZ.confirma!=='des'){ MZ.confirma='des'; pintaMeso(); return; }
+    try{ const r=await api({action:'g_meso_descarta',id:mzId(),seguro:'DESCARTAR'},60000); mzOlvidaLocal(mzId()); MZ.b=null; MZ.dias=[];
+      MZ.msg=['ok',r.papelera===false?'Borrador descartado. No he podido mandarlo a la papelera: lo he renombrado «DESCARTADO · …» para que lo borres tú en Drive.':'Borrador descartado: está en la papelera de tu Drive.']; }
+    catch(e){ MZ.msg=['bad','No se ha podido descartar: '+esc((e&&e.message)||e)+'.']; }
+    re(); };
+  if(!D) return;
+  $('mzNom').oninput=e=>{ D.nombre=e.target.value; mzSucio(); };
+  $('mzNom').onchange=()=>re();
+  $('mzTit').oninput=e=>{ D.titulo=e.target.value; mzSucio(); };
+  Q('[data-mv]').forEach(b=>b.onclick=async()=>{
+    const j=MZ.sel+(+b.dataset.mv); if(j<0||j>=MZ.dias.length) return;
+    const x=MZ.dias.splice(MZ.sel,1)[0]; MZ.dias.splice(j,0,x); MZ.sel=j; mzGuardaLocal(); re();
+    await mzOrden(); });
+  Q('[data-quita]').forEach(b=>b.onclick=async()=>{
+    if(MZ.confirma!=='quita'){ MZ.confirma='quita'; pintaMeso(); return; }
+    try{ if(D.antes) await api({action:'g_meso_quita',id:mzId(),nombre:D.antes},60000);
+      MZ.dias.splice(MZ.sel,1); MZ.sel=Math.max(0,MZ.sel-1); MZ.msg=['ok','Día quitado.']; mzGuardaLocal(); }
+    catch(e){ MZ.msg=['bad','No se ha podido quitar: '+esc((e&&e.message)||e)+'.']; }
+    re(); });
+  Q('[data-g]').forEach(x=>x.oninput=()=>{ D.filas[+x.dataset.g].txt=x.value; mzSucio(); });
+  Q('[data-ej]').forEach(x=>{
+    x.oninput=()=>{ const f=D.filas[+x.dataset.ej]; f.ej=x.value; mzSucio(); };
+    x.onchange=()=>{ const f=D.filas[+x.dataset.ej], bb=mzBibDe(f.ej); if(bb){ f.ej=bb.n; if(!f.link&&bb.l) f.link=bb.l; } mzSucio(); re(); };
+  });
+  Q('[data-ln]').forEach(x=>{ x.oninput=()=>{ D.filas[+x.dataset.ln].link=x.value.trim(); mzSucio(); }; x.onchange=()=>re(); });
+  Q('[data-s]').forEach(x=>x.oninput=()=>{ const p=x.dataset.s.split('|'); D.filas[+p[0]].series[+p[1]][p[2]]=x.value; mzSucio(); });
+  Q('[data-sadd]').forEach(b=>b.onclick=()=>{ const f=D.filas[+b.dataset.sadd], u=f.series[f.series.length-1]; f.series.push(mzSerie(u?Object.assign({},u,{notas:''}):{desc:'2 min'})); mzSucio(); re(); });
+  Q('[data-sdel]').forEach(b=>b.onclick=()=>{ const p=b.dataset.sdel.split('|'), f=D.filas[+p[0]]; f.series.splice(+p[1],1); if(!f.series.length) D.filas.splice(+p[0],1); mzSucio(); re(); });
+  const mueve=(i,k)=>{ const j=i+k; if(j<0||j>=D.filas.length) return; const x=D.filas.splice(i,1)[0]; D.filas.splice(j,0,x); mzSucio(); re(); };
+  Q('[data-up]').forEach(b=>b.onclick=()=>mueve(+b.dataset.up,-1));
+  Q('[data-dn]').forEach(b=>b.onclick=()=>mueve(+b.dataset.dn,1));
+  Q('[data-del]').forEach(b=>b.onclick=()=>{ D.filas.splice(+b.dataset.del,1); mzSucio(); re(); });
+  Q('[data-add]').forEach(b=>b.onclick=()=>{ D.filas.push(b.dataset.add==='g'?{t:'g',txt:''}:{t:'e',ej:'',link:'',series:[mzSerie({desc:'2 min'})]}); mzSucio(); re();
+    const ins=B.querySelectorAll(b.dataset.add==='g'?'[data-g]':'[data-ej]'); if(ins.length) ins[ins.length-1].focus(); });
+  Q('[data-bib]').forEach(b=>b.onclick=async()=>{
+    const f=D.filas[+b.dataset.bib]; let g=''; for(let k=+b.dataset.bib;k>=0;k--) if(D.filas[k].t==='g'){ g=D.filas[k].txt.split(/\s+[—–-]\s+/)[0]; break; }
+    b.disabled=true;
+    try{ await api({action:'g_biblio_pon',nombre:f.ej.trim(),enlace:f.link,grupo:g},60000);
+      const bb=mzBibDe(f.ej); if(bb){ bb.l=f.link||bb.l; } else (MZ.bib=MZ.bib||[]).push({n:f.ej.trim(),l:f.link,g:g,de:['biblioteca']});
+      MZ.msg=['ok','«'+esc(f.ej.trim())+'» guardado en la biblioteca.']; }
+    catch(e){ MZ.msg=['bad','No se ha podido guardar en la biblioteca: '+esc((e&&e.message)||e)+'.']; }
+    re(); });
+  $('mzSave').onclick=()=>mzGuardaDia();
+}
+/* Comprueba el día antes de mandarlo: lo mismo que exige el script */
+function mzErrores(D){
+  const er=[], n=String(D.nombre||'').trim();
+  if(!n) er.push('Falta el nombre de la pestaña.');
+  else if(NODAY.test(n)||/^_/.test(n)) er.push('«'+n+'» no vale como nombre de día.');
+  if(MZ.dias.some(d=>d!==D&&String(d.nombre||'').trim().toUpperCase()===n.toUpperCase())) er.push('Ya hay otro día que se llama «'+n+'».');
+  const ejs=D.filas.filter(f=>f.t==='e');
+  if(!ejs.length&&!esDescanso(n)) er.push('El día no tiene ejercicios.');
+  ejs.forEach((f,i)=>{ const nm=f.ej.trim()||('ejercicio '+(i+1));
+    if(!f.ej.trim()) er.push('Hay un ejercicio sin nombre.');
+    if(f.link.trim()&&!/^https?:\/\/\S+$/i.test(f.link.trim())) er.push(nm+': el enlace debe empezar por https://');
+    if(!f.series.length) er.push(nm+': no tiene series.');
+    f.series.forEach((s,j)=>{ if(!s.reps.trim()&&!s.rir.trim()&&!s.desc.trim()) er.push(nm+' · serie '+(j+1)+': pon reps, RIR o descanso.'); }); });
+  return er;
+}
+async function mzGuardaDia(){
+  const D=MZ.dias[MZ.sel], m=$('mzDmsg'); if(!D) return;
+  const er=mzErrores(D);
+  if(er.length){ m.className='gmsg bad'; m.innerHTML=er.slice(0,8).map(esc).join('<br>'); return; }
+  const b=$('mzSave'); b.disabled=true; b.textContent='Guardando…';
+  const dia={nombre:D.nombre.trim(),titulo:D.titulo.trim(),filas:D.filas.filter(f=>f.t==='e'||f.txt.trim())};
+  try{
+    const r=await api({action:'g_meso_dia',id:mzId(),antes:D.antes||undefined,dia:dia},180000);
+    const nuevo=!D.antes;
+    Object.assign(D,mzCopia(Object.assign({},r.dia,{antes:r.dia.nombre})),{sucio:false});
+    mzGuardaLocal(); MZ.msg=['ok','«'+esc(D.nombre)+'» guardado.']; MZ.confirma='';
+    if(nuevo) await mzOrden(true);
+  }catch(e){ MZ.msg=['bad','No se ha podido guardar «'+esc(D.nombre)+'»: '+esc((e&&e.message)||e)+'.']; }
+  pintaMeso();
+}
+/* Lleva al borrador el orden de los días ya guardados */
+async function mzOrden(silencio){
+  const orden=MZ.dias.filter(d=>d.antes).map(d=>d.antes);
+  if(orden.length<2) return;
+  try{ await api({action:'g_meso_orden',id:mzId(),orden:orden},60000); }
+  catch(e){ if(!silencio){ MZ.msg=['bad','No he podido cambiar el orden en el borrador: '+esc((e&&e.message)||e)+'.']; pintaMeso(); } }
+}
+async function mzComprueba(){
+  const lineas=[]; let ok=true;
+  if(MZ.dias.some(d=>d.sucio)) lineas.push('· Hay días sin guardar: no cuentan hasta que los guardes.');
+  try{
+    const v=await api({action:'g_meso_valida',id:mzId()},90000);
+    (v.errores||[]).forEach(x=>{ ok=false; lineas.push('✗ '+(x.pestana?x.pestana+' ':'')+(x.celda?x.celda+': ':'')+x.mensaje); });
+    (v.avisos||[]).forEach(x=>lineas.push('· '+(x.pestana?x.pestana+': ':'')+x.mensaje));
+  }catch(e){ return ['bad','No se ha podido comprobar: '+esc((e&&e.message)||e)+'.']; }
+  if(!MZ.dias.some(d=>esDescanso(d.nombre))) lineas.push('· Sin días de descanso: la app colocará los descansos con la línea «Split» de la LEYENDA.');
+  return [ok?'ok':'bad',(ok?'<b>El borrador está bien</b>: se puede activar.':'<b>El borrador tiene problemas</b>:')+(lineas.length?'<br>'+lineas.map(esc).join('<br>'):'')];
+}
 /* Vuelve a pedir la lista de perfiles del gestor (tras un alta o una baja) */
 async function gestRefresca(){
   try{
@@ -2440,12 +2733,13 @@ function renderGest(){
   const D=gestDat||[];
   if(!D.length){ $('gBody').innerHTML='<div class="msg">'+(servicioDe(gestP)==='dieta'?'Este usuario solo tiene dieta.':'No he podido leer ningún día de este usuario.')+'</div>'
     +'<button class="bigbtn" style="max-width:320px" onclick="goDieta(\'gest\',gestP)">Ver su dieta</button>'; return; }
-  $('gModo').innerHTML=[['tabla','Rutina'],['graf','Gráficas'],['dieta','Dieta']].filter(m=>m[0]!=='dieta'||servicioDe(gestP)!=='entreno').map(m=>'<button class="'+(gestModo===m[0]?'on':'')+'" data-m="'+m[0]+'">'+m[1]+'</button>').join('');
+  $('gModo').innerHTML=[['tabla','Rutina'],['graf','Gráficas'],['vol','Volumen'],['dieta','Dieta']].filter(m=>m[0]!=='dieta'||servicioDe(gestP)!=='entreno').map(m=>'<button class="'+(gestModo===m[0]?'on':'')+'" data-m="'+m[0]+'">'+m[1]+'</button>').join('');
   [...$('gModo').children].forEach(b=>b.onclick=()=>{
     if(b.dataset.m==='dieta'){ goDieta('gest',gestP); return; }
     gestModo=b.dataset.m; renderGest(); });
   $('gDias').innerHTML=D.map((d,i)=>'<button class="used '+(i===gestDia?'on':'')+'" data-i="'+i+'">'+esc(d.day)+'</button>').join('');
   [...$('gDias').children].forEach(b=>b.onclick=()=>{ gestDia=+b.dataset.i; renderGest(); });
+  if(gestModo==='vol') $('gDias').innerHTML='';   // el volumen suma todos los días
   const d=D[gestDia];
   // microciclos a mostrar: los que tienen datos y el siguiente
   let max=0; d.ex.forEach(e=>e.sets.forEach(s=>s.hist.forEach(h=>{ if((hasVal(h.w)||hasVal(h.r))&&h.n>max) max=h.n; })));
@@ -2477,23 +2771,99 @@ function renderGest(){
       h+='<td>'+(v?numfmt(Math.round(v))+' kg'+(dd!==null?'<small class="'+marca(dd)+'">'+signo(dd)+'</small>':''):'—')+'</td>'; if(v) ta=v; }
     h+='</tr></tfoot></table></div>'
       +'<div class="gley">Peso en verde o rojo: sube o baja frente al último microciclo hecho en el gimnasio habitual. ★ récord. Los microciclos hechos en otro gimnasio salen atenuados y no cuentan para comparar. Esta vista es de solo lectura.</div>';
+  } else if(gestModo==='vol'){
+    h=gestVolumen(D);
   } else {
-    h='<div class="ggrid">';
-    d.ex.forEach(e=>{
-      const pts=[]; let best=null;
-      for(let n=1;n<=d.L.n;n++){ const m=mejorDe(e,n,d.fu); if(m){ pts.push(m); if(!best||m.x>best.x) best=m; } }
-      h+='<div class="card"><div class="gn1">'+esc(e.name)+'</div>';
-      if(!pts.length) h+='<div class="gn2">Sin registros todavía.</div>';
-      else{
-        const a=pts[0], z=pts[pts.length-1], dd=pts.length>1?pct(z.x,a.x):null;
-        h+='<div class="gn2">Mejor: <b>'+numfmt(best.w)+' kg × '+best.r+'</b> (Microciclo '+best.n+') · 1RM est. '+Math.round(best.x)+' kg'
-          +(dd!==null?' · <b class="'+marca(dd)+'">'+signo(dd)+'</b> desde el Microciclo '+a.n:'')+'</div>'+(pts.length>1?grafica(pts):'');
-      }
-      h+='</div>';
-    });
-    h+='</div><div class="gley">1RM estimado de la mejor serie de cada microciclo. Solo cuentan las sesiones del gimnasio habitual.</div>';
+    h='<div class="ggrid">'+d.ex.map(e=>evoEjercicio(e,d)).join('')+'</div>'
+      +'<div class="gley">1RM estimado de la mejor serie de cada microciclo: carga × (1 + (reps + RIR) / 30), con FALLO, RP y DS como RIR 0. '
+      +'Una línea por variante (las marcadas «cambio: …» en AJUSTE). Puntos huecos: otro gimnasio o descarga («descarga» en AJUSTE); se ven pero no cuentan para la línea ni para el cambio.</div>';
   }
   $('gBody').innerHTML=h;
+}
+
+/* ============ ANÁLISIS DEL GESTOR ============ */
+const VAR_COL=['var(--acc)','#7fb6ff','#ffb066','#c58bff','#8fd694','#ff8fa3'];
+const esDescarga=(e,n)=>e.sets.some(s=>/descarga|deload/i.test(String((s.hist[n-1]||{}).aj||'')));
+/* Puntos de un ejercicio por variante: la base ('') y cada «cambio: …» */
+function evoPuntos(e,d){
+  const vars={};
+  for(let n=1;n<=d.L.n;n++){
+    let m=null;
+    e.sets.forEach(s=>{ const v=setNum(s.hist[n-1],s); if(!v) return; const x=e1rm(v.w,v.r,v.rir); if(!m||x>m.x) m={x:x,w:v.w,r:v.r,rir:v.rir,n:n}; });
+    if(!m) continue;
+    const k=sustRoll(e,n)||'', g=(d.gy&&d.gy[n])||{f:'',g:''};
+    m.fuera=!!(d.fu&&d.fu[n]); m.descarga=esDescarga(e,n); m.fecha=g.f||''; m.gym=g.g||'';
+    (vars[k.toLowerCase()]=vars[k.toLowerCase()]||{nom:k,pts:[]}).pts.push(m);
+  }
+  return Object.keys(vars).sort((a,b)=>a===''?-1:b===''?1:a.localeCompare(b)).map(k=>vars[k]);
+}
+/* Una gráfica por variante, todas con el mismo eje de microciclos para que se
+   puedan alinear; cada una con su propia escala de kg (una variante en máquina
+   puede mover el triple que la de la rutina). */
+function graficaVar(v,c,x0,x1,alto){
+  const W=340,H=alto||110,px=26,pt=16,pb=24;
+  const vs=v.pts.map(p=>p.x);
+  let v0=Math.min.apply(null,vs), v1=Math.max.apply(null,vs); if(v1-v0<2){ v0-=1; v1+=1; }
+  const X=n=>x1===x0?W/2:px+(n-x0)/(x1-x0)*(W-2*px), Y=val=>H-pb-(val-v0)/(v1-v0)*(H-pb-pt);
+  const ok=v.pts.filter(p=>!p.fuera&&!p.descarga);
+  let h='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="1RM estimado por microciclo">';
+  for(let n=x0;n<=x1;n++){ const f=(v.pts.find(p=>p.n===n)||{}).fecha||'';
+    h+='<text x="'+X(n).toFixed(1)+'" y="'+(H-13)+'" text-anchor="middle" font-size="8.5" fill="var(--dim)">M'+n+'</text>'
+      +(f?'<text x="'+X(n).toFixed(1)+'" y="'+(H-3)+'" text-anchor="middle" font-size="7.5" fill="var(--dim2)">'+esc(f.split('·')[0].trim().slice(0,6))+'</text>':''); }
+  if(ok.length>1) h+='<polyline fill="none" stroke="'+c+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="'+ok.map(p=>X(p.n).toFixed(1)+','+Y(p.x).toFixed(1)).join(' ')+'"/>';
+  v.pts.forEach(p=>{ const hueco=p.fuera||p.descarga;
+    h+='<circle cx="'+X(p.n).toFixed(1)+'" cy="'+Y(p.x).toFixed(1)+'" r="3.4" fill="'+(hueco?'var(--panel)':c)+'" stroke="'+c+'" stroke-width="1.6"><title>'
+      +esc((v.nom?v.nom+' · ':'')+'Microciclo '+p.n+(p.fecha?' ('+p.fecha+')':'')+': '+numfmt(p.w)+' kg × '+p.r+' @'+p.rir+' → '+Math.round(p.x)+' kg'+(p.fuera?' · otro gimnasio'+(p.gym?' ('+p.gym+')':''):'')+(p.descarga?' · descarga':''))+'</title></circle>';
+    if(!hueco&&(p===ok[0]||p===ok[ok.length-1]||v.pts.length<=4)) h+='<text x="'+X(p.n).toFixed(1)+'" y="'+(Y(p.x)-7).toFixed(1)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--txt)">'+Math.round(p.x)+'</text>';
+  });
+  return h+'</svg>';
+}
+function evoEjercicio(e,d){
+  const series=evoPuntos(e,d);
+  let h='<div class="card"><div class="gn1">'+esc(e.name)+'</div>';
+  if(!series.length) return h+'<div class="gn2">Sin registros todavía.</div></div>';
+  const ns=[].concat.apply([],series.map(v=>v.pts.map(p=>p.n))), x0=Math.min.apply(null,ns), x1=Math.max.apply(null,ns);
+  series.forEach((v,i)=>{
+    const c=VAR_COL[i%VAR_COL.length], ok=v.pts.filter(p=>!p.fuera&&!p.descarga), best=ok.slice().sort((a,b)=>b.x-a.x)[0];
+    const dd=ok.length>1?pct(ok[ok.length-1].x,ok[0].x):null;
+    h+='<div class="gn2"><span class="gvar"><i style="background:'+c+'"></i>'+(v.nom?esc(v.nom):'Rutina')+'</span> '
+      +(best?'mejor <b>'+numfmt(best.w)+' × '+best.r+'</b> @'+best.rir+' · '+Math.round(best.x)+' kg':'solo fuera de lo habitual')
+      +(dd!==null?' · <b class="'+marca(dd)+'">'+signo(dd)+'</b> M'+ok[0].n+'→M'+ok[ok.length-1].n:'')+'</div>'
+      +((x1>x0)?graficaVar(v,c,x0,x1,i?84:112):'');
+  });
+  return h+'</div>';
+}
+/* Volumen por grupo muscular y microciclo, sumando todos los días */
+function gestVolumen(D){
+  const G={}, ns={};
+  D.forEach(d=>d.ex.forEach(e=>{
+    const g=(e.group||'Sin bloque').trim();
+    e.sets.forEach(s=>s.hist.forEach(c=>{
+      if(!(hasVal(c.w)||hasVal(c.r))) return;
+      const o=(G[g]=G[g]||{}), x=(o[c.n]=o[c.n]||{ef:0,se:0,ton:0}); ns[c.n]=1;
+      x.se++; x.ton+=tonSet(c);
+      const t=String(hasVal(c.rir)?c.rir:s.rir).toUpperCase(), rv=parseFloat(t.replace(',','.'));
+      if(/FALLO|RP|DS|DROP/.test(t)||(!isNaN(rv)&&rv<=3)) x.ef++;
+    }));
+  }));
+  const mic=Object.keys(ns).map(Number).sort((a,b)=>a-b);
+  if(!mic.length) return '<div class="msg">Aún no hay series registradas.</div>';
+  const grupos=Object.keys(G).sort((a,b)=>{ const t=k=>mic.reduce((s,n)=>s+((G[k][n]||{}).ef||0),0); return t(b)-t(a); });
+  const maxEf=Math.max.apply(null,[1].concat([].concat.apply([],grupos.map(g=>mic.map(n=>(G[g][n]||{}).ef||0)))));
+  const fmtT=t=>t>=1000?numfmt(Math.round(t/100)/10)+' t':numfmt(Math.round(t))+' kg';
+  let h='<div class="gscroll"><table class="gt gvol"><thead><tr><th>Grupo</th>'+mic.map(n=>'<th>Microciclo '+n+'</th>').join('')+'<th>Cambio</th></tr></thead><tbody>';
+  const tot={};
+  grupos.forEach(g=>{
+    const fila=mic.map(n=>{ const x=G[g][n]||{ef:0,se:0,ton:0}; const t=(tot[n]=tot[n]||{ef:0,se:0,ton:0}); t.ef+=x.ef; t.se+=x.se; t.ton+=x.ton;
+      return '<td class="v"><div class="vb"><i style="width:'+(x.ef/maxEf*100).toFixed(0)+'%"></i></div><b>'+x.ef+'</b><small>de '+x.se+' · '+fmtT(x.ton)+'</small></td>'; });
+    const a=G[g][mic[mic.length-1]], b=mic.length>1?G[g][mic[mic.length-2]]:null;
+    const dd=(a&&b&&b.ef)?pct(a.ef,b.ef):null;
+    h+='<tr><td class="ej">'+esc(g)+'</td>'+fila.join('')+'<td class="'+marca(dd)+'">'+(dd===null?'—':signo(dd))+'</td></tr>';
+  });
+  h+='</tbody><tfoot><tr><td>Total</td>'+mic.map(n=>'<td>'+tot[n].ef+'<small>de '+tot[n].se+' · '+fmtT(tot[n].ton)+'</small></td>').join('')+'<td></td></tr></tfoot></table></div>'
+    +'<div class="gley">Series efectivas (RIR ≤ 3, o FALLO, RP o DS) de cada grupo en cada microciclo, sumando todos los días; «de N» son todas las series hechas y el tonelaje es carga × reps. '
+    +'La barra compara con el máximo de la tabla. «Cambio»: series efectivas del último microciclo frente al anterior. Cuentan todas las sesiones, también en otro gimnasio.</div>';
+  return h;
 }
 function salProg(){ $('vProg').classList.add('hide'); $('bPick').click(); }
 function renderProg(){
@@ -2552,7 +2922,7 @@ function renderProg(){
           +l.map(r=>'<div class="srow"><div class="nm">'+esc(r.e)+'<small>'+esc(r.d)+' · '+esc(pesoTxt(r.w))+' kg × '+esc(r.r)+'</small></div><div class="dd up">'+(r.t==='peso'?'más peso':'más reps')+'</div></div>').join('')+'</details>'; }).join('')
       :'<div class="msg" style="margin:0 2px 8px">'+(rolls[0]<n?'Ninguno todavía.':'Es el primer microciclo con datos: no hay con qué comparar.')+'</div>')
     +'<div class="pday">Mejores marcas por ejercicio</div>'+mejores
-    +'<div class="msg" style="margin:6px 2px 0">1RM estimado con la fórmula de Epley. Orientativo, sobre todo por encima de 10 repeticiones.</div>';
+    +'<div class="msg" style="margin:6px 2px 0">1RM estimado = carga × (1 + (reps + RIR) / 30); FALLO, RP y DS cuentan como RIR 0. Orientativo, sobre todo por encima de 10 repeticiones.</div>';
 }
 
 /* ============ REGISTRO + COLA ============ */
