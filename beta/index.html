@@ -653,7 +653,7 @@
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.3 beta';
-const BUILD=13;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=14;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -2601,7 +2601,8 @@ function mzEventos(){
     re(); };
   if($('mzDes')) $('mzDes').onclick=async()=>{
     if(MZ.confirma!=='des'){ MZ.confirma='des'; pintaMeso(); return; }
-    try{ await api({action:'g_meso_descarta',id:mzId(),seguro:'DESCARTAR'},60000); mzOlvidaLocal(mzId()); MZ.b=null; MZ.dias=[]; MZ.msg=['ok','Borrador descartado: está en la papelera de tu Drive.']; }
+    try{ const r=await api({action:'g_meso_descarta',id:mzId(),seguro:'DESCARTAR'},60000); mzOlvidaLocal(mzId()); MZ.b=null; MZ.dias=[];
+      MZ.msg=['ok',r.papelera===false?'Borrador descartado. No he podido mandarlo a la papelera: lo he renombrado «DESCARTADO · …» para que lo borres tú en Drive.':'Borrador descartado: está en la papelera de tu Drive.']; }
     catch(e){ MZ.msg=['bad','No se ha podido descartar: '+esc((e&&e.message)||e)+'.']; }
     re(); };
   if(!D) return;
