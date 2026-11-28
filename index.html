@@ -517,12 +517,12 @@
     <button class="bigbtn" id="bProg">Progreso</button>
   </div>
   <details class="mas" id="masOpc">
-    <summary>Elegir el ROLL a mano</summary>
-    <div class="msg" style="margin:8px 2px">Con esto abierto, tocar un día solo lo selecciona: elige después el ROLL y pulsa «Cargar sesión».</div>
+    <summary>Elegir el microciclo a mano</summary>
+    <div class="msg" style="margin:8px 2px">Con esto abierto, tocar un día solo lo selecciona: elige después el microciclo y pulsa «Cargar sesión».</div>
     <div class="card" id="cRoll">
-      <div class="lab">ROLL (pasada del mesociclo)</div>
+      <div class="lab">Microciclo (pasada del mesociclo)</div>
       <div class="rolls" id="rollPick"></div>
-      <div class="msg" id="rollMsg">Los ROLL con datos aparecen en blanco.</div>
+      <div class="msg" id="rollMsg">Los microciclos con datos aparecen en blanco.</div>
     </div>
     <button class="go" id="bLoad">Cargar sesión</button>
   </details>
@@ -549,7 +549,7 @@
   <button class="bigbtn hide" id="bAuto"></button>
   <div class="autoN hide" id="autoN"></div>
   <button class="bigbtn" id="bReload">Recargar desde la hoja</button>
-  <button class="bigbtn" id="bPick">Cambiar día o ROLL</button>
+  <button class="bigbtn" id="bPick">Cambiar día o microciclo</button>
 </div>
 
 <!-- EXERCISE -->
@@ -562,15 +562,15 @@
   <div class="ley"><i class="c-ok">Verde</i> cumplido o más carga · <i class="c-mas">Azul</i> te sobraba margen · <i class="c-mal">Rojo</i> por debajo, o te pasaste saltándote el RIR · <i class="c-menos">Naranja</i> más justo de RIR · <i class="c-tec">Morado</i> técnica</div>
   <div id="activeHost"></div>
   <div class="card evo hide" id="evoCard">
-    <div class="lab">Evolución · 1RM estimado por ROLL</div>
+    <div class="lab">Evolución · 1RM estimado por microciclo</div>
     <div id="evoBox"></div>
   </div>
   <div class="card hide" id="cmpCard">
-    <div class="lab">Comparar dos ROLL</div>
+    <div class="lab">Comparar dos microciclos</div>
     <div id="cmpBox"></div>
   </div>
   <div class="card" id="histCard">
-    <div class="lab">Progresión por ROLL</div>
+    <div class="lab">Progresión por microciclo</div>
     <div class="hist" id="histBox"></div>
   </div>
   <button class="bigbtn" id="bNext">Siguiente ejercicio ›</button>
@@ -596,7 +596,7 @@
 
 <!-- PROGRESO -->
 <div id="vProg" class="wrap hide">
-  <div class="card"><div class="lab">ROLL</div><div class="rolls" id="progRolls"></div></div>
+  <div class="card"><div class="lab">Microciclo</div><div class="rolls" id="progRolls"></div></div>
   <div id="progBody"></div>
 </div>
 
@@ -616,11 +616,11 @@
   <div class="bar"><i id="rBar"></i></div>
 </div>
 
-<script type="application/json" id="cambiosData">[{"v": "v1.2", "f": "26/11/2026", "c": ["La sesión se titula con el día que has tocado (por ejemplo «TORSO 1»); el rótulo de la hoja con el número de día ya no sale como título.", "La lista de series del ejercicio enseña todas: las hechas, la actual resaltada y las que faltan.", "Serie: peso, reps y RIR en la misma fila, con + encima y − debajo de cada uno. El RIR también se puede escribir (número, «RP» o «Fallo»).", "Fuera la tarjeta «Toca ahora» y su cálculo: la pantalla inicial es solo la elección de día.", "La rutina entera se pone al día con una sola llamada y solo baja los días que han cambiado.", "Si alguien cambió la hoja mientras registrabas, la serie no se pierde ni se escribe en otro sitio: aparece un aviso para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y el gimnasio se guardan en el servidor: sirven en cualquier móvil.", "Autorrellenar pregunta qué día fue el entreno (hoy por defecto).", "Elegir el ROLL a mano: no deja saltarse ROLL vacíos y pide un segundo toque para abrir uno ya hecho.", "Gestor: las altas quedan en pausa hasta pulsar «Activar», que antes comprueba su hoja; botón «Comprobar su hoja» en la ficha.", "Pantalla inicial nueva: un botón por día de entrenamiento; al tocarlo se abre la sesión en el ROLL que corresponde.", "Los días se agrupan en bloques separados por el descanso, y el día ya completado en el ROLL en curso lleva un tick.", "Tipo de servicio por persona (Entreno, Dieta o Completo): la app enseña solo lo contratado.", "Gestor: ficha de cada asesorado con servicio, estado, objetivo y notas privadas, guardada en un libro central.", "Salto de carga propio de cada ejercicio: se recuerda y lo usa la sugerencia.", "EJ Alternativo: cambiar un ejercicio solo para la sesión de hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios, con alta, baja y cambio de correo.", "Dieta: los botones del día pasan a llamarse Entreno y Rest."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Gestor (solo para quien administra, en ordenador): acceso a todos los usuarios, con la rutina de cada día en tabla y las gráficas de cada ejercicio.", "Los récords y las mejores marcas cuentan solo las sesiones del gimnasio habitual.", "Autorrellenar: copia en las series sin registrar los valores del ROLL anterior del mismo gimnasio.", "Al volver a la app se vuelve a leer la hoja, por si se ha escrito en ella a mano.", "Gimnasio de hoy: se elige entre los de tu lista u «otro». Se guarda junto a la fecha del ROLL y las comparaciones usan solo sesiones del mismo gimnasio.", "Los descansos se calculan con la fecha de cada sesión guardada en la hoja.", "La pantalla inicial indica qué día y qué ROLL toca según el orden de la hoja; si se salta un día, lo propone el primero para volver al orden.", "En la lista del día, cada ejercicio muestra sus técnicas (rest pause, drop set, EMOM, mini series, parciales, cadencia) y en qué series.", "Código de colores en peso, repeticiones y RIR según el objetivo y el ROLL anterior.", "Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás.", "La sugerencia indica si toca subir, mantener o bajar, y usa la serie anterior si no hay ROLL previo.", "Pantalla de progreso y récords por ROLL, con evolución y gráfica de cada ejercicio.", "Comparar dos ROLL de un ejercicio, serie a serie.", "La sugerencia de carga propone peso y repeticiones.", "Series de aproximación antes de la primera serie.", "Calculadora de discos (20, 10, 5, 2,5 y 1,25 kg, barra de 20) y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos.", "Botones grandes en la serie y «igual que la serie anterior».", "Lista de la compra: compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Total del día de la dieta con los macros en tres casillas.", "Aviso de versión nueva con botón de actualizar y esta lista de novedades.", "Cabecera de la pantalla inicial más limpia."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con la hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con fruta y verdura.", "Tabla de equivalencias de hidratos y suplementación destacada.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
+<script type="application/json" id="cambiosData">[{"v": "v1.3", "f": "28/11/2026", "c": ["«ROLL» pasa a llamarse «Microciclo» en toda la app. Las hojas pueden llevar en la cabecera «MICROCICLO 1, 2…» o la antigua «ROLL 1, 2…»: se leen igual."]}, {"v": "v1.2", "f": "26/11/2026", "c": ["La sesión se titula con el día que has tocado (por ejemplo «TORSO 1»); el rótulo de la hoja con el número de día ya no sale como título.", "La lista de series del ejercicio enseña todas: las hechas, la actual resaltada y las que faltan.", "Serie: peso, reps y RIR en la misma fila, con + encima y − debajo de cada uno. El RIR también se puede escribir (número, «RP» o «Fallo»).", "Fuera la tarjeta «Toca ahora» y su cálculo: la pantalla inicial es solo la elección de día.", "La rutina entera se pone al día con una sola llamada y solo baja los días que han cambiado.", "Si alguien cambió la hoja mientras registrabas, la serie no se pierde ni se escribe en otro sitio: aparece un aviso para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y el gimnasio se guardan en el servidor: sirven en cualquier móvil.", "Autorrellenar pregunta qué día fue el entreno (hoy por defecto).", "Elegir el ROLL a mano: no deja saltarse ROLL vacíos y pide un segundo toque para abrir uno ya hecho.", "Gestor: las altas quedan en pausa hasta pulsar «Activar», que antes comprueba su hoja; botón «Comprobar su hoja» en la ficha.", "Pantalla inicial nueva: un botón por día de entrenamiento; al tocarlo se abre la sesión en el ROLL que corresponde.", "Los días se agrupan en bloques separados por el descanso, y el día ya completado en el ROLL en curso lleva un tick.", "Tipo de servicio por persona (Entreno, Dieta o Completo): la app enseña solo lo contratado.", "Gestor: ficha de cada asesorado con servicio, estado, objetivo y notas privadas, guardada en un libro central.", "Salto de carga propio de cada ejercicio: se recuerda y lo usa la sugerencia.", "EJ Alternativo: cambiar un ejercicio solo para la sesión de hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios, con alta, baja y cambio de correo.", "Dieta: los botones del día pasan a llamarse Entreno y Rest."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Gestor (solo para quien administra, en ordenador): acceso a todos los usuarios, con la rutina de cada día en tabla y las gráficas de cada ejercicio.", "Los récords y las mejores marcas cuentan solo las sesiones del gimnasio habitual.", "Autorrellenar: copia en las series sin registrar los valores del ROLL anterior del mismo gimnasio.", "Al volver a la app se vuelve a leer la hoja, por si se ha escrito en ella a mano.", "Gimnasio de hoy: se elige entre los de tu lista u «otro». Se guarda junto a la fecha del ROLL y las comparaciones usan solo sesiones del mismo gimnasio.", "Los descansos se calculan con la fecha de cada sesión guardada en la hoja.", "La pantalla inicial indica qué día y qué ROLL toca según el orden de la hoja; si se salta un día, lo propone el primero para volver al orden.", "En la lista del día, cada ejercicio muestra sus técnicas (rest pause, drop set, EMOM, mini series, parciales, cadencia) y en qué series.", "Código de colores en peso, repeticiones y RIR según el objetivo y el ROLL anterior.", "Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás.", "La sugerencia indica si toca subir, mantener o bajar, y usa la serie anterior si no hay ROLL previo.", "Pantalla de progreso y récords por ROLL, con evolución y gráfica de cada ejercicio.", "Comparar dos ROLL de un ejercicio, serie a serie.", "La sugerencia de carga propone peso y repeticiones.", "Series de aproximación antes de la primera serie.", "Calculadora de discos (20, 10, 5, 2,5 y 1,25 kg, barra de 20) y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos.", "Botones grandes en la serie y «igual que la serie anterior».", "Lista de la compra: compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Total del día de la dieta con los macros en tres casillas.", "Aviso de versión nueva con botón de actualizar y esta lista de novedades.", "Cabecera de la pantalla inicial más limpia."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con la hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con fruta y verdura.", "Tabla de equivalencias de hidratos y suplementación destacada.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
 <script>
 /* ============ PERFILES ============ */
-const VERSION='v1.2';
-const BUILD=11;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const VERSION='v1.3';
+const BUILD=12;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -683,7 +683,7 @@ const pesoTxt=v=>typeof v==='number'?numfmt(v):v;
 const hasVal=v=>v!==undefined&&v!==null&&String(v).trim()!=='';
 const colL=i=>{let s='',n=i;while(n>=0){s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26)-1;}return s;};
 const hoyTxt=()=>{const d=new Date();return String(d.getDate())+MESES[d.getMonth()];};
-/* La celda junto a «ROLL n» guarda la fecha y, si no es el gimnasio habitual,
+/* La celda junto a «MICROCICLO n» guarda la fecha y, si no es el gimnasio habitual,
    su nombre: «25NOV · otro gym». */
 function gymDe(txt){
   const p=String(txt==null?'':txt).split('·');
@@ -784,7 +784,7 @@ function mostrarErrorDias(titulo,detalle){
   b.classList.remove('hide');
 }
 /* ============ COPIA LOCAL (IndexedDB) ============ */
-/* Cada pestaña de día se guarda entera en el móvil, con sus 12 ROLL: es la
+/* Cada pestaña de día se guarda entera en el móvil, con sus 12 microciclos: es la
    rutina y todo el histórico. La app lee de aquí primero y contrasta con la
    hoja en segundo plano. Si IndexedDB no está, se usa memoria y la app
    funciona como antes, solo que sin copia entre aperturas. */
@@ -855,7 +855,7 @@ function aplicaCola(rows,pid,day){
 /* Lee un día de la hoja, le aplica lo pendiente y lo deja en la copia local. */
 async function traeDia(p,day){
   const rows=await readDay(day,p);
-  if(!detect(rows)) throw new Error('sin cabeceras ROLL');
+  if(!detect(rows)) throw new Error('sin cabeceras MICROCICLO');
   aplicaCola(rows,p.id,day);
   const reg={rows:rows,ts:Date.now()};
   await dbSet(dkey(p.id,day),reg);
@@ -946,11 +946,11 @@ const enSesion=()=>!!S&&$('vPick').classList.contains('hide');
 function setSyn(cls,txt){ const e=$('syn'); e.className='syn '+(cls||''); e.textContent=txt; }
 
 /* ============ LAYOUT AUTODETECTADO ============ */
-/* Lee fila 1 (cabeceras ROLL n) y fila 2 (PESO/REPS/RIR/AJUSTE) y deduce
-   dónde empieza cada ROLL, cuántas columnas ocupa y qué campos tiene. */
+/* Lee fila 1 (cabeceras MICROCICLO n) y fila 2 (PESO/REPS/RIR/AJUSTE) y deduce
+   dónde empieza cada microciclo, cuántas columnas ocupa y qué campos tiene. */
 function detect(rows){
   const r0=rows[0]||[], r1=rows[1]||[], pos=[];
-  for(let c=0;c<r0.length;c++){ if(/^\s*ROLL\s*\d+/i.test(String(r0[c]||''))) pos.push(c); }
+  for(let c=0;c<r0.length;c++){ if(/^\s*(?:ROLL|MICROCICLO)\s*\d+/i.test(String(r0[c]||''))) pos.push(c); }
   if(!pos.length) return null;
   const start=pos[0];
   const stride=pos.length>1 ? pos[1]-pos[0] : 4;
@@ -1004,7 +1004,7 @@ function parseSheet(rows,roll,L,day){
   return { banner:banner, ex:ex, roll:roll, L:L, day:day, cc:cc };
 }
 
-/* ============ PERFIL / DÍA / ROLL ============ */
+/* ============ PERFIL / DÍA / Microciclo ============ */
 const visibles=()=>PROFILES;
 function renderProf(){
   const vs=visibles();
@@ -1026,7 +1026,7 @@ function aplicaServicio(){
 }
 /* Botones de día, uno por fila y en bloques: cada descanso del ciclo deja un
    hueco entre un bloque y el siguiente (D1–D3 · descanso · D5–D8). El día ya
-   completado en el ROLL en curso se marca con un tick. */
+   completado en el microciclo en curso se marca con un tick. */
 function rollEnCurso(ds){
   let m=0;
   ds.forEach(d=>{ if(esRest(d)) return; const r=rollsUsed[P.id+'|'+d]; if(!r||!r.lleno) return;
@@ -1041,9 +1041,9 @@ function botonesDias(ds){
   const R=rollEnCurso(ds);
   const boton=(d,i)=>{ const r=rollsUsed[P.id+'|'+d], rest=esRest(d);
     let sub='', hecho=!rest&&diaHecho(d,R);
-    if(hecho) sub='<small><b>ROLL '+R+'</b> · hecho</small><span class="tick">✓</span>';
+    if(hecho) sub='<small><b>Microciclo '+R+'</b> · hecho</small><span class="tick">✓</span>';
     else if(r&&r.lleno){ const n=suggest(P.id+'|'+d), med=r.lleno[n]>0&&r.lleno[n]<r.filas;
-      sub='<small><b>ROLL '+n+'</b>'+(med?' · a medias':'')+'</small>'; }
+      sub='<small><b>Microciclo '+n+'</b>'+(med?' · a medias':'')+'</small>'; }
     return `<button class="pick ${rest?'rest':''} ${hecho?'hecho':''} ${modoMano()&&pickDay===i?'on':''}" data-d="${i}">${esc(d)}${sub}</button>`; };
   // secuencia del ciclo: pestañas de descanso si las hay; si no, los descansos de la línea «Split»
   let seq;
@@ -1075,7 +1075,7 @@ function renderPick(){
   [...$('dayPick').querySelectorAll('button')].forEach(b=>b.onclick=async()=>{
     pickDay=+b.dataset.d; pickRoll=null;
     if(modoMano()){ renderPick(); scanRolls(); return; }      // elección manual: solo se selecciona
-    // lo normal: tocar el día abre la sesión en el ROLL que le corresponde
+    // lo normal: tocar el día abre la sesión en el microciclo que le corresponde
     if(abriendoDia) return;
     abriendoDia=true; setTimeout(()=>{ abriendoDia=false; },8000);
     b.classList.add('cargando'); b.insertAdjacentHTML('beforeend','<span class="spin"></span>');
@@ -1091,18 +1091,18 @@ function renderPick(){
   });
   const nR=(rollsUsed[key()]&&rollsUsed[key()].n)||12;
   const used=(rollsUsed[key()]&&rollsUsed[key()].used)||[];
-  // sin huecos: solo se puede abrir un ROLL hecho o el siguiente a uno hecho
+  // sin huecos: solo se puede abrir un microciclo hecho o el siguiente a uno hecho
   const libre=n=>n===1||used.includes(n)||used.includes(n-1);
   $('rollPick').innerHTML=Array.from({length:nR},(_,k)=>{
     const n=k+1, ok=libre(n);
-    return `<button class="${pickRoll===n?'on':''} ${used.includes(n)?'used':''}" data-r="${n}"${ok?'':' disabled title="Antes hay que hacer el ROLL '+(n-1)+'"'}>${n}</button>`;
+    return `<button class="${pickRoll===n?'on':''} ${used.includes(n)?'used':''}" data-r="${n}"${ok?'':' disabled title="Antes hay que hacer el Microciclo '+(n-1)+'"'}>${n}</button>`;
   }).join('');
   [...$('rollPick').children].forEach(b=>b.onclick=()=>{ if(b.disabled) return; pickRoll=+b.dataset.r; cargaConf=0; renderPick(); });
   $('bLoad').disabled=!pickRoll||!ds.length;
-  $('bLoad').textContent=cargaConf&&cargaConf===pickRoll?'El ROLL '+pickRoll+' ya está hecho · toca otra vez para abrirlo':'Cargar sesión';
+  $('bLoad').textContent=cargaConf&&cargaConf===pickRoll?'El Microciclo '+pickRoll+' ya está hecho · toca otra vez para abrirlo':'Cargar sesión';
 }
 let abriendoDia=false, cargaConf=0, cargaT=null;
-/* Abrir a mano un ROLL ya completo pide un segundo toque: lo que se registre
+/* Abrir a mano un microciclo ya completo pide un segundo toque: lo que se registre
    escribirá encima. */
 function cargaMano(){
   const r=rollsUsed[key()];
@@ -1157,10 +1157,10 @@ async function refrescarDias(){
 }
 function reintentarDias(){ delete days[P.id]; rollsUsed={}; loadDays(); }
 reintentar=reintentarDias;
-/* Calcula qué ROLLs tienen datos a partir de las filas de un día. */
+/* Calcula qué microciclos tienen datos a partir de las filas de un día. */
 function usaRolls(k,rows){
   const L=detect(rows); if(!L) return false;
-  // filas que son serie, para saber si un ROLL está completo o a medias
+  // filas que son serie, para saber si un microciclo está completo o a medias
   const filas=[];
   for(let i=2;i<rows.length;i++){
     const R=rows[i]||[];
@@ -1203,7 +1203,7 @@ async function scanRolls(){
     if(mostrado){ setSyn('pend','sin conexión'); return; }
     setSyn('err','error');
     $('rollMsg').textContent = /sin cabeceras/.test(String(e&&e.message))
-      ? 'No encuentro cabeceras «ROLL n» en esta pestaña.'
+      ? 'No encuentro cabeceras «MICROCICLO n» en esta pestaña.'
       : 'No he podido leer la pestaña: '+((e&&e.message)||e);
   }
   renderPick();
@@ -1212,23 +1212,23 @@ function suggest(k){
   const r=rollsUsed[k||key()]; if(!r) return 1;
   if(!r.used.length) return 1;
   const max=Math.max.apply(null,r.used);
-  for(let n=1;n<max;n++){ if(!r.lleno[n]) return n; }      // un ROLL saltado se rellena antes
-  // Si ese ROLL está completo, el siguiente; si está a medias, se retoma.
+  for(let n=1;n<max;n++){ if(!r.lleno[n]) return n; }      // un microciclo saltado se rellena antes
+  // Si ese microciclo está completo, el siguiente; si está a medias, se retoma.
   return (r.lleno&&r.filas&&r.lleno[max]>=r.filas) ? Math.min(r.n,max+1) : max;
 }
 function msgRolls(){
   const r=rollsUsed[key()]; if(!r) return;
   const L=r.L, campos=['PESO','REPS'].concat(L.f.rir!==null?['RIR']:[]).concat(L.f.aj!==null?['AJUSTE']:[]);
   let t;
-  if(!r.used.length) t='Ningún ROLL con datos. ';
+  if(!r.used.length) t='Ningún microciclo con datos. ';
   else{
     const max=Math.max.apply(null,r.used);
     const completo=r.lleno&&r.filas&&r.lleno[max]>=r.filas;
-    t=`Con datos: ROLL ${r.used.join(', ')}. `
+    t=`Con datos: Microciclo ${r.used.join(', ')}. `
       +(completo?`El ${max} está completo, sugerido el ${pickRoll}. `
                 :`El ${max} está a medias (${r.lleno[max]}/${r.filas}), sugerido retomarlo. `);
   }
-  $('rollMsg').textContent=t+`${L.stride} col./ROLL: ${campos.join(' · ')}.`;
+  $('rollMsg').textContent=t+`${L.stride} col./microciclo: ${campos.join(' · ')}.`;
 }
 
 /* ============ CARGA DE SESIÓN ============ */
@@ -1247,7 +1247,7 @@ function montaS(reg,p,day,roll){
   return s2;
 }
 /* Sustitución de un ejercicio solo para una sesión (máquina ocupada, etc.).
-   Va escrita en el AJUSTE de su primera serie: «cambio: Nombre». Ese ROLL no
+   Va escrita en el AJUSTE de su primera serie: «cambio: Nombre». Ese microciclo no
    sirve de referencia para el ejercicio de la rutina, ni al revés. */
 function sustTxt(aj){ const m=String(aj==null?'':aj).match(/(?:^|·\s*)cambio:\s*([^·]+)/i); return m?m[1].trim():''; }
 const sustRoll=(e,n)=>{ const h=e&&e.sets[0]&&e.sets[0].hist[n-1]; return h?sustTxt(h.aj):''; };
@@ -1282,7 +1282,7 @@ function ponSust(e,nombre){
   fijaPrev(S); sustAbierto=false; draft=null;
   const i=cur; openEx(i);
 }
-/* ROLL de referencia de cada serie: el anterior más cercano con datos y
+/* Microciclo de referencia de cada serie: el anterior más cercano con datos y
    hecho en el mismo gimnasio que la sesión actual. */
 function fijaPrev(X){
   X.ex.forEach(e=>e.sets.forEach(s=>{
@@ -1296,7 +1296,7 @@ function fijaPrev(X){
     }
   }));
 }
-/* Autorrellenar: copia en las series sin registrar los valores del ROLL de
+/* Autorrellenar: copia en las series sin registrar los valores del microciclo de
    referencia (el anterior hecho en el mismo gimnasio). No pisa nada. */
 function autoPend(){
   const out=[]; if(!S) return out;
@@ -1314,14 +1314,14 @@ function pintaAuto(){
   if(!p.length){ b.classList.add('hide'); n.classList.add('hide'); return; }
   const rolls=p.map(s=>s.prev.n).filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>a-b);
   b.classList.remove('hide'); n.classList.remove('hide');
-  b.textContent='Autorrellenar con el ROLL '+rolls.join(' y ');
+  b.textContent='Autorrellenar con el Microciclo '+rolls.join(' y ');
   n.textContent='Copia peso, repeticiones y RIR en las '+p.length+' series sin registrar y las marca como «auto» en AJUSTE. No toca las que ya tienes.';
   b.onclick=()=>{
     if(!b.classList.contains('conf')){
       b.classList.add('conf'); b.textContent='Confirmar: copiar '+p.length+' series';
       const hoy=isoDia(new Date());
       n.innerHTML='<label class="autoF">¿Qué día fue? <input type="date" id="autoF" value="'+hoy+'" max="'+hoy+'"></label>'
-        +'Se apunta esa fecha en el ROLL. Vuelve a tocar el botón para copiar.';
+        +'Se apunta esa fecha en el microciclo. Vuelve a tocar el botón para copiar.';
       autoT=setTimeout(pintaAuto,30000); return;
     }
     const f=$('autoF'); autoRellena(f&&f.value?f.value:'');
@@ -1367,7 +1367,7 @@ function pintaGym(){
       +'<button id="gHab" class="'+(otro?'':'on')+'">El de siempre</button>'
       +'<button id="gOtro" class="'+(otro?'on':'')+'">Otro</button></div>'
       +(otro?'<input id="gNom" maxlength="24" placeholder="Nombre del gimnasio (opcional)" value="'+esc(gymIgual(S.gym,GYMDEF)?'':S.gym)+'">'
-            +'<div class="gn">Se guarda junto a la fecha del ROLL. La sugerencia y los colores comparan solo con sesiones hechas en este mismo gimnasio.</div>':'');
+            +'<div class="gn">Se guarda junto a la fecha del microciclo. La sugerencia y los colores comparan solo con sesiones hechas en este mismo gimnasio.</div>':'');
     $('gHab').onclick=()=>ponGym('');
     $('gOtro').onclick=()=>{ if(!S.gym) ponGym(GYMDEF); };
   } else {
@@ -1432,7 +1432,7 @@ async function loadSession(forzar){
     if(sLoc) refrescaS(reg,p,day,roll);
     else{
       const s2=montaS(reg,p,day,roll);
-      if(!s2) throw new Error('sin cabeceras ROLL');
+      if(!s2) throw new Error('sin cabeceras MICROCICLO');
       S=s2; rollsUsed[k]=Object.assign(rollsUsed[k]||{used:[],n:S.L.n},{L:S.L,n:S.L.n});
       $('pickMsg').textContent=''; goSess();
     }
@@ -1476,7 +1476,7 @@ function goSess(){
   // numera el ciclo y confundía, así que solo se usan sus grupos musculares
   const grupos=String(S.banner||'').replace(/^\s*D[IÍ]A\s*\d+\s*[·:.\-]?\s*/i,'').trim();
   $('ttl').textContent=S.day;
-  $('sub').textContent=(grupos&&grupos.toUpperCase()!==String(S.day).toUpperCase()?grupos+' · ':'')+'ROLL '+S.roll;
+  $('sub').textContent=(grupos&&grupos.toUpperCase()!==String(S.day).toUpperCase()?grupos+' · ':'')+'Microciclo '+S.roll;
   renderSess(); window.scrollTo(0,0);
   gymAbierto=false; pintaGym();
   pintaCardio();
@@ -1538,7 +1538,7 @@ async function cargaCiclo(){
     if(P.id===p.id) etiquetasDias();
   }catch(e){ /* sin leyenda: vale el orden de pestañas */ }
 }
-/* Pone al día las etiquetas de ROLL de los botones de día con la copia del
+/* Pone al día las etiquetas de microciclo de los botones de día con la copia del
    móvil, y anota el último entreno según las fechas escritas en la hoja
    (lo usarán la adherencia y el panel del gestor). */
 let ultimo=null;
@@ -1591,18 +1591,18 @@ function renderSess(){
     const rv=parseFloat(String(hasVal(s.cur.rir)?s.cur.rir:s.rir).replace(',','.'));
     if(isNaN(rv)||rv<=3) grp[e.group||'—']=(grp[e.group||'—']||0)+1;
   }));
-  $('sessMeta').innerHTML=`<span class="chip">ROLL <b>${S.roll}</b></span>
+  $('sessMeta').innerHTML=`<span class="chip">Microciclo <b>${S.roll}</b></span>
     <span class="chip">Series <b>${tot}</b></span>
     <span class="chip">Tonelaje <b>${numfmt(Math.round(ton))} kg</b></span>`;
   const keys=Object.keys(grp), max=Math.max.apply(null,[4].concat(keys.map(k=>grp[k])));
   $('volrows').innerHTML=keys.length?keys.map(k=>
     `<div class="vrow"><div class="g">${esc(k)}</div><div class="t"><i style="width:${grp[k]/max*100}%"></i></div>
      <div class="s">${grp[k]}</div></div>`).join('')
-    :'<div class="note">Aún no has registrado series en este ROLL.</div>';
+    :'<div class="note">Aún no has registrado series en este microciclo.</div>';
 }
 
 /* ============ SUGERENCIA DE CARGA ============ */
-/* Doble progresión mecánica: solo mira reps y RIR del ROLL anterior de la
+/* Doble progresión mecánica: solo mira reps y RIR del microciclo anterior de la
    misma fila contra lo prescrito. No sustituye al criterio del entrenador. */
 function incremento(w){ return w<12 ? 1 : (w<80 ? 2.5 : 5); }
 /* Salto de carga propio de cada ejercicio (lo que sube de verdad esa máquina
@@ -1645,10 +1645,10 @@ function numDe(v){
   const t=String(v).trim().replace(/\s/g,'');
   return esNum(t)?parseFloat(t.replace(',','.')):null;
 }
-/* Récord frente a todo lo registrado en ROLLs anteriores de este ejercicio.
+/* Récord frente a todo lo registrado en microciclos anteriores de este ejercicio.
    'peso': más carga que nunca. 'reps': más reps que nunca con esa carga o
    una mayor. Se calcula al vuelo: no se guarda nada en la hoja. */
-/* ROLLs hechos fuera del gimnasio habitual: no cuentan para récords ni marcas. */
+/* microciclos hechos fuera del gimnasio habitual: no cuentan para récords ni marcas. */
 function fueraDe(gyms){ const o={}; Object.keys(gyms||{}).forEach(n=>{ if(!gymIgual(gyms[n]&&gyms[n].g,'')) o[n]=1; }); return o; }
 function recordDe(e,s){
   const c=s.cur; if(!c) return null;
@@ -1669,7 +1669,7 @@ function recordDe(e,s){
   return null;
 }
 /* Entradas muy fuera de lo esperado: se pide confirmación antes de escribir.
-   Referencia de peso: ROLL anterior de la misma fila; si no hay, la serie
+   Referencia de peso: microciclo anterior de la misma fila; si no hay, la serie
    anterior de hoy. Solo números: gomas y peso corporal no se validan. */
 function avisos(e,idx){
   const s=e.sets[idx], out=[];
@@ -1703,7 +1703,7 @@ function openEx(i){
   wStep=saltoDe(e)||2.5; sustAbierto=false;
   $('vSess').classList.add('hide'); $('vEx').classList.remove('hide'); $('back').classList.remove('hide');
   $('ttl').textContent=sustHoy(e)||e.name;
-  $('sub').textContent=`${e.group||S.day} · ROLL ${S.roll}`;
+  $('sub').textContent=`${e.group||S.day} · Microciclo ${S.roll}`;
   pintaSust(e);
   $('rxbar').innerHTML=`
     <div><div class="k">Series</div><div class="v">${e.sets.length}</div></div>
@@ -1717,7 +1717,7 @@ function openEx(i){
 const nextSet=e=>e.sets.findIndex(s=>!hasVal(s.cur.w)&&!hasVal(s.cur.r));
 function mkDraft(e,idx){
   const s=e.sets[idx];
-  // Si la serie ya tiene datos en este ROLL, se edita lo que hay
+  // Si la serie ya tiene datos en este microciclo, se edita lo que hay
   if(hasVal(s.cur.w)||hasVal(s.cur.r)){
     let wv=s.cur.w;
     const wt=String(wv).trim().replace(/\s/g,'');
@@ -1765,7 +1765,7 @@ function renderEx(){
   $('sets').innerHTML=e.sets.map((s,i)=>{
     const logged=hasVal(s.cur.w)||hasVal(s.cur.r);
     const prev=s.prev&&hasVal(s.prev.w)
-      ? `<em>ROLL ${s.prev.n||S.roll-1}</em> ${esc(s.prev.w)}×${esc(s.prev.r)}${hasVal(s.prev.rir)?' @'+esc(s.prev.rir):''}` : '';
+      ? `<em>Microciclo ${s.prev.n||S.roll-1}</em> ${esc(s.prev.w)}×${esc(s.prev.r)}${hasVal(s.prev.rir)?' @'+esc(s.prev.rir):''}` : '';
     const tk=tecnicaDe(s), cl=colores(s,s.cur);
     const tgt=`obj. ${esc(s.reps)}${hasVal(s.rir)?' @RIR '+esc(s.rir):''}`+(tk&&tk.t?'<span class="tchip">'+esc(TEC[tk.t][0])+'</span>':'');
     // la serie que se está registrando, resaltada en su sitio
@@ -1791,7 +1791,7 @@ function renderEx(){
   renderHist(e); renderEvo(e); renderCmp(e);
 
   if(idx<0){ $('activeHost').innerHTML=`<div class="set" style="justify-content:center;color:var(--dim);
-    font-size:12.5px;padding:16px">Ejercicio completado en este ROLL</div>`; return; }
+    font-size:12.5px;padding:16px">Ejercicio completado en este microciclo</div>`; return; }
   const s=e.sets[idx];
   if(!draft) draft=mkDraft(e,idx);
   const editando=(editIdx!==null);
@@ -1800,8 +1800,8 @@ function renderEx(){
   const wNum = wEsNum ? (typeof draft.w==='number'?numfmt(draft.w):draft.w) : '';
   const wTxt = wEsNum ? '' : String(draft.w||'');
   const pv=s.prev&&hasVal(s.prev.w)
-    ? `ROLL ${s.prev.n||S.roll-1}: ${esc(s.prev.w)} kg × ${esc(s.prev.r)}${hasVal(s.prev.rir)?' @RIR '+esc(s.prev.rir):''}`
-    : 'sin ROLL anterior';
+    ? `Microciclo ${s.prev.n||S.roll-1}: ${esc(s.prev.w)} kg × ${esc(s.prev.r)}${hasVal(s.prev.rir)?' @RIR '+esc(s.prev.rir):''}`
+    : 'sin microciclo anterior';
   const ajBlock = L.f.aj!==null
     ? `<input class="ajin" id="iA" placeholder="Ajuste — RP 12+4 · drop 8/8/7 · molestia…" value="${esc(draft.aj)}">` : '';
   $('activeHost').innerHTML=`<div class="active">
@@ -1822,7 +1822,7 @@ function renderEx(){
       spellcheck="false" placeholder="o peso en texto — goma roja, peso corporal…" value="${esc(wTxt)}">
     ${draft.sug&&!editando ? `<div class="sug ${draft.sug.dir}">
        <i class="dir">${draft.sug.dir==='up'?'▲ SUBE':(draft.sug.dir==='down'?'▼ BAJA':'● MANTIENE')}</i>Sugerido <b>${numfmt(draft.sug.w)} kg × ${esc(draft.sug.r)}</b> · ${esc(draft.sug.motivo)}
-       ${draft.sug.hoy?'':`<button data-prev="${draft.sug.prev}" data-prevr="${draft.sug.prevR}">repetir ${numfmt(draft.sug.prev)} kg × ${draft.sug.prevR} del ROLL ${S.roll-1}</button>`}
+       ${draft.sug.hoy?'':`<button data-prev="${draft.sug.prev}" data-prevr="${draft.sug.prevR}">repetir ${numfmt(draft.sug.prev)} kg × ${draft.sug.prevR} del Microciclo ${S.roll-1}</button>`}
      </div>` : ''}
     ${tecHtml(s,editando)}
     ${miniBotones(e,idx,editando)}
@@ -1918,10 +1918,10 @@ function renderHist(e){
 /* ============ COLORES Y TÉCNICAS ============ */
 const numRir=v=>{ const n=parseFloat(String(v).replace(',','.')); return isNaN(n)?null:n; };
 const esTecRir=v=>/^(fallo|rp|rpp|ds|drop)/i.test(String(v==null?'':v).trim());
-/* Colores de una serie (v) frente a su objetivo (s) y a la misma serie del ROLL anterior.
+/* Colores de una serie (v) frente a su objetivo (s) y a la misma serie del microciclo anterior.
    Reps: cumplido verde; por debajo rojo; por encima azul si el RIR se respetó y rojo si no.
    RIR: igual verde; más margen azul; menos naranja; técnica morado.
-   Peso: más que el ROLL anterior verde; menos rojo; igual gris. */
+   Peso: más que el microciclo anterior verde; menos rojo; igual gris. */
 function colores(s,v){
   const o={w:'',r:'',rir:''};
   const tr=/^\d+$/.test(String(s.reps).trim())?parseInt(s.reps,10):null, rr=/^\d+$/.test(String(v.r).trim())?parseInt(v.r,10):null;
@@ -2074,7 +2074,7 @@ function aproxHtml(wv){
 }
 /* Botones grandes en la serie, para manejarla con una mano */
 document.body.classList.add('grande');   // siempre: más cómodo y accesible, sin opción a reducirlos
-/* Comparar dos ROLL de un ejercicio, serie a serie */
+/* Comparar dos microciclos de un ejercicio, serie a serie */
 let cmpDe='', cmpA=null, cmpB=null;
 function renderCmp(e){
   const L=S.L, rolls=[];
@@ -2083,7 +2083,7 @@ function renderCmp(e){
   $('cmpCard').classList.remove('hide');
   const k=S.pid+'|'+S.day+'|'+cur;
   if(cmpDe!==k||rolls.indexOf(cmpA)<0||rolls.indexOf(cmpB)<0){ cmpDe=k; cmpA=rolls[rolls.length-1]; cmpB=rolls[rolls.length-2]; }
-  const sel=(id,v)=>'<select id="'+id+'">'+rolls.map(n=>'<option value="'+n+'"'+(n===v?' selected':'')+'>ROLL '+n+'</option>').join('')+'</select>';
+  const sel=(id,v)=>'<select id="'+id+'">'+rolls.map(n=>'<option value="'+n+'"'+(n===v?' selected':'')+'>Microciclo '+n+'</option>').join('')+'</select>';
   let ta=0, tb=0;
   const filas=e.sets.map((s,i)=>{
     const a=s.hist[cmpA-1], b=s.hist[cmpB-1], va=setNum(a), vb=setNum(b);
@@ -2101,14 +2101,14 @@ function renderCmp(e){
   }).join('');
   const dt=tb>0?pct(ta,tb):null;
   $('cmpBox').innerHTML='<div class="cmpsel">'+sel('cmpSA',cmpA)+'<span>frente a</span>'+sel('cmpSB',cmpB)+'</div>'
-    +'<table class="cmp"><thead><tr><th>Serie</th><th>ROLL '+cmpA+'</th><th>ROLL '+cmpB+'</th><th>Cambio</th></tr></thead><tbody>'+filas+'</tbody></table>'
+    +'<table class="cmp"><thead><tr><th>Serie</th><th>Microciclo '+cmpA+'</th><th>Microciclo '+cmpB+'</th><th>Cambio</th></tr></thead><tbody>'+filas+'</tbody></table>'
     +(dt!==null?'<div class="note">Tonelaje de las series hechas en los dos: <b class="'+marca(dt)+'">'+signo(dt)+'</b>. El color sigue al 1RM estimado de cada serie.</div>':'');
   $('cmpSA').onchange=ev=>{ cmpA=+ev.target.value; renderCmp(e); };
   $('cmpSB').onchange=ev=>{ cmpB=+ev.target.value; renderCmp(e); };
 }
 
 /* ============ PROGRESO ============ */
-/* Todo sale de lo que ya hay en la hoja (los ROLL de cada día). No se guarda nada nuevo. */
+/* Todo sale de lo que ya hay en la hoja (los microciclos de cada día). No se guarda nada nuevo. */
 const e1rm=(w,r)=>w*(1+r/30);                       // Epley
 function setNum(c){
   if(!c) return null;
@@ -2117,14 +2117,14 @@ function setNum(c){
   const w=numDe(c.w), r=parseInt(c.r);
   return (w===null||w<=0||isNaN(r)||r<1)?null:{w:w,r:r};
 }
-/* Mejor serie del ejercicio en el ROLL n (la de mayor 1RM estimado) */
+/* Mejor serie del ejercicio en el Microciclo n (la de mayor 1RM estimado) */
 function mejorDe(e,n,fu){
   let m=null; if((fu&&fu[n])||sustRoll(e,n)) return null;
   e.sets.forEach(s=>{ const v=setNum(s.hist[n-1]); if(!v) return;
     const x=e1rm(v.w,v.r); if(!m||x>m.x) m={x:x,w:v.w,r:v.r,n:n}; });
   return m;
 }
-/* Récord de la serie s en el ROLL n frente a los ROLL anteriores (misma regla que recordDe) */
+/* Récord de la serie s en el Microciclo n frente a los microciclos anteriores (misma regla que recordDe) */
 function recEn(e,s,n,fu){
   fu=fu||{}; if(fu[n]) return null;
   const c=setNum(s.hist[n-1]); if(!c) return null;
@@ -2149,7 +2149,7 @@ function grafica(pts){
   const X=n=>x1===x0?W/2:px+(n-x0)/(x1-x0)*(W-2*px);
   const Y=v=>H-py-(v-v0)/(v1-v0)*(H-2*py-8);
   const linea=pts.map(p=>X(p.n).toFixed(1)+','+Y(p.x).toFixed(1)).join(' ');
-  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="1RM estimado por ROLL">'
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="1RM estimado por microciclo">'
     +'<polyline fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="'+linea+'"/>'
     +pts.map((p,i)=>'<circle cx="'+X(p.n).toFixed(1)+'" cy="'+Y(p.x).toFixed(1)+'" r="3.2" fill="var(--acc)"/>'
       +((i===0||i===pts.length-1||pts.length<=6)?'<text x="'+X(p.n).toFixed(1)+'" y="'+(Y(p.x)-7).toFixed(1)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--txt)">'+Math.round(p.x)+'</text>':'')
@@ -2163,11 +2163,11 @@ function renderEvo(e){
   if(!pts.length){ $('evoCard').classList.add('hide'); return; }
   $('evoCard').classList.remove('hide');
   const a=pts[0], z=pts[pts.length-1], d=pts.length>1?pct(z.x,a.x):null;
-  $('evoBox').innerHTML='<div class="ev1">Mejor marca: <b>'+numfmt(best.w)+' kg × '+best.r+'</b> (ROLL '+best.n+') · 1RM est. <b>'+Math.round(best.x)+' kg</b>'
-    +(d!==null?'<br>Del ROLL '+a.n+' al '+z.n+': <b class="'+marca(d)+'">'+signo(d)+'</b>':'')+'</div>'
+  $('evoBox').innerHTML='<div class="ev1">Mejor marca: <b>'+numfmt(best.w)+' kg × '+best.r+'</b> (Microciclo '+best.n+') · 1RM est. <b>'+Math.round(best.x)+' kg</b>'
+    +(d!==null?'<br>Del Microciclo '+a.n+' al '+z.n+': <b class="'+marca(d)+'">'+signo(d)+'</b>':'')+'</div>'
     +(pts.length>1?grafica(pts):'');
 }
-/* Pantalla de progreso: resumen del ROLL entero (todos los días), récords
+/* Pantalla de progreso: resumen del microciclo entero (todos los días), récords
    conseguidos en él y mejores marcas por ejercicio. */
 let progDat=null, progRoll=null, progDe='';
 async function goProg(){
@@ -2192,7 +2192,7 @@ async function goProg(){
   progDat={dias:out,faltan:ds.length-out.length}; renderProg();
 }
 /* ============ GESTOR · vista de escritorio ============
-   Solo lectura: la rutina de un día con todos sus ROLL en columnas y las
+   Solo lectura: la rutina de un día con todos sus microciclos en columnas y las
    gráficas de cada ejercicio. Usa los mismos datos que el resto de la app. */
 let gestDat=null, gestDia=0, gestModo='tabla', gestDe='';
 /* El gestor mira la hoja de otra persona: antes de leer la copia local se
@@ -2259,7 +2259,7 @@ async function gestAbre(p){
   $('gProf').innerHTML=gestLista.map(x=>'<button class="'+(x.id===p.id?'on':'')+'" data-p="'+esc(x.id)+'">'+esc(x.name)+'</button>').join('');
   [...$('gProf').children].forEach(b=>b.onclick=()=>{ if(b.dataset.p!==gestPid){ gestDia=0; gestAbre(gestLista.find(x=>x.id===b.dataset.p)); } });
   $('gModo').innerHTML=''; $('gDias').innerHTML=''; $('gBody').innerHTML='<div class="msg">Leyendo los días de '+esc(p.name)+'…</div>';
-  // su lista de gimnasios, para saber qué ROLL son del habitual
+  // su lista de gimnasios, para saber qué microciclos son del habitual
   if(!gestLey[p.id]){
     try{ const ley=await readDay('LEYENDA',p), gl=gymsDe(ley);
       const g=JSON.parse(localStorage.getItem(GYMSK)||'{}')||{}; if(gl.length) g[p.id]=gl; else delete g[p.id];
@@ -2447,14 +2447,14 @@ function renderGest(){
   $('gDias').innerHTML=D.map((d,i)=>'<button class="used '+(i===gestDia?'on':'')+'" data-i="'+i+'">'+esc(d.day)+'</button>').join('');
   [...$('gDias').children].forEach(b=>b.onclick=()=>{ gestDia=+b.dataset.i; renderGest(); });
   const d=D[gestDia];
-  // ROLLs a mostrar: los que tienen datos y el siguiente
+  // microciclos a mostrar: los que tienen datos y el siguiente
   let max=0; d.ex.forEach(e=>e.sets.forEach(s=>s.hist.forEach(h=>{ if((hasVal(h.w)||hasVal(h.r))&&h.n>max) max=h.n; })));
   const hasta=Math.min(d.L.n,Math.max(1,max+1));
   let h='';
   if(gestModo==='tabla'){
     h='<div class="gscroll"><table class="gt"><thead><tr><th>Ejercicio</th><th>Serie</th><th>Objetivo</th>';
     for(let n=1;n<=hasta;n++){ const g=d.gy[n]||{f:'',g:''};
-      h+='<th class="'+(d.fu[n]?'fu':'')+'">ROLL '+n+'<small>'+esc(g.f||'sin fecha')+(g.g?' · '+esc(g.g):'')+'</small></th>'; }
+      h+='<th class="'+(d.fu[n]?'fu':'')+'">Microciclo '+n+'<small>'+esc(g.f||'sin fecha')+(g.g?' · '+esc(g.g):'')+'</small></th>'; }
     h+='</tr></thead><tbody>';
     let grupo=null; const ton={};
     d.ex.forEach(e=>{
@@ -2476,7 +2476,7 @@ function renderGest(){
     for(let n=1;n<=hasta;n++){ const v=ton[n]||0, dd=(v&&ta)?pct(v,ta):null;
       h+='<td>'+(v?numfmt(Math.round(v))+' kg'+(dd!==null?'<small class="'+marca(dd)+'">'+signo(dd)+'</small>':''):'—')+'</td>'; if(v) ta=v; }
     h+='</tr></tfoot></table></div>'
-      +'<div class="gley">Peso en verde o rojo: sube o baja frente al último ROLL hecho en el gimnasio habitual. ★ récord. Los ROLL hechos en otro gimnasio salen atenuados y no cuentan para comparar. Esta vista es de solo lectura.</div>';
+      +'<div class="gley">Peso en verde o rojo: sube o baja frente al último microciclo hecho en el gimnasio habitual. ★ récord. Los microciclos hechos en otro gimnasio salen atenuados y no cuentan para comparar. Esta vista es de solo lectura.</div>';
   } else {
     h='<div class="ggrid">';
     d.ex.forEach(e=>{
@@ -2486,12 +2486,12 @@ function renderGest(){
       if(!pts.length) h+='<div class="gn2">Sin registros todavía.</div>';
       else{
         const a=pts[0], z=pts[pts.length-1], dd=pts.length>1?pct(z.x,a.x):null;
-        h+='<div class="gn2">Mejor: <b>'+numfmt(best.w)+' kg × '+best.r+'</b> (ROLL '+best.n+') · 1RM est. '+Math.round(best.x)+' kg'
-          +(dd!==null?' · <b class="'+marca(dd)+'">'+signo(dd)+'</b> desde el ROLL '+a.n:'')+'</div>'+(pts.length>1?grafica(pts):'');
+        h+='<div class="gn2">Mejor: <b>'+numfmt(best.w)+' kg × '+best.r+'</b> (Microciclo '+best.n+') · 1RM est. '+Math.round(best.x)+' kg'
+          +(dd!==null?' · <b class="'+marca(dd)+'">'+signo(dd)+'</b> desde el Microciclo '+a.n:'')+'</div>'+(pts.length>1?grafica(pts):'');
       }
       h+='</div>';
     });
-    h+='</div><div class="gley">1RM estimado de la mejor serie de cada ROLL. Solo cuentan las sesiones del gimnasio habitual.</div>';
+    h+='</div><div class="gley">1RM estimado de la mejor serie de cada microciclo. Solo cuentan las sesiones del gimnasio habitual.</div>';
   }
   $('gBody').innerHTML=h;
 }
@@ -2517,7 +2517,7 @@ function renderProg(){
       const rv=parseFloat(String(hasVal(c.rir)?c.rir:s.rir).replace(',','.'));
       if(isNaN(rv)||rv<=3) ef[e.group||'—']=(ef[e.group||'—']||0)+1;
       const rc=recEn(e,s,n,d.fu); if(rc) recs.push({e:e.name,d:d.day,t:rc,w:c.w,r:c.r});
-      if(pv&&tonSet(pv)>0&&tonSet(c)>0){ par=true; a2+=tonSet(c); b2+=tonSet(pv); }   // solo series hechas en los dos ROLL
+      if(pv&&tonSet(pv)>0&&tonSet(c)>0){ par=true; a2+=tonSet(c); b2+=tonSet(pv); }   // solo series hechas en los dos microciclos
     }));
     tc+=a; pa+=a2; pb+=b2; hechas+=h; total+=t;
     const fecha=String((d.rows[0]||[])[rollCol(d.L,n)+1]||'').trim();
@@ -2527,8 +2527,8 @@ function renderProg(){
     const lin=d.ex.map(e=>{
       let best=null; for(let k=1;k<=d.L.n;k++){ const m=mejorDe(e,k,d.fu); if(m&&(!best||m.x>best.x)) best=m; }
       if(!best) return '';
-      return '<div class="srow"><div class="nm">'+esc(e.name)+(best.n===n&&rolls[0]<n?'<span class="nuevo">ESTE ROLL</span>':'')
-        +'<small>'+numfmt(best.w)+' kg × '+best.r+' · ROLL '+best.n+'</small></div><div class="dd flat">≈ '+Math.round(best.x)+' kg</div></div>';
+      return '<div class="srow"><div class="nm">'+esc(e.name)+(best.n===n&&rolls[0]<n?'<span class="nuevo">ESTE MICROCICLO</span>':'')
+        +'<small>'+numfmt(best.w)+' kg × '+best.r+' · Microciclo '+best.n+'</small></div><div class="dd flat">≈ '+Math.round(best.x)+' kg</div></div>';
     }).filter(Boolean);
     if(lin.length) mejores+='<details class="pdet"><summary>'+esc(d.day)+'<small>'+lin.length+' ejercicio'+(lin.length===1?'':'s')+'</small></summary>'+lin.join('')+'</details>';
   });
@@ -2536,21 +2536,21 @@ function renderProg(){
   const keys=Object.keys(ef), max=Math.max.apply(null,[4].concat(keys.map(k=>ef[k])));
   $('progBody').innerHTML=
     '<div class="sumhead">'
-    +'<div><div class="k">Tonelaje</div><div class="v">'+numfmt(Math.round(tc))+'</div><div class="d '+marca(dT)+'">'+(pb>0?signo(dT)+' vs ROLL '+(n-1):'sin ROLL anterior')+'</div></div>'
+    +'<div><div class="k">Tonelaje</div><div class="v">'+numfmt(Math.round(tc))+'</div><div class="d '+marca(dT)+'">'+(pb>0?signo(dT)+' vs Microciclo '+(n-1):'sin microciclo anterior')+'</div></div>'
     +'<div><div class="k">Series</div><div class="v">'+hechas+'/'+total+'</div><div class="d flat">'+(hechas>=total?'completo':'en curso')+'</div></div>'
-    +'<div><div class="k">Récords</div><div class="v">'+recs.length+'</div><div class="d '+(recs.length?'up':'flat')+'">'+(recs.length?'en este ROLL':'ninguno')+'</div></div>'
+    +'<div><div class="k">Récords</div><div class="v">'+recs.length+'</div><div class="d '+(recs.length?'up':'flat')+'">'+(recs.length?'en este microciclo':'ninguno')+'</div></div>'
     +'</div>'
-    +(pb>0?'<div class="msg" style="margin:4px 2px 0">La comparación solo cuenta las series hechas en los dos ROLL.</div>':'')
+    +(pb>0?'<div class="msg" style="margin:4px 2px 0">La comparación solo cuenta las series hechas en los dos microciclos.</div>':'')
     +(progDat.faltan?'<div class="msg" style="margin:4px 2px 0">'+progDat.faltan+' día(s) sin copia en el móvil: abre la app con cobertura para completarlos.</div>':'')
-    +'<div class="pday">Por día · ROLL '+n+'</div>'+filasDia
-    +(keys.length?'<div class="card"><div class="lab">Series efectivas por bloque · ROLL '+n+'</div>'
+    +'<div class="pday">Por día · Microciclo '+n+'</div>'+filasDia
+    +(keys.length?'<div class="card"><div class="lab">Series efectivas por bloque · Microciclo '+n+'</div>'
       +keys.map(k=>'<div class="vrow"><div class="g">'+esc(k)+'</div><div class="t"><i style="width:'+(ef[k]/max*100)+'%"></i></div><div class="s">'+ef[k]+'</div></div>').join('')
-      +'<div class="note">Series con RIR ≤ 3, sumando todos los días del ROLL.</div></div>':'')
-    +'<div class="pday">Récords en el ROLL '+n+'</div>'
+      +'<div class="note">Series con RIR ≤ 3, sumando todos los días del microciclo.</div></div>':'')
+    +'<div class="pday">Récords en el Microciclo '+n+'</div>'
     +(recs.length?D.map(d=>{ const l=recs.filter(r=>r.d===d.day); if(!l.length) return '';
         return '<details class="pdet"><summary>'+esc(d.day)+'<small>'+l.length+' récord'+(l.length===1?'':'s')+'</small></summary>'
           +l.map(r=>'<div class="srow"><div class="nm">'+esc(r.e)+'<small>'+esc(r.d)+' · '+esc(pesoTxt(r.w))+' kg × '+esc(r.r)+'</small></div><div class="dd up">'+(r.t==='peso'?'más peso':'más reps')+'</div></div>').join('')+'</details>'; }).join('')
-      :'<div class="msg" style="margin:0 2px 8px">'+(rolls[0]<n?'Ninguno todavía.':'Es el primer ROLL con datos: no hay con qué comparar.')+'</div>')
+      :'<div class="msg" style="margin:0 2px 8px">'+(rolls[0]<n?'Ninguno todavía.':'Es el primer microciclo con datos: no hay con qué comparar.')+'</div>')
     +'<div class="pday">Mejores marcas por ejercicio</div>'+mejores
     +'<div class="msg" style="margin:6px 2px 0">1RM estimado con la fórmula de Epley. Orientativo, sobre todo por encima de 10 repeticiones.</div>';
 }
@@ -2771,13 +2771,13 @@ function renderSum(){
   $('sumBody').innerHTML=`
     <div class="sumhead">
       <div><div class="k">Tonelaje</div><div class="v">${numfmt(Math.round(tc))}</div>
-        <div class="d ${marca(dTon)}">${tp>0?signo(dTon)+' vs ROLL '+(S.roll-1):'sin ROLL anterior'}</div></div>
+        <div class="d ${marca(dTon)}">${tp>0?signo(dTon)+' vs Microciclo '+(S.roll-1):'sin microciclo anterior'}</div></div>
       <div><div class="k">Series</div><div class="v">${hechas}/${total}</div>
         <div class="d flat">${hechas>=total?'completa':'incompleta'}</div></div>
       <div><div class="k">Récords</div><div class="v">${nRec}</div>
-        <div class="d ${nRec?'up':'flat'}">${nRec?'sobre ROLLs previos':'ninguno hoy'}</div></div>
+        <div class="d ${nRec?'up':'flat'}">${nRec?'sobre microciclos previos':'ninguno hoy'}</div></div>
     </div>
-    ${tp>0?`<div class="card"><div class="lab">Frente al ROLL ${S.roll-1}</div>
+    ${tp>0?`<div class="card"><div class="lab">Frente al microciclo ${S.roll-1}</div>
       <div style="font-size:12.5px;line-height:1.5;color:var(--dim)">
         Subiste en <b style="color:var(--ok)">${mejor}</b> ejercicio${mejor===1?'':'s'} y
         bajaste en <b style="color:var(--bad)">${peor}</b>.</div></div>`:''}
@@ -2791,7 +2791,7 @@ function renderSum(){
 function goSum(){
   $('vSess').classList.add('hide'); $('vEx').classList.add('hide'); $('vSum').classList.remove('hide');
   $('back').classList.add('hide');
-  $('ttl').textContent='Resumen'; $('sub').textContent=`${P.name} · ${S.day} · ROLL ${S.roll}`;
+  $('ttl').textContent='Resumen'; $('sub').textContent=`${P.name} · ${S.day} · Microciclo ${S.roll}`;
   renderSum(); window.scrollTo(0,0);
 }
 
