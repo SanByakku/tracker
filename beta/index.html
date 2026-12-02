@@ -155,16 +155,20 @@
 
   /* Pantalla de inicio: tres botones grandes y nada más. Se reparten el alto
      que queda bajo la cabecera, con sitio para el notch y la barra del iPhone. */
-  #vHome{display:flex;flex-direction:column;gap:12px;
-    padding:14px 14px calc(14px + env(safe-area-inset-bottom));
-    min-height:calc(100dvh - 118px - env(safe-area-inset-top))}
+  /* El alto lo pone ajustaHome(): lo que queda entre la cabecera y lo que
+     haya fijo abajo (el descanso, la barra de pendientes). Así los tres
+     botones caben siempre en la pantalla y no hay que arrastrar. */
+  #vHome{display:flex;flex-direction:column;gap:10px;overflow:hidden;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
   #vHome.hide{display:none}
-  .homebtn{flex:1;min-height:104px;width:100%;border-radius:18px;
+  body.home{padding-bottom:0}
+  .homebtn{flex:1 1 0;min-height:0;width:100%;border-radius:18px;
     background:var(--panel2);border:1px solid var(--line);color:var(--txt);
-    font-size:26px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+    font-size:clamp(20px,6vw,28px);font-weight:800;letter-spacing:2px;text-transform:uppercase;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
   .homebtn:active{transform:scale(.99)}
   .homebtn small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.6px;
-    text-transform:none;color:var(--dim2);margin-top:6px}
+    text-transform:none;color:var(--dim2);margin:0;padding:0 8px}
   .homebtn.ac{background:var(--accd);border-color:#4e6318;color:var(--acc)}
   #vHome #novBox{flex:0 0 auto}
   #chkAviso{background:#2a2012;border:1px solid #473518;border-radius:12px;padding:11px 12px;
@@ -579,6 +583,8 @@
   table.eq tbody th{text-align:left;font-weight:600;white-space:normal}
   table.eq td{font-variant-numeric:tabular-nums}
   .cardio{font-size:13.5px;line-height:1.45}
+  .cardio .cgd{margin-top:11px;padding:13px}
+  .cardio .cgd[disabled]{background:var(--panel2);color:var(--dim2);border:1px solid var(--line)}
   details.dcard summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:baseline}
   details.dcard summary::-webkit-details-marker{display:none}
   details.dcard summary span{font-size:11px;color:var(--dim2);font-weight:650}
@@ -773,12 +779,12 @@
   <div class="bar"><i id="rBar"></i></div>
 </div>
 
-<script type="application/json" id="cambiosData">[{"v": "v1.3", "f": "02/12/2026", "c": ["Pantalla de inicio nueva: al abrir la app salen tres botones grandes, Dieta, Entreno y Check. Entreno lleva a elegir el día como siempre, y desde cualquiera de las tres se vuelve al inicio con la flecha de arriba.", "Check: el peso del día. Se escribe en kilos, con coma o con punto, sale ya relleno si hoy lo habías apuntado y se guarda en la base de datos (con la app contra Google Sheets avisa de que no puede guardarlo).", "La app ya puede guardar tus datos en una base de datos (Supabase), más rápida; tu hoja de Google se sigue poniendo al día sola cada 15 minutos y, si la base falla al leer, la app tira de la hoja.", "Cardio: al final de cada día puedes marcar qué cardio has hecho (cinta, paseo, bici, elíptica o las escaleras), uno o varios; queda en tu hoja junto a la fecha del microciclo.", "Historial de cada ejercicio: en la lista del día, «Ver historial» abre una tabla con cada serie en cada microciclo (peso × reps @RIR y su fecha), y dentro del ejercicio cada serie enseña lo que hiciste en los microciclos anteriores.", "Seguridad: la app solo puede conectarse con el script y con la base de datos (política de contenido), y desde «Sesión iniciada · cambiar» puedes cerrar la sesión en este móvil o, con la base, en todos tus dispositivos.", "La app ya no corta la música: «Ver vídeo» abre el vídeo en la app de YouTube (antes se quedaba dentro de la app y al volver paraba la música), los pitidos del descanso solo la bajan un momento y, si al abrir el descanso ya había terminado, no pita.", "Parciales en bloques (6+6+6) como en la rutina: de final a medio, de inicio a medio sin descanso, 5 s (con su cuenta atrás) y el último bloque con recorrido completo al fallo.", "Botón «Ver vídeo» al final de cada ejercicio que tenga el vídeo enlazado en su nombre en la hoja (no sale con un EJ alternativo).", "Series por bloques: si el objetivo es, por ejemplo, 6+6+6, la serie tiene una casilla de reps por bloque con el mismo peso (se guarda «6+6+5») y, si bajas el peso en algún bloque, «He bajado el peso» deja poner el de cada uno (queda en AJUSTE como «pesos 20+20+15»). Con parciales, explica que el primer bloque son reps completas.", "Sugerencia de carga nueva: calcula el 1RM con peso, reps y RIR de la misma serie del microciclo anterior, lo corrige con cómo ha ido hoy la serie previa frente a la semana pasada (máx. ±10 %) y lo convierte al objetivo de esta serie (reps mínimas y RIR). Sin microciclo anterior usa la serie previa de hoy. Redondea al salto del ejercicio sin dejarte por debajo del RIR objetivo, y explica la cuenta (por ejemplo, tras 80 × 14 @0, para 12–14 @RIR 1 salen ≈ 82 kg → 80).", "Gestor · Estancamiento: en Gráficas, la lista de ejercicios que llevan 2 o más microciclos seguidos sin mejorar su 1RM (sin contar otro gimnasio, descargas ni variantes), marcados también en su tarjeta; y en el Panel, cuántos tiene cada persona.", "Gestor: si no puede leer la hoja de alguien (sin conexión, sesión caducada), lo dice en vez de enseñar sin avisar la copia guardada.", "Gestor · Editar dieta (desde la ficha): comidas y bloques, líneas con alternativas y su día (siempre, entreno o descanso), tabla de alimentos con kcal y macros, y suplementos; las calorías de entreno y descanso se recalculan al escribir. Al guardar queda una copia de la dieta anterior.", "Gestor · Panel: todas las personas de un vistazo, con su última sesión, el microciclo en curso, la adherencia de las últimas 4 semanas y los récords.", "Guía de primer uso: sale la primera vez que alguien entra (cómo instalar la app, elegir el día, apuntar series y usar la dieta) y se puede volver a ver con «Cómo funciona».", "1RM estimado ajustado por RIR en toda la app, como en la pestaña RESUMEN: carga × (1 + (reps + RIR) / 30), con FALLO, RP y DS como RIR 0.", "Gestor · Gráficas: una línea por variante del ejercicio («cambio: …»), fechas en el eje y puntos huecos para otro gimnasio o descarga («descarga» en AJUSTE).", "Gestor · Volumen: series efectivas, series totales y tonelaje por grupo muscular y microciclo, con el cambio frente al anterior.", "Gestor: editor de mesociclos para asesorados. Desde su ficha, «Nuevo mesociclo» monta la rutina nueva en una hoja borrador (en blanco o partiendo de la actual): días y descansos, bloques, ejercicios con su vídeo y series con config, reps, RIR, descanso y técnica. Cada día se guarda entero; «Activar» la pone en uso y deja la anterior de archivo.", "Biblioteca de ejercicios: sale de las hojas de todos con su enlace al vídeo, y se pueden añadir más.", "«ROLL» pasa a llamarse «Microciclo» en toda la app. Las hojas pueden llevar en la cabecera «MICROCICLO 1, 2…» o la antigua «ROLL 1, 2…»: se leen igual."]}, {"v": "v1.2", "f": "26/11/2026", "c": ["La sesión se titula con el día que has tocado (por ejemplo «TORSO 1»); el rótulo de la hoja con el número de día ya no sale como título.", "La lista de series del ejercicio enseña todas: las hechas, la actual resaltada y las que faltan.", "Serie: peso, reps y RIR en la misma fila, con + encima y − debajo de cada uno. El RIR también se puede escribir (número, «RP» o «Fallo»).", "Fuera la tarjeta «Toca ahora» y su cálculo: la pantalla inicial es solo la elección de día.", "La rutina entera se pone al día con una sola llamada y solo baja los días que han cambiado.", "Si alguien cambió la hoja mientras registrabas, la serie no se pierde ni se escribe en otro sitio: aparece un aviso para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y el gimnasio se guardan en el servidor: sirven en cualquier móvil.", "Autorrellenar pregunta qué día fue el entreno (hoy por defecto).", "Elegir el ROLL a mano: no deja saltarse ROLL vacíos y pide un segundo toque para abrir uno ya hecho.", "Gestor: las altas quedan en pausa hasta pulsar «Activar», que antes comprueba su hoja; botón «Comprobar su hoja» en la ficha.", "Pantalla inicial nueva: un botón por día de entrenamiento; al tocarlo se abre la sesión en el ROLL que corresponde.", "Los días se agrupan en bloques separados por el descanso, y el día ya completado en el ROLL en curso lleva un tick.", "Tipo de servicio por persona (Entreno, Dieta o Completo): la app enseña solo lo contratado.", "Gestor: ficha de cada asesorado con servicio, estado, objetivo y notas privadas, guardada en un libro central.", "Salto de carga propio de cada ejercicio: se recuerda y lo usa la sugerencia.", "EJ Alternativo: cambiar un ejercicio solo para la sesión de hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios, con alta, baja y cambio de correo.", "Dieta: los botones del día pasan a llamarse Entreno y Rest."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Gestor (solo para quien administra, en ordenador): acceso a todos los usuarios, con la rutina de cada día en tabla y las gráficas de cada ejercicio.", "Los récords y las mejores marcas cuentan solo las sesiones del gimnasio habitual.", "Autorrellenar: copia en las series sin registrar los valores del ROLL anterior del mismo gimnasio.", "Al volver a la app se vuelve a leer la hoja, por si se ha escrito en ella a mano.", "Gimnasio de hoy: se elige entre los de tu lista u «otro». Se guarda junto a la fecha del ROLL y las comparaciones usan solo sesiones del mismo gimnasio.", "Los descansos se calculan con la fecha de cada sesión guardada en la hoja.", "La pantalla inicial indica qué día y qué ROLL toca según el orden de la hoja; si se salta un día, lo propone el primero para volver al orden.", "En la lista del día, cada ejercicio muestra sus técnicas (rest pause, drop set, EMOM, mini series, parciales, cadencia) y en qué series.", "Código de colores en peso, repeticiones y RIR según el objetivo y el ROLL anterior.", "Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás.", "La sugerencia indica si toca subir, mantener o bajar, y usa la serie anterior si no hay ROLL previo.", "Pantalla de progreso y récords por ROLL, con evolución y gráfica de cada ejercicio.", "Comparar dos ROLL de un ejercicio, serie a serie.", "La sugerencia de carga propone peso y repeticiones.", "Series de aproximación antes de la primera serie.", "Calculadora de discos (20, 10, 5, 2,5 y 1,25 kg, barra de 20) y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos.", "Botones grandes en la serie y «igual que la serie anterior».", "Lista de la compra: compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Total del día de la dieta con los macros en tres casillas.", "Aviso de versión nueva con botón de actualizar y esta lista de novedades.", "Cabecera de la pantalla inicial más limpia."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con la hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con fruta y verdura.", "Tabla de equivalencias de hidratos y suplementación destacada.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
+<script type="application/json" id="cambiosData">[{"v": "v1.3", "f": "02/12/2026", "c": ["Los tres botones del inicio caben siempre en la pantalla, sin arrastrar: se reparten el alto que queda y se reajustan solos cuando aparece o se va la barra del descanso.", "El cardio se guarda ahora con un botón: marcas los que hayas hecho (puedes cambiar de idea) y pulsas «Guardar cardio». Antes se escribía en la hoja al tocar cada uno.", "Pantalla de inicio nueva: al abrir la app salen tres botones grandes, Dieta, Entreno y Check. Entreno lleva a elegir el día como siempre, y desde cualquiera de las tres se vuelve al inicio con la flecha de arriba.", "Check: el peso del día. Se escribe en kilos, con coma o con punto, sale ya relleno si hoy lo habías apuntado y se guarda en la base de datos (con la app contra Google Sheets avisa de que no puede guardarlo).", "La app ya puede guardar tus datos en una base de datos (Supabase), más rápida; tu hoja de Google se sigue poniendo al día sola cada 15 minutos y, si la base falla al leer, la app tira de la hoja.", "Cardio: al final de cada día puedes marcar qué cardio has hecho (cinta, paseo, bici, elíptica o las escaleras), uno o varios; queda en tu hoja junto a la fecha del microciclo.", "Historial de cada ejercicio: en la lista del día, «Ver historial» abre una tabla con cada serie en cada microciclo (peso × reps @RIR y su fecha), y dentro del ejercicio cada serie enseña lo que hiciste en los microciclos anteriores.", "Seguridad: la app solo puede conectarse con el script y con la base de datos (política de contenido), y desde «Sesión iniciada · cambiar» puedes cerrar la sesión en este móvil o, con la base, en todos tus dispositivos.", "La app ya no corta la música: «Ver vídeo» abre el vídeo en la app de YouTube (antes se quedaba dentro de la app y al volver paraba la música), los pitidos del descanso solo la bajan un momento y, si al abrir el descanso ya había terminado, no pita.", "Parciales en bloques (6+6+6) como en la rutina: de final a medio, de inicio a medio sin descanso, 5 s (con su cuenta atrás) y el último bloque con recorrido completo al fallo.", "Botón «Ver vídeo» al final de cada ejercicio que tenga el vídeo enlazado en su nombre en la hoja (no sale con un EJ alternativo).", "Series por bloques: si el objetivo es, por ejemplo, 6+6+6, la serie tiene una casilla de reps por bloque con el mismo peso (se guarda «6+6+5») y, si bajas el peso en algún bloque, «He bajado el peso» deja poner el de cada uno (queda en AJUSTE como «pesos 20+20+15»). Con parciales, explica que el primer bloque son reps completas.", "Sugerencia de carga nueva: calcula el 1RM con peso, reps y RIR de la misma serie del microciclo anterior, lo corrige con cómo ha ido hoy la serie previa frente a la semana pasada (máx. ±10 %) y lo convierte al objetivo de esta serie (reps mínimas y RIR). Sin microciclo anterior usa la serie previa de hoy. Redondea al salto del ejercicio sin dejarte por debajo del RIR objetivo, y explica la cuenta (por ejemplo, tras 80 × 14 @0, para 12–14 @RIR 1 salen ≈ 82 kg → 80).", "Gestor · Estancamiento: en Gráficas, la lista de ejercicios que llevan 2 o más microciclos seguidos sin mejorar su 1RM (sin contar otro gimnasio, descargas ni variantes), marcados también en su tarjeta; y en el Panel, cuántos tiene cada persona.", "Gestor: si no puede leer la hoja de alguien (sin conexión, sesión caducada), lo dice en vez de enseñar sin avisar la copia guardada.", "Gestor · Editar dieta (desde la ficha): comidas y bloques, líneas con alternativas y su día (siempre, entreno o descanso), tabla de alimentos con kcal y macros, y suplementos; las calorías de entreno y descanso se recalculan al escribir. Al guardar queda una copia de la dieta anterior.", "Gestor · Panel: todas las personas de un vistazo, con su última sesión, el microciclo en curso, la adherencia de las últimas 4 semanas y los récords.", "Guía de primer uso: sale la primera vez que alguien entra (cómo instalar la app, elegir el día, apuntar series y usar la dieta) y se puede volver a ver con «Cómo funciona».", "1RM estimado ajustado por RIR en toda la app, como en la pestaña RESUMEN: carga × (1 + (reps + RIR) / 30), con FALLO, RP y DS como RIR 0.", "Gestor · Gráficas: una línea por variante del ejercicio («cambio: …»), fechas en el eje y puntos huecos para otro gimnasio o descarga («descarga» en AJUSTE).", "Gestor · Volumen: series efectivas, series totales y tonelaje por grupo muscular y microciclo, con el cambio frente al anterior.", "Gestor: editor de mesociclos para asesorados. Desde su ficha, «Nuevo mesociclo» monta la rutina nueva en una hoja borrador (en blanco o partiendo de la actual): días y descansos, bloques, ejercicios con su vídeo y series con config, reps, RIR, descanso y técnica. Cada día se guarda entero; «Activar» la pone en uso y deja la anterior de archivo.", "Biblioteca de ejercicios: sale de las hojas de todos con su enlace al vídeo, y se pueden añadir más.", "«ROLL» pasa a llamarse «Microciclo» en toda la app. Las hojas pueden llevar en la cabecera «MICROCICLO 1, 2…» o la antigua «ROLL 1, 2…»: se leen igual."]}, {"v": "v1.2", "f": "26/11/2026", "c": ["La sesión se titula con el día que has tocado (por ejemplo «TORSO 1»); el rótulo de la hoja con el número de día ya no sale como título.", "La lista de series del ejercicio enseña todas: las hechas, la actual resaltada y las que faltan.", "Serie: peso, reps y RIR en la misma fila, con + encima y − debajo de cada uno. El RIR también se puede escribir (número, «RP» o «Fallo»).", "Fuera la tarjeta «Toca ahora» y su cálculo: la pantalla inicial es solo la elección de día.", "La rutina entera se pone al día con una sola llamada y solo baja los días que han cambiado.", "Si alguien cambió la hoja mientras registrabas, la serie no se pierde ni se escribe en otro sitio: aparece un aviso para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y el gimnasio se guardan en el servidor: sirven en cualquier móvil.", "Autorrellenar pregunta qué día fue el entreno (hoy por defecto).", "Elegir el ROLL a mano: no deja saltarse ROLL vacíos y pide un segundo toque para abrir uno ya hecho.", "Gestor: las altas quedan en pausa hasta pulsar «Activar», que antes comprueba su hoja; botón «Comprobar su hoja» en la ficha.", "Pantalla inicial nueva: un botón por día de entrenamiento; al tocarlo se abre la sesión en el ROLL que corresponde.", "Los días se agrupan en bloques separados por el descanso, y el día ya completado en el ROLL en curso lleva un tick.", "Tipo de servicio por persona (Entreno, Dieta o Completo): la app enseña solo lo contratado.", "Gestor: ficha de cada asesorado con servicio, estado, objetivo y notas privadas, guardada en un libro central.", "Salto de carga propio de cada ejercicio: se recuerda y lo usa la sugerencia.", "EJ Alternativo: cambiar un ejercicio solo para la sesión de hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios, con alta, baja y cambio de correo.", "Dieta: los botones del día pasan a llamarse Entreno y Rest."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Gestor (solo para quien administra, en ordenador): acceso a todos los usuarios, con la rutina de cada día en tabla y las gráficas de cada ejercicio.", "Los récords y las mejores marcas cuentan solo las sesiones del gimnasio habitual.", "Autorrellenar: copia en las series sin registrar los valores del ROLL anterior del mismo gimnasio.", "Al volver a la app se vuelve a leer la hoja, por si se ha escrito en ella a mano.", "Gimnasio de hoy: se elige entre los de tu lista u «otro». Se guarda junto a la fecha del ROLL y las comparaciones usan solo sesiones del mismo gimnasio.", "Los descansos se calculan con la fecha de cada sesión guardada en la hoja.", "La pantalla inicial indica qué día y qué ROLL toca según el orden de la hoja; si se salta un día, lo propone el primero para volver al orden.", "En la lista del día, cada ejercicio muestra sus técnicas (rest pause, drop set, EMOM, mini series, parciales, cadencia) y en qué series.", "Código de colores en peso, repeticiones y RIR según el objetivo y el ROLL anterior.", "Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás.", "La sugerencia indica si toca subir, mantener o bajar, y usa la serie anterior si no hay ROLL previo.", "Pantalla de progreso y récords por ROLL, con evolución y gráfica de cada ejercicio.", "Comparar dos ROLL de un ejercicio, serie a serie.", "La sugerencia de carga propone peso y repeticiones.", "Series de aproximación antes de la primera serie.", "Calculadora de discos (20, 10, 5, 2,5 y 1,25 kg, barra de 20) y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos.", "Botones grandes en la serie y «igual que la serie anterior».", "Lista de la compra: compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Total del día de la dieta con los macros en tres casillas.", "Aviso de versión nueva con botón de actualizar y esta lista de novedades.", "Cabecera de la pantalla inicial más limpia."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con la hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con fruta y verdura.", "Tabla de equivalencias de hidratos y suplementación destacada.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
 <script src="./datos-supabase.js?r=8"></script>
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.3 beta';
-const BUILD=29;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=30;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -1683,6 +1689,7 @@ function guardaLocal(it){
 function goSess(){
   cur=null; draft=null; editIdx=null;
   ['vHome','vPick','vEx','vDiet','vSum','vCheck'].forEach(v=>$(v).classList.add('hide'));
+  document.body.classList.remove('home');
   $('vSess').classList.remove('hide');
   $('back').classList.add('hide');
   // el título es el día que se ha tocado; el rótulo de la hoja («DIA 2 · HOMBRO…»)
@@ -2469,6 +2476,7 @@ async function goProg(){
   const p=P; if(!p.id) return;
   progDe=p.id; progDat=null; progRoll=null;
   ['vHome','vPick','vSess','vEx','vSum','vDiet','vCheck'].forEach(v=>$(v).classList.add('hide'));
+  document.body.classList.remove('home');
   $('vProg').classList.remove('hide'); $('back').classList.remove('hide');
   $('ttl').textContent='Progreso'; $('sub').textContent=p.name;
   $('progRolls').innerHTML=''; $('progBody').innerHTML='<div class="msg">Leyendo tus días…</div>'; window.scrollTo(0,0);
@@ -2531,6 +2539,7 @@ let gestLista=[], gestP=null, gestLey={}, gestFresco=true;
 async function goGest(){
   if(!ESGESTOR||!P.id) return;
   ['vHome','vPick','vSess','vEx','vSum','vDiet','vProg','vCheck'].forEach(v=>$(v).classList.add('hide'));
+  document.body.classList.remove('home');
   $('vGest').classList.remove('hide'); $('back').classList.remove('hide');
   document.body.classList.add('ancho');
   $('ttl').textContent='Gestor'; $('sub').textContent='Todos los usuarios';
@@ -3683,7 +3692,7 @@ function startRest(e,s,idx){
 }
 function pintaRest(last,next){
   $('rLast').textContent=last; $('rNext').textContent=next; tSig=next;
-  $('rest').classList.add('on'); $('rest').classList.remove('over');
+  $('rest').classList.add('on'); $('rest').classList.remove('over'); ajustaHome();
   clearInterval(timer); timer=setInterval(tick,1000); tick();
 }
 /* El tiempo sale de la hora de fin, no de contar ticks: aunque el sistema
@@ -3699,7 +3708,7 @@ function tick(){
   if(tLeft<-300) stopRest();
 }
 function stopRest(){
-  clearInterval(timer); timer=null; $('rest').classList.remove('on');
+  clearInterval(timer); timer=null; $('rest').classList.remove('on'); ajustaHome();
   try{ localStorage.removeItem(RESTK); }catch(err){}
 }
 /* Si la app se cerró o recargó con un descanso en marcha, se retoma. */
@@ -3930,20 +3939,34 @@ function cardioHecho(){
   return m?m[1].split(/\s*\+\s*/).map(x=>x.trim()).filter(Boolean):[];
 }
 let cardioRx=[];
+/* Marcar es solo marcar: hasta que no se pulsa «Guardar cardio» no se
+   escribe nada. Así se pueden elegir varios de una vez y rectificar. */
+let cardioK='', cardioSel=[];
+const cardioIgual=(a,b)=>a.map(x=>x.toLowerCase()).sort().join('|')===b.map(x=>x.toLowerCase()).sort().join('|');
 function pintaCardioBox(){
   const box=$('cardioBox'); if(!box) return;
-  if(!S||!S.L){ box.innerHTML=''; return; }
-  const hecho=cardioHecho(), on=v=>hecho.some(x=>x.toLowerCase()===v.toLowerCase());
+  if(!S||!S.L){ box.innerHTML=''; cardioK=''; return; }
+  const hecho=cardioHecho(), k=S.day+'|'+S.roll;
+  if(cardioK!==k){ cardioK=k; cardioSel=hecho.slice(); }
+  const on=v=>cardioSel.some(x=>x.toLowerCase()===v.toLowerCase());
+  const pend=!cardioIgual(cardioSel,hecho);
   box.innerHTML='<div class="gband">Cardio</div><div class="card cardio">'
     +cardioRx.map(t=>'<div>'+esc(t)+'</div>').join('')
     +'<div class="cdk"><div class="lab">'+(hecho.length?'Hecho en este microciclo':'¿Has hecho cardio? Márcalo')+'</div><div class="g2">'
     +CARDIOS.map((c,i)=>'<button data-cd="'+i+'" class="'+(on(c[0])?'on':'')+(i===CARDIOS.length-1?' ancho':'')+'">'+(on(c[0])?'✓ ':'')+esc(c[1])+'</button>').join('')
-    +'</div>'+(hecho.length?'<div class="cn">Toca otra vez para quitarlo. Puedes marcar más de uno.</div>':'')+'</div></div>';
+    +'</div><button class="go cgd" id="bCardio"'+(pend?'':' disabled')+'>'
+    +(pend?(cardioSel.length?'Guardar cardio':'Guardar: sin cardio'):(hecho.length?'Cardio guardado ✓':'Sin cardio marcado'))+'</button>'
+    +'<div class="cn">'+(pend?'Marca los que hayas hecho y pulsa Guardar.'
+                             :'Toca uno para marcarlo o quitarlo. Puedes marcar más de uno.')+'</div>'
+    +'</div></div>';
   [...box.querySelectorAll('[data-cd]')].forEach(b=>b.onclick=()=>{
-    const v=CARDIOS[+b.dataset.cd][0], h=cardioHecho();
-    const n=h.some(x=>x.toLowerCase()===v.toLowerCase())?h.filter(x=>x.toLowerCase()!==v.toLowerCase()):h.concat([v]);
-    ponCardio(n.join(' + '));
+    const v=CARDIOS[+b.dataset.cd][0];
+    cardioSel=cardioSel.some(x=>x.toLowerCase()===v.toLowerCase())
+      ? cardioSel.filter(x=>x.toLowerCase()!==v.toLowerCase()) : cardioSel.concat([v]);
+    if(navigator.vibrate) navigator.vibrate(8);
+    pintaCardioBox();
   });
+  const g=$('bCardio'); if(g) g.onclick=()=>{ if(!cardioIgual(cardioSel,cardioHecho())) ponCardio(cardioSel.join(' + ')); };
 }
 function ponCardio(valor){
   if(!S||!S.L) return;
@@ -3997,6 +4020,7 @@ async function goDieta(desde,otro){
   const p=dp(); if(!p.id) return;
   dietVolver=desde; dietRows=null; dietDe=p.id; dietErr='';
   ['vHome','vPick','vSess','vEx','vSum','vProg','vGest','vCheck'].forEach(v=>$(v).classList.add('hide'));
+  document.body.classList.remove('home');
   document.body.classList.remove('ancho');
   $('vDiet').classList.remove('hide'); $('back').classList.remove('hide');
   $('ttl').textContent='Dieta'; $('sub').textContent=p.name;
@@ -4199,12 +4223,12 @@ function renderDieta(){
 function renderPend(){
   const q=queue(), bar=$('pendBar');
   if(!bar) return;
-  if(!q.length){ bar.classList.remove('on'); return; }
+  if(!q.length){ bar.classList.remove('on'); ajustaHome(); return; }
   const dias=[...new Set(q.map(it=>it.day))].join(', ');
   $('pbN').textContent=q.length+(q.length===1?' serie sin subir':' series sin subir');
   $('pbTxt').textContent='Se reintentará sola cada poco. Si ya no la quieres en la hoja '
     +'('+dias+'), descártala: si no, acabará escribiéndose.';
-  bar.classList.add('on');
+  bar.classList.add('on'); ajustaHome();
 }
 /* El panel de pendientes solo se abre tocando la etiqueta de estado. Si ya
    está abierto se mantiene al día; nunca aparece solo. */
@@ -4219,7 +4243,7 @@ function dropQueue(){
 $('syn').onclick=()=>{
   const bar=$('pendBar');
   if(!queue().length){ setSyn(queue().length?'pend':'ok','en la hoja'); return; }
-  bar.classList.contains('on') ? bar.classList.remove('on') : renderPend();
+  bar.classList.contains('on') ? (bar.classList.remove('on'),ajustaHome()) : renderPend();
 };
 $('pbRetry').onclick=()=>{ flushing=false; flush().then(renderPend).catch(renderPend); };
 $('pbDrop').onclick=dropQueue;
@@ -4232,10 +4256,24 @@ function goHome(){
   document.body.classList.remove('ancho');
   const nv=$('novBox'); if(nv&&nv.parentNode!==$('vHome')) $('vHome').insertBefore(nv,$('vHome').firstChild);
   $('vHome').classList.remove('hide'); $('back').classList.add('hide');
+  document.body.classList.add('home');
   $('ttl').textContent=TITULO; $('sub').textContent=VERSION;
   sueltaWL(); renderNov(); window.scrollTo(0,0);
+  ajustaHome(); setTimeout(ajustaHome,60);
 }
 function enInicio(){ const e=$('vHome'); return !!e&&!e.classList.contains('hide'); }
+/* Reparte entre los tres botones lo que queda de pantalla por debajo de la
+   cabecera, descontando lo que haya fijo abajo. Se llama al abrir el inicio,
+   al girar el móvil y cada vez que aparece o se va una barra. */
+function ajustaHome(){
+  const v=$('vHome'); if(!v||v.classList.contains('hide')) return;
+  const h=e=>e?(e.getBoundingClientRect().height||0):0;
+  const quita=e=>(e&&e.classList.contains('on'))?h(e):0;
+  const libre=(window.innerHeight||600)-h(document.querySelector('.top'))-quita($('rest'))-quita($('pendBar'));
+  v.style.height=Math.max(240,Math.round(libre))+'px';
+}
+window.addEventListener('resize',ajustaHome);
+window.addEventListener('orientationchange',()=>setTimeout(ajustaHome,250));
 
 /* ============ CHECK ============ */
 /* De momento solo el peso del día. Vive en la base (tabla «medidas», una fila
@@ -4253,6 +4291,7 @@ let chkDe='';
 function goCheck(){
   ['vHome','vPick','vSess','vEx','vSum','vDiet','vProg','vGest'].forEach(v=>{ const e=$(v); if(e) e.classList.add('hide'); });
   document.body.classList.remove('ancho');
+  document.body.classList.remove('home');
   $('vCheck').classList.remove('hide'); $('back').classList.remove('hide');
   $('ttl').textContent='Check'; $('sub').textContent=P.name||'';
   sueltaWL(); window.scrollTo(0,0);
@@ -4328,6 +4367,7 @@ $('bSumBack').onclick=()=>{ $('vSum').classList.add('hide'); goSess(); };
 function abrePick(){
   ['vHome','vSess','vEx','vSum','vDiet','vProg','vGest','vCheck'].forEach(v=>{ const e=$(v); if(e) e.classList.add('hide'); });
   document.body.classList.remove('ancho');
+  document.body.classList.remove('home');
   const nv=$('novBox'), ho=$('hola');
   if(nv&&ho&&nv.parentNode!==$('vPick')) $('vPick').insertBefore(nv,ho.nextSibling);
   $('vPick').classList.remove('hide'); $('back').classList.add('hide');
