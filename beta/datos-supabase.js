@@ -82,7 +82,7 @@
         et = fechaTxt(s.fecha);
         if (s.gimnasio_libre || (s.gimnasio_id && s.gimnasio_id !== hab)) et += ' · ' + gimDe(s);
       }
-      r0.push('MICROCICLO ' + n, et, '', '');
+      r0.push('MICROCICLO ' + n, et, s && s.cardio ? 'Cardio: ' + s.cardio : '', '');
     }
     filas.push(r0);
     var r1 = ['Ejercicio', 'Config', 'Reps', 'RIR', 'Descanso', 'Notas'];
@@ -182,7 +182,7 @@
       var dias = (r.dias || []).sort(function (a, b) { return a.orden - b.orden; });
       var ids = dias.map(function (d) { return d.id; });
       var gim = await rest('/rest/v1/gimnasios?select=id,nombre,habitual,orden&perfil_id=eq.' + pid + '&order=orden.asc');
-      var se = ids.length ? await rest('/rest/v1/sesiones?select=' + encodeURIComponent('id,dia_id,ciclo,fecha,etiqueta,gimnasio_id,gimnasio_libre,series(id,serie_prescrita_id,peso,peso_texto,reps,rir,ajuste)')
+      var se = ids.length ? await rest('/rest/v1/sesiones?select=' + encodeURIComponent('id,dia_id,ciclo,fecha,etiqueta,cardio,gimnasio_id,gimnasio_libre,series(id,serie_prescrita_id,peso,peso_texto,reps,rir,ajuste)')
                                        + '&dia_id=in.(' + ids.join(',') + ')') : [];
       return { rutina: r.id, leyenda: r.leyenda, dias: dias, gimnasios: gim || [], sesiones: se || [] };
     },
@@ -248,6 +248,7 @@
       return { values: g2.filas, enlaces: g2.enlaces };
     }
     if (a === 'write') return escribe(id, b);
+    if (a === 'cardio') return ponCardio(id, b);
     throw new Error('acción no servida por la base: ' + a);
   }
 
@@ -308,6 +309,29 @@
     return { ok: true, fila: row };
   }
 
+  /* Cardio hecho en la sesión del microciclo (la crea si no existe) */
+  async function ponCardio(id, b) {
+    var c = await datos(id, true);
+    var dia = diasDe(c).filter(function (x) { return x.nombre === b.day; })[0];
+    if (!dia) return { error: 'no_sheet' };
+    var col = Number(b.col), ciclo = cicloDeCol(col);
+    if (!col || ciclo < 1 || ciclo > NMIC || (col - 7) % 4 !== 0) return { error: 'rango' };
+    var t = String(b.valor == null ? '' : b.valor).trim().slice(0, 60);
+    var fila = { perfil_id: await pidDe(id), dia_id: dia.id, ciclo: ciclo, cardio: t || null };
+    var s = c.sesiones.filter(function (x) { return x.dia_id === dia.id && x.ciclo === ciclo; })[0];
+    if (b.date && t && !(s && (s.fecha || s.etiqueta))) {
+      var pr = String(b.date).split('·'), gn = (pr[1] || '').trim();
+      fila.fecha = fechaIso(pr[0]); fila.etiqueta = String(b.date).trim();
+      var gm = c.gimnasios.filter(function (x) { return gn ? x.nombre.toLowerCase() === gn.toLowerCase() : x.habitual; })[0];
+      fila.gimnasio_id = gm ? gm.id : null;
+      fila.gimnasio_libre = gm ? null : (gn || null);
+    }
+    if (!s && !t) return { ok: true };                 // nada que quitar
+    await DB.sesion(fila);
+    delete cache[id];
+    return { ok: true };
+  }
+
   /* ---------- enganche con la red ---------- */
   var ES_SCRIPT = /^https:\/\/script\.google\.com\/macros\//;
   var usaSB = false;
@@ -335,7 +359,7 @@
         if (jp && !jp.error) await casaPerfiles(jp);
         return rp;
       }
-      if (usaSB && ses && SB_PERFILES[b.perfil] && /^(todo|load|write)$/.test(b.action)) return json(await accion(b));
+      if (usaSB && ses && SB_PERFILES[b.perfil] && /^(todo|load|write|cardio)$/.test(b.action)) return json(await accion(b));
       return fetchRed(entrada, opciones);
     } catch (e) {
       return json({ error: (e && e.message) || String(e) });
