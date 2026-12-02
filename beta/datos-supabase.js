@@ -342,6 +342,11 @@
     }
   };
 
-  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+  /* Cerrar la sesión de la base en todos los dispositivos (scope=global) */
+  async function cierraTodo() {
+    try { if (ses) await rest('/auth/v1/logout?scope=global', { method: 'POST', body: {} }); }
+    finally { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {}; try { localStorage.removeItem(MAPK); } catch (e) {} }
+  }
+  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, cierraTodo: cierraTodo, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
