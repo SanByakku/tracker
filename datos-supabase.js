@@ -201,6 +201,18 @@
     borra: async function (sesId, spId) {
       await rest('/rest/v1/series?sesion_id=eq.' + sesId + '&serie_prescrita_id=eq.' + spId, { method: 'DELETE' });
     }
+,
+    /* CHECK: peso del día. Una fila por perfil y fecha en «medidas»; solo se
+       manda la columna «peso», así que el resto de la fila se queda como está. */
+    pesoLee: async function (pid, fecha) {
+      var l = await rest('/rest/v1/medidas?select=peso&perfil_id=eq.' + pid + '&fecha=eq.' + fecha);
+      return (l && l[0] && l[0].peso != null) ? Number(l[0].peso) : null;
+    },
+    pesoPon: async function (pid, fecha, peso) {
+      await rest('/rest/v1/medidas?on_conflict=perfil_id,fecha', { method: 'POST',
+        body: [{ perfil_id: pid, fecha: fecha, peso: peso }],
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
+    }
   };
 
   /* ---------- acciones servidas desde la base ---------- */
@@ -385,6 +397,11 @@
     try { if (ses) await rest('/auth/v1/logout?scope=global', { method: 'POST', body: {} }); }
     finally { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {}; try { localStorage.removeItem(MAPK); } catch (e) {} }
   }
-  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, cierraTodo: cierraTodo, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+  /* El perfil que la app llama «id» es el del script; en la base tiene otro */
+  var peso = {
+    lee: async function (idApp, fecha) { return DB.pesoLee(await pidDe(idApp), fecha); },
+    pon: async function (idApp, fecha, kg) { return DB.pesoPon(await pidDe(idApp), fecha, kg); }
+  };
+  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, cierraTodo: cierraTodo, peso: peso, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
