@@ -9,7 +9,7 @@ const split=ley.Split.split('·').map(x=>x.trim().replace(/^D\d+\s+/,'')).filter
 const dias=split.map(nom=>{
   if(/^descanso$/i.test(nom)) return {n:'Descanso',d:1};
   const R=V[nom].rows, L=V[nom].links||{};
-  const mic=[]; (R[0]||[]).forEach((c,j)=>{const m=String(c).match(/^\s*(?:MICROCICLO|ROLL)\s+(\d+)/i); if(m) mic.push({n:+m[1],col:j,et:String(R[0][j+1]||'').trim()});});
+  const mic=[]; (R[0]||[]).forEach((c,j)=>{const m=String(c).match(/^\s*(?:MICROCICLO|ROLL)\s+(\d+)/i); if(m){ const cm=String(R[0][j+2]||'').trim().match(/^cardio\s*:\s*(.+)$/i); mic.push({n:+m[1],col:j,et:String(R[0][j+1]||'').trim(),ca:cm?cm[1].trim():null}); }});
   const ej=[]; let bl='',av='',e=null;
   for(let i=2;i<R.length;i++){ const r=R[i]||[], g=k=>String(r[k]??'').trim();
     const a=g(0),reps=g(2),rir=g(3),de=g(4),nota=g(5);
@@ -19,7 +19,7 @@ const dias=split.map(nom=>{
     const reg=[]; mic.forEach(m=>{ const c=k=>String(r[m.col+k]??'').trim(); if([0,1,2,3].some(k=>c(k)!=='')) reg.push([m.n,c(0),c(1),c(2),c(3)]); });
     e.s.push([reps||null,rir||null,desc(de),nota||null,reg]);
   }
-  const ses=mic.filter(m=>m.et||ej.some(x=>x.s.some(s=>s[4].some(r=>r[0]===m.n)))).map(m=>[m.n,fecha(m.et),(m.et.split('·')[1]||'').trim()||null,m.et||null]);
+  const ses=mic.filter(m=>m.et||m.ca||ej.some(x=>x.s.some(s=>s[4].some(r=>r[0]===m.n)))).map(m=>[m.n,fecha(m.et),(m.et.split('·')[1]||'').trim()||null,m.et||null,m.ca]);
   return {n:nom,ej,ses};
 });
 const J=JSON.stringify({p:O.perfil,r:O.rutina,desde:O.desde,hoja:O.hoja,dias}).replace(/\$/g,'\\u0024');
@@ -37,8 +37,8 @@ begin
     if coalesce((d->>'d')::int,0)=1 then continue; end if;
     create temp table if not exists _ses (ciclo int, id uuid) on commit drop; delete from _ses;
     for g in select * from jsonb_array_elements(d->'ses') loop
-      insert into sesiones (perfil_id, dia_id, ciclo, fecha, etiqueta, gimnasio_id, gimnasio_libre)
-      values (P, did, (g->>0)::int, (g->>1)::date, g->>3,
+      insert into sesiones (perfil_id, dia_id, ciclo, fecha, etiqueta, cardio, gimnasio_id, gimnasio_libre)
+      values (P, did, (g->>0)::int, (g->>1)::date, g->>3, g->>4,
         coalesce((select id from gimnasios where perfil_id=P and lower(nombre)=lower(g->>2)), case when g->>2 is null then (select id from gimnasios where perfil_id=P and habitual) end),
         case when g->>2 is not null and not exists (select 1 from gimnasios where perfil_id=P and lower(nombre)=lower(g->>2)) then g->>2 end)
       returning id into sid;

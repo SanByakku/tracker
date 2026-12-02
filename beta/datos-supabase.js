@@ -17,13 +17,16 @@
 (function () {
   'use strict';
 
-  var URL_SB = 'https://qxdbycfsnkjtoczbjkdv.supabase.co';
-  var KEY_SB = 'sb_publishable_1Qt7Jf6OBlyBbyl5olGwrw_8V56PJKA';
+  // Base de producción (proyecto «tracker»): la usan la app y la beta. El
+  // proyecto «tracker-beta» queda para probar migraciones.
+  var URL_SB = 'https://bjtokucrstzalmqctuvb.supabase.co';
+  var KEY_SB = 'sb_publishable_LISs2t4UNKPm1ctdLShrXw_6lXg0qyH';
   var NMIC = 12;                         // microciclos por pestaña, como la hoja
   /* Qué perfil de la app es el de quien entra: se casa por nombre con su
      perfil de la base (mi_perfil) al pedir los perfiles. Sin correos ni IDs aquí. */
   var SB_PERFILES = {};               // id del perfil en la app → id en la base
-  var SESK = 'trackerb.sb.sesion.v1', MODO = 'trackerb.sb.modo.v1', MAPK = 'trackerb.sb.perfiles.v1';
+  var PRE = /\/beta\//.test(location.pathname) ? 'trackerb.' : 'tracker.';   // app y beta comparten origen
+  var SESK = PRE + 'sb.sesion.v2', MODO = PRE + 'sb.modo.v2', MAPK = PRE + 'sb.perfiles.v2';
   try { SB_PERFILES = JSON.parse(localStorage.getItem(MAPK) || '{}') || {}; } catch (e) {}
 
   /* ---------- utilidades puras (también las usan las pruebas) ---------- */
@@ -356,10 +359,21 @@
         try { localStorage.removeItem(MAPK); } catch (e) {} return fetchRed(entrada, opciones); }
       if (b.action === 'perfiles' && usaSB && ses) {
         var rp = await fetchRed(entrada, opciones), jp = await rp.clone().json().catch(function () { return null; });
-        if (jp && !jp.error) await casaPerfiles(jp);
+        // El interruptor está en el script (SB_APP): si la base está apagada, todo va a la hoja
+        if (jp && !jp.error) {
+          if (jp.sb === true) await casaPerfiles(jp);
+          else { SB_PERFILES = {}; cache = {}; try { localStorage.removeItem(MAPK); } catch (e) {} }
+        }
         return rp;
       }
-      if (usaSB && ses && SB_PERFILES[b.perfil] && /^(todo|load|write|cardio)$/.test(b.action)) return json(await accion(b));
+      if (usaSB && ses && SB_PERFILES[b.perfil] && /^(todo|load|write|cardio)$/.test(b.action)) {
+        try { return json(await accion(b)); }
+        catch (e) {
+          // Si la base falla al leer, se lee la hoja (el espejo la tiene al día); al escribir, falla y queda en la cola
+          if (/^(todo|load)$/.test(b.action)) { console.warn('[sb] leo la hoja:', e.message); return fetchRed(entrada, opciones); }
+          throw e;
+        }
+      }
       return fetchRed(entrada, opciones);
     } catch (e) {
       return json({ error: (e && e.message) || String(e) });
