@@ -212,6 +212,19 @@
       await rest('/rest/v1/medidas?on_conflict=perfil_id,fecha', { method: 'POST',
         body: [{ perfil_id: pid, fecha: fecha, peso: peso }],
         headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
+    },
+    /* Ficha inicial: una fila por perfil. «paso» guarda por dónde iba el
+       cuestionario y «completada_en» que ya lo terminó. */
+    fichaLee: async function (pid) {
+      var l = await rest('/rest/v1/ficha?select=*&perfil_id=eq.' + pid);
+      return (l && l[0]) || null;
+    },
+    fichaPon: async function (pid, campos) {
+      var f = {}; for (var k in campos) if (campos[k] !== undefined) f[k] = campos[k];
+      f.perfil_id = pid;
+      var l = await rest('/rest/v1/ficha?on_conflict=perfil_id', { method: 'POST', body: [f],
+        headers: { Prefer: 'resolution=merge-duplicates,return=representation' } });
+      return (l && l[0]) || null;
     }
   };
 
@@ -402,6 +415,10 @@
     lee: async function (idApp, fecha) { return DB.pesoLee(await pidDe(idApp), fecha); },
     pon: async function (idApp, fecha, kg) { return DB.pesoPon(await pidDe(idApp), fecha, kg); }
   };
-  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, cierraTodo: cierraTodo, peso: peso, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+  var ficha = {
+    lee: async function (idApp) { return DB.fichaLee(await pidDe(idApp)); },
+    pon: async function (idApp, campos) { return DB.fichaPon(await pidDe(idApp), campos); }
+  };
+  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, cierraTodo: cierraTodo, peso: peso, ficha: ficha, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
