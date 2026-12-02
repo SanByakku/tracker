@@ -85,7 +85,7 @@
         et = fechaTxt(s.fecha);
         if (s.gimnasio_libre || (s.gimnasio_id && s.gimnasio_id !== hab)) et += ' · ' + gimDe(s);
       }
-      r0.push('MICROCICLO ' + n, et, s && s.cardio ? 'Cardio: ' + s.cardio : '', '');
+      r0.push('MICROCICLO ' + n, et + (s && s.cardio ? '\nCardio: ' + s.cardio : ''), '', '');
     }
     filas.push(r0);
     var r1 = ['Ejercicio', 'Config', 'Reps', 'RIR', 'Descanso', 'Notas'];
