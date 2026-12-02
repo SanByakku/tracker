@@ -9,7 +9,7 @@ const split=ley.Split.split('·').map(x=>x.trim().replace(/^D\d+\s+/,'')).filter
 const dias=split.map(nom=>{
   if(/^descanso$/i.test(nom)) return {n:'Descanso',d:1};
   const R=V[nom].rows, L=V[nom].links||{};
-  const mic=[]; (R[0]||[]).forEach((c,j)=>{const m=String(c).match(/^\s*(?:MICROCICLO|ROLL)\s+(\d+)/i); if(m){ const cm=String(R[0][j+2]||'').trim().match(/^cardio\s*:\s*(.+)$/i); mic.push({n:+m[1],col:j,et:String(R[0][j+1]||'').trim(),ca:cm?cm[1].trim():null}); }});
+  const mic=[]; (R[0]||[]).forEach((c,j)=>{const m=String(c).match(/^\s*(?:MICROCICLO|ROLL)\s+(\d+)/i); if(m){ const cel=String(R[0][j+1]||''), cm=(cel.split('\n')[1]||'').trim().match(/^cardio\s*:\s*(.+)$/i); mic.push({n:+m[1],col:j,et:cel.split('\n')[0].trim(),ca:cm?cm[1].trim():null}); }});
   const ej=[]; let bl='',av='',e=null;
   for(let i=2;i<R.length;i++){ const r=R[i]||[], g=k=>String(r[k]??'').trim();
     const a=g(0),reps=g(2),rir=g(3),de=g(4),nota=g(5);
