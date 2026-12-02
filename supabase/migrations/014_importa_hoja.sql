@@ -33,7 +33,7 @@ begin
     insert into dias (rutina_id, perfil_id, nombre, orden, es_descanso)
     values (rid, P, d->>'n', io, coalesce((d->>'d')::int, 0) = 1) returning id into did;
     if coalesce((d->>'d')::int, 0) = 1 then continue; end if;
-    create temp table if not exists _ses (ciclo int, id uuid) on commit drop; delete from _ses;
+    create temp table if not exists _ses (ciclo int, id uuid) on commit drop; delete from _ses where true;   -- la API exige WHERE en los DELETE
     for g in select * from jsonb_array_elements(coalesce(d->'ses', '[]')) loop
       insert into sesiones (perfil_id, dia_id, ciclo, fecha, etiqueta, cardio, gimnasio_id, gimnasio_libre)
       values (P, did, (g->>0)::int, (g->>1)::date, g->>3, nullif(g->>4, ''),
