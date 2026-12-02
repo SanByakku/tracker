@@ -1,424 +1,347 @@
 /* ============================================================
-   TRACKER XLIV — adaptador de datos a Supabase
-   26/11/2026 · solo canal beta
+   TRACKER XLIV — adaptador de datos a Supabase · solo canal beta
+   v2 · 02/12/2026
    ------------------------------------------------------------
-   La app habla en filas y columnas de hoja de cálculo. La base habla de
-   sesiones y series. Este fichero traduce entre los dos, de forma que para
-   la app no cambia nada: sigue llamando a llama({action:...}) y sigue
-   recibiendo matrices.
+   La app habla en filas y columnas de hoja de cálculo; la base, en sesiones
+   y series. Este fichero traduce entre las dos sin tocar la app: intercepta
+   las llamadas al script y, para los perfiles que ya viven en la base,
+   responde él con la misma forma que daría el script.
 
-   La rejilla que se genera aquí NO tiene por qué coincidir con la de la
-   hoja real: basta con que sea coherente entre lo que se entrega al leer y
-   lo que se interpreta al escribir. El orden sale de bloque > ejercicio >
-   serie, que ya está en la base.
+   Qué va a la base: el entreno de los perfiles de SB_PERFILES («todo»,
+   «load» y «write»). Todo lo demás (gestor, dieta, preferencias, otros
+   perfiles) sigue yendo al script exactamente igual que en producción.
 
-   Perfiles servidos desde Supabase: los de PERFILES_SB. El resto siguen
-   yendo contra Apps Script, intactos.
+   Entrada: con Google. Se abre a la vez la sesión de la base y la del
+   script, para que lo que no está en la base siga funcionando.
    ============================================================ */
-(function(){
+(function () {
   'use strict';
 
   var URL_SB = 'https://qxdbycfsnkjtoczbjkdv.supabase.co';
   var KEY_SB = 'sb_publishable_1Qt7Jf6OBlyBbyl5olGwrw_8V56PJKA';
-  var NROLLS = 12;                       // mismos ROLL que la hoja
-  var PERFILES_SB = ['diegoalviterodriguez@gmail.com'];
-  var SESK = 'trackerb.sb.sesion.v1';
+  var NMIC = 12;                         // microciclos por pestaña, como la hoja
+  /* Qué perfil de la app es el de quien entra: se casa por nombre con su
+     perfil de la base (mi_perfil) al pedir los perfiles. Sin correos ni IDs aquí. */
+  var SB_PERFILES = {};               // id del perfil en la app → id en la base
+  var SESK = 'trackerb.sb.sesion.v1', MODO = 'trackerb.sb.modo.v1', MAPK = 'trackerb.sb.perfiles.v1';
+  try { SB_PERFILES = JSON.parse(localStorage.getItem(MAPK) || '{}') || {}; } catch (e) {}
 
-  /* ---------- sesión ---------- */
-  var ses = null;
-  try { ses = JSON.parse(localStorage.getItem(SESK) || 'null'); } catch (e) {}
-  function guardaSes(s){
-    ses = s;
-    try {
-      if (s) localStorage.setItem(SESK, JSON.stringify(s));
-      else localStorage.removeItem(SESK);
-    } catch (e) {}
+  /* ---------- utilidades puras (también las usan las pruebas) ---------- */
+  var MES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+  function fechaTxt(iso) {
+    var p = String(iso || '').split('-');
+    return p.length < 3 ? '' : String(parseInt(p[2], 10)) + MES[parseInt(p[1], 10) - 1];
   }
-
-  function cab(extra){
-    var h = { 'apikey': KEY_SB, 'Content-Type': 'application/json' };
-    if (ses && ses.access_token) h['Authorization'] = 'Bearer ' + ses.access_token;
-    if (extra) for (var k in extra) h[k] = extra[k];
-    return h;
-  }
-
-  async function rest(ruta, opts){
-    opts = opts || {};
-    var r = await fetch(URL_SB + ruta, {
-      method: opts.method || 'GET',
-      headers: cab(opts.headers),
-      body: opts.body ? JSON.stringify(opts.body) : undefined
-    });
-    if (r.status === 401 && ses) {          // sesión caducada: renovar
-      if (await renueva()) return rest(ruta, opts);
-      guardaSes(null);
-      throw new Error('la sesión ya no es válida: vuelve a entrar');
-    }
-    if (!r.ok) {
-      var t = '';
-      try { t = (await r.json()).message || ''; } catch (e) {}
-      throw new Error('base de datos: ' + (t || ('HTTP ' + r.status)));
-    }
-    if (r.status === 204) return null;
-    return r.json();
-  }
-
-  async function renueva(){
-    if (!ses || !ses.refresh_token) return false;
-    try {
-      var r = await fetch(URL_SB + '/auth/v1/token?grant_type=refresh_token', {
-        method: 'POST',
-        headers: { 'apikey': KEY_SB, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh_token: ses.refresh_token })
-      });
-      if (!r.ok) return false;
-      guardaSes(await r.json());
-      return true;
-    } catch (e) { return false; }
-  }
-
-  /* El id_token de Google trae el nonce dentro; la app lo comprueba. */
-  function nonceDe(idt){
-    try {
-      var p = idt.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
-      return (JSON.parse(decodeURIComponent(escape(atob(p)))) || {}).nonce || '';
-    } catch (e) { return ''; }
-  }
-
-  async function entraGoogle(idt){
-    var n = nonceDe(idt);
-    var cuerpo = { provider: 'google', id_token: idt };
-    /* Si el id_token trae nonce hay que reenviarlo: Supabase exige que o
-       estén los dos o ninguno. */
-    if (n) cuerpo.nonce = n;
-    var r = await fetch(URL_SB + '/auth/v1/token?grant_type=id_token', {
-      method: 'POST',
-      headers: { 'apikey': KEY_SB, 'Content-Type': 'application/json' },
-      body: JSON.stringify(cuerpo)
-    });
-    if (!r.ok) {
-      var t = '';
-      try { t = (await r.json()).error_description || (await r.json()).msg || ''; } catch (e) {}
-      throw new Error('Supabase rechazó la entrada con Google' + (t ? ': ' + t : ''));
-    }
-    guardaSes(await r.json());
-    return { session: 'sb', nonce: n };
-  }
-
-  /* ---------- caché de la rutina ---------- */
-  var cache = {};                          // perfil_id -> {dias, porDia, gimnasios}
-
-  function limpia(){ cache = {}; }
-
-  async function perfilDe(correo){
-    var l = await rest('/rest/v1/perfiles?select=id,nombre,correo,sexo,servicio,gestor'
-                     + '&correo=eq.' + encodeURIComponent(correo));
-    return (l && l[0]) || null;
-  }
-
-  async function cargaRutina(pid){
-    if (cache[pid]) return cache[pid];
-    var sel = 'id,nombre,orden,es_descanso,'
-            + 'ejercicios(id,orden,bloque,aviso,nombre,config,'
-            + 'series_prescritas(id,orden,reps,rir,descanso,notas))';
-    var dias = await rest('/rest/v1/dias?select=' + encodeURIComponent(sel)
-                        + '&perfil_id=eq.' + pid
-                        + '&order=orden.asc');
-    var gim = await rest('/rest/v1/gimnasios?select=id,nombre,habitual,orden'
-                        + '&perfil_id=eq.' + pid + '&order=orden.asc');
-    var ses_ = await rest('/rest/v1/sesiones?select=id,dia_id,ciclo,fecha,gimnasio_id,gimnasio_libre,'
-                        + 'series(id,serie_prescrita_id,peso,peso_texto,reps,rir,ajuste)'
-                        + '&perfil_id=eq.' + pid);
-    var c = { dias: dias || [], gimnasios: gim || [], sesiones: ses_ || [] };
-    cache[pid] = c;
-    return c;
-  }
-
-  /* ---------- construcción de la rejilla ---------- */
-  var descTxt = function(s){
-    if (s == null) return '';
-    if (s % 60 === 0) return (s / 60) + ' min';
-    return s + ' s';
-  };
-
-  /* Devuelve {filas, mapa} — mapa[indiceDeFila] = id de la serie prescrita */
-  function rejilla(c, dia){
-    var filas = [], mapa = {};
-    var gimHab = (c.gimnasios.filter(function(g){ return g.habitual; })[0] || {}).nombre || '';
-
-    // fila 0: banner y cabeceras ROLL
-    var r0 = [dia.nombre, '', '', '', '', ''];
-    for (var n = 1; n <= NROLLS; n++) {
-      var s = c.sesiones.filter(function(x){ return x.dia_id === dia.id && x.ciclo === n; })[0];
-      var et = '';
-      if (s && s.fecha) {
-        et = fechaTxt(s.fecha);
-        var g = s.gimnasio_libre
-              || (c.gimnasios.filter(function(x){ return x.id === s.gimnasio_id; })[0] || {}).nombre
-              || '';
-        if (g && g !== gimHab) et += ' · ' + g;
-        else if (g) et += ' · ' + g;
-      }
-      r0.push('ROLL ' + n, et, '', '');
-    }
-    filas.push(r0);
-
-    // fila 1: cabeceras
-    var r1 = ['Ejercicio', 'Config', 'Reps', 'RIR', 'Descanso', 'Notas'];
-    for (var k = 1; k <= NROLLS; k++) r1.push('PESO', 'REPS', 'RIR', 'AJUSTE');
-    filas.push(r1);
-
-    // filas de bloque y de serie
-    var ejs = (dia.ejercicios || []).slice().sort(function(a, b){ return a.orden - b.orden; });
-    var bloqueActual = null;
-    ejs.forEach(function(e){
-      if (e.bloque && e.bloque !== bloqueActual) {
-        bloqueActual = e.bloque;
-        var tit = e.aviso ? (e.bloque + ' — ' + e.aviso) : e.bloque;
-        filas.push([tit, '', '', '', '', '']);
-      }
-      var sp = (e.series_prescritas || []).slice().sort(function(a, b){ return a.orden - b.orden; });
-      sp.forEach(function(s, i){
-        var fila = [
-          i === 0 ? e.nombre : '',
-          i === 0 ? (e.config || '') : '',
-          s.reps || '', s.rir || '', descTxt(s.descanso), s.notas || ''
-        ];
-        for (var n2 = 1; n2 <= NROLLS; n2++) {
-          var sesion = c.sesiones.filter(function(x){ return x.dia_id === dia.id && x.ciclo === n2; })[0];
-          var reg = sesion && (sesion.series || []).filter(function(x){
-            return x.serie_prescrita_id === s.id; })[0];
-          if (reg) {
-            var peso = reg.peso_texto != null && reg.peso_texto !== ''
-                     ? reg.peso_texto
-                     : (reg.peso == null ? '' : Number(reg.peso));
-            fila.push(peso, reg.reps || '', reg.rir || '', reg.ajuste || '');
-          } else fila.push('', '', '', '');
-        }
-        mapa[filas.length] = { id: s.id, orden: s.orden };   // índice 0-based
-        filas.push(fila);
-      });
-    });
-    return { filas: filas, mapa: mapa };
-  }
-
-  var MES = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
-  function fechaTxt(iso){
-    var p = String(iso).split('-');
-    if (p.length < 3) return String(iso);
-    return String(parseInt(p[2], 10)) + MES[parseInt(p[1], 10) - 1];
-  }
-  function fechaIso(txt){
-    var m = String(txt || '').trim().match(/^(\d{1,2})([A-ZÁÉÍÓÚ]{3})/i);
+  function fechaIso(txt, hoy) {
+    var m = String(txt || '').trim().match(/^(\d{1,2})\s*([A-Za-zÁÉÍÓÚáéíóú]{3})/);
     if (!m) return null;
-    var mes = MES.indexOf(m[2].toUpperCase());
+    var mes = MES.indexOf(m[2].toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, ''));
     if (mes < 0) return null;
-    var hoy = new Date(), y = hoy.getFullYear();
-    var d = new Date(y, mes, parseInt(m[1], 10));
-    if (d.getTime() > hoy.getTime() + 86400000) y--;
+    hoy = hoy || new Date();
+    var y = hoy.getFullYear(), d = new Date(y, mes, parseInt(m[1], 10));
+    if (d.getTime() > hoy.getTime() + 86400000 * 31) y--;
     return y + '-' + String(mes + 1).padStart(2, '0') + '-' + String(parseInt(m[1], 10)).padStart(2, '0');
   }
-
-  function leyenda(c){
-    var sp = c.dias.map(function(d, i){
-      return 'D' + (i + 1) + ' ' + (d.es_descanso ? 'descanso' : d.nombre);
-    }).join(' · ');
-    var gs = c.gimnasios.map(function(g){ return g.nombre; }).join(' · ');
-    return [
-      ['LEYENDA', ''],
-      ['Split', sp],
-      ['Gimnasios', gs]
-    ];
+  function descTxt(s) { return s == null ? '' : (s % 60 === 0 ? (s / 60) + ' min' : s + ' s'); }
+  function pesoTxt(r) {
+    if (!r) return '';
+    if (r.peso_texto != null && r.peso_texto !== '') return r.peso_texto;
+    if (r.peso == null) return '';
+    return String(Number(r.peso)).replace('.', ',');
   }
-
-  window.TRACKER_SB = {
-    activo: function(correo){ return PERFILES_SB.indexOf(String(correo || '').toLowerCase()) >= 0; },
-    entraGoogle: entraGoogle,
-    haySesion: function(){ return !!(ses && ses.access_token); },
-    salir: function(){ guardaSes(null); limpia(); },
-    limpia: limpia,
-    cargaRutina: cargaRutina,
-    perfilDe: perfilDe,
-    rejilla: rejilla,
-    leyenda: leyenda,
-    fechaIso: fechaIso,
-    rest: rest,
-    NROLLS: NROLLS
-  };
-})();
-
-
-/* ============================================================
-   Enganche: intercepta las peticiones a Apps Script.
-   Se hace sobre fetch y NO sobre la función llama() de la app, porque la
-   app dispara la entrada con Google en su última línea, antes de que este
-   fichero pudiera sustituir nada. Interceptando la red da igual el orden.
-
-   Solo actúa para los perfiles de PERFILES_SB. Para el resto deja pasar la
-   petición original y la app funciona exactamente como siempre.
-   ============================================================ */
-(function(){
-  'use strict';
-  var SB = window.TRACKER_SB;
-  if (!SB) return;
-
-  var ES_SCRIPT = /^https:\/\/script\.google\.com\/macros\//;
-  var MODO = 'trackerb.sb.modo.v1';
-  var usaSB = false;
-  try { usaSB = localStorage.getItem(MODO) === '1'; } catch (e) {}
-  function ponModo(v){
-    usaSB = !!v;
-    try { if (v) localStorage.setItem(MODO, '1'); else localStorage.removeItem(MODO); } catch (e) {}
+  function huella(s) {               // FNV-1a: solo para saber si una pestaña ha cambiado
+    var h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return 'sb' + h.toString(36) + s.length.toString(36);
   }
+  function huellaFila(rows, i) {     // igual que la app y el script
+    var ej = '';
+    for (var k = i; k >= 2 && !ej; k--) ej = String((rows[k] || [])[0] || '').trim();
+    var R = rows[i] || [];
+    return [ej].concat([1, 2, 3, 4].map(function (c) { return String(R[c] == null ? '' : R[c]).trim(); })).join('|').toLowerCase();
+  }
+  var normaV = function (x) { return String(x == null ? '' : x).trim().replace(',', '.').toLowerCase(); };
 
-  function cargaUtil(idt, campo){
+  /* La rejilla de un día, como la pestaña de la hoja.
+     Devuelve { filas, mapa: {fila 1-based → {sp, orden}}, enlaces: {fila → url} } */
+  function rejilla(c, dia) {
+    var filas = [], mapa = {}, enlaces = {};
+    var ses = {};
+    c.sesiones.forEach(function (s) { if (s.dia_id === dia.id) ses[s.ciclo] = s; });
+    var gimDe = function (s) {
+      if (s.gimnasio_libre) return s.gimnasio_libre;
+      var g = c.gimnasios.filter(function (x) { return x.id === s.gimnasio_id; })[0];
+      return g ? g.nombre : '';
+    };
+    var hab = (c.gimnasios.filter(function (g) { return g.habitual; })[0] || {}).id;
+    var r0 = [dia.nombre, '', '', '', '', c.cabecera || ''];
+    for (var n = 1; n <= NMIC; n++) {
+      var s = ses[n], et = '';
+      if (s && s.etiqueta) et = s.etiqueta;
+      else if (s && s.fecha) {
+        et = fechaTxt(s.fecha);
+        if (s.gimnasio_libre || (s.gimnasio_id && s.gimnasio_id !== hab)) et += ' · ' + gimDe(s);
+      }
+      r0.push('MICROCICLO ' + n, et, '', '');
+    }
+    filas.push(r0);
+    var r1 = ['Ejercicio', 'Config', 'Reps', 'RIR', 'Descanso', 'Notas'];
+    for (var k = 1; k <= NMIC; k++) r1.push('PESO', 'REPS', 'RIR', 'AJUSTE');
+    filas.push(r1);
+    var porSerie = {};
+    Object.keys(ses).forEach(function (n2) {
+      (ses[n2].series || []).forEach(function (x) { porSerie[x.serie_prescrita_id + '|' + n2] = x; });
+    });
+    var bloque = null;
+    (dia.ejercicios || []).slice().sort(function (a, b) { return a.orden - b.orden; }).forEach(function (e) {
+      if ((e.bloque || '') !== (bloque || '') && e.bloque) {
+        bloque = e.bloque;
+        filas.push([e.bloque, '', '', '', '', e.aviso || '']);
+      }
+      (e.series_prescritas || []).slice().sort(function (a, b) { return a.orden - b.orden; }).forEach(function (sp, i) {
+        var f = [i === 0 ? e.nombre : '', i === 0 ? (e.config || '') : '', sp.reps || '', sp.rir || '',
+                 sp.descanso == null ? (sp.reps || sp.rir ? '-' : '') : descTxt(sp.descanso), sp.notas || ''];
+        for (var n3 = 1; n3 <= NMIC; n3++) {
+          var x = porSerie[sp.id + '|' + n3];
+          f.push(pesoTxt(x), x && x.reps || '', x && x.rir || '', x && x.ajuste || '');
+        }
+        mapa[filas.length + 1] = { sp: sp.id, orden: sp.orden };
+        if (i === 0 && e.enlace) enlaces[filas.length + 1] = e.enlace;
+        filas.push(f);
+      });
+    });
+    return { filas: filas, mapa: mapa, enlaces: enlaces };
+  }
+  var cicloDeCol = function (col) { return Math.floor((col - 7) / 4) + 1; };   // col = 1-based de PESO
+
+  /* ---------- acceso a la base (REST de Supabase) ---------- */
+  var ses = null;
+  try { ses = JSON.parse(localStorage.getItem(SESK) || 'null'); } catch (e) {}
+  function guardaSes(s) {
+    ses = s;
+    try { if (s) localStorage.setItem(SESK, JSON.stringify(s)); else localStorage.removeItem(SESK); } catch (e) {}
+  }
+  var fetchRed = window.fetch.bind(window);
+  async function rest(ruta, o) {
+    o = o || {};
+    var h = { apikey: KEY_SB, 'Content-Type': 'application/json' };
+    if (ses && ses.access_token) h.Authorization = 'Bearer ' + ses.access_token;
+    if (o.headers) for (var k in o.headers) h[k] = o.headers[k];
+    if (ses && ses.expires_at && Date.now() / 1000 > ses.expires_at - 60 && !o.reintento) await renueva();
+    var r = await fetchRed(URL_SB + ruta, { method: o.method || 'GET', headers: h, body: o.body ? JSON.stringify(o.body) : undefined });
+    if (r.status === 401 && !o.reintento) {
+      if (await renueva()) return rest(ruta, Object.assign({}, o, { reintento: true }));
+      throw new Error('la sesión de la base ha caducado: vuelve a entrar con Google');
+    }
+    if (!r.ok) {
+      var t = ''; try { var j = await r.json(); t = j.message || j.msg || ''; } catch (e) {}
+      throw new Error('base de datos: ' + (t || 'HTTP ' + r.status));
+    }
+    if (r.status === 204) return null;
+    var tx = await r.text();
+    return tx ? JSON.parse(tx) : null;
+  }
+  async function renueva() {
+    if (!ses || !ses.refresh_token) return false;
     try {
-      var p = idt.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
-      return String((JSON.parse(decodeURIComponent(escape(atob(p)))) || {})[campo] || '');
-    } catch (e) { return ''; }
+      var r = await fetchRed(URL_SB + '/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST', headers: { apikey: KEY_SB, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: ses.refresh_token }) });
+      if (!r.ok) return false;
+      guardaSes(await r.json()); return true;
+    } catch (e) { return false; }
+  }
+  function nonceDe(idt) {
+    try { var p = idt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return (JSON.parse(decodeURIComponent(escape(atob(p)))) || {}).nonce || ''; } catch (e) { return ''; }
+  }
+  async function entraGoogle(idt) {
+    var cuerpo = { provider: 'google', id_token: idt }, n = nonceDe(idt);
+    if (n) cuerpo.nonce = n;
+    var r = await fetchRed(URL_SB + '/auth/v1/token?grant_type=id_token', {
+      method: 'POST', headers: { apikey: KEY_SB, 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
+    if (!r.ok) { var t = ''; try { var j = await r.json(); t = j.error_description || j.msg || ''; } catch (e) {}
+      throw new Error('la base rechazó la entrada con Google' + (t ? ': ' + t : '')); }
+    guardaSes(await r.json());
   }
 
-  var PERFIL = null;
+  /* Datos de un perfil: rutina activa con sus días, gimnasios y sesiones */
+  var DB = {
+    yo: async function () {
+      var id = await rest('/rest/v1/rpc/mi_perfil', { method: 'POST', body: {} });
+      if (!id) return null;
+      var l = await rest('/rest/v1/perfiles?select=id,nombre&id=eq.' + id);
+      return (l && l[0]) || null;
+    },
+    rutina: async function (pid) {
+      var sel = 'id,leyenda,dias(id,nombre,orden,es_descanso,ejercicios(id,orden,bloque,aviso,nombre,config,enlace,'
+              + 'series_prescritas(id,orden,reps,rir,descanso,notas)))';
+      var rs = await rest('/rest/v1/rutinas?select=' + encodeURIComponent(sel) + '&perfil_id=eq.' + pid + '&activa=is.true');
+      var r = rs && rs[0];
+      if (!r) throw new Error('no tienes rutina activa en la base');
+      var dias = (r.dias || []).sort(function (a, b) { return a.orden - b.orden; });
+      var ids = dias.map(function (d) { return d.id; });
+      var gim = await rest('/rest/v1/gimnasios?select=id,nombre,habitual,orden&perfil_id=eq.' + pid + '&order=orden.asc');
+      var se = ids.length ? await rest('/rest/v1/sesiones?select=' + encodeURIComponent('id,dia_id,ciclo,fecha,etiqueta,gimnasio_id,gimnasio_libre,series(id,serie_prescrita_id,peso,peso_texto,reps,rir,ajuste)')
+                                       + '&dia_id=in.(' + ids.join(',') + ')') : [];
+      return { rutina: r.id, leyenda: r.leyenda, dias: dias, gimnasios: gim || [], sesiones: se || [] };
+    },
+    sesion: async function (fila) {
+      var h = await rest('/rest/v1/sesiones?on_conflict=perfil_id,dia_id,ciclo', { method: 'POST', body: [fila],
+        headers: { Prefer: 'resolution=merge-duplicates,return=representation' } });
+      return h && h[0];
+    },
+    serie: async function (fila) {
+      await rest('/rest/v1/series?on_conflict=sesion_id,serie_prescrita_id', { method: 'POST', body: [fila],
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
+    },
+    borra: async function (sesId, spId) {
+      await rest('/rest/v1/series?sesion_id=eq.' + sesId + '&serie_prescrita_id=eq.' + spId, { method: 'DELETE' });
+    }
+  };
 
-  async function perfilActivo(){
-    if (PERFIL) return PERFIL;
-    var u = await SB.rest('/auth/v1/user');
-    PERFIL = await SB.perfilDe(String((u && u.email) || '').toLowerCase());
-    if (!PERFIL) throw new Error('tu cuenta no está dada de alta en la base');
-    return PERFIL;
+  /* ---------- acciones servidas desde la base ---------- */
+  var cache = {};
+  async function pidDe(id) {
+    if (SB_PERFILES[id]) return SB_PERFILES[id];
+    throw new Error('ese perfil no está en la base');
+  }
+  /* Tras pedir los perfiles al script: el que se llama como tu perfil de la base va a la base */
+  async function casaPerfiles(j) {
+    try {
+      var yo = await DB.yo(); if (!yo || !j || !Array.isArray(j.profiles)) return;
+      j.profiles.forEach(function (p) {
+        if (String(p.name || '').trim().toLowerCase() === String(yo.nombre || '').trim().toLowerCase()) SB_PERFILES[p.id] = yo.id;
+      });
+      try { localStorage.setItem(MAPK, JSON.stringify(SB_PERFILES)); } catch (e) {}
+    } catch (e) { console.warn('[sb]', e.message); }
+  }
+  async function datos(id, fresco) {
+    if (!fresco && cache[id] && Date.now() - cache[id].t < 15000) return cache[id].c;
+    var c = await DB.rutina(await pidDe(id));
+    cache[id] = { c: c, t: Date.now() };
+    return c;
+  }
+  var diasDe = function (c) { return c.dias.filter(function (d) { return !d.es_descanso; }); };
+  function leyendaDe(c) {
+    if (Array.isArray(c.leyenda) && c.leyenda.length) return c.leyenda;
+    return [['LEYENDA', ''],
+      ['Split', c.dias.map(function (d, i) { return 'D' + (i + 1) + ' ' + (d.es_descanso ? 'descanso' : d.nombre); }).join(' · ')],
+      ['Gimnasios', c.gimnasios.map(function (g) { return g.nombre; }).join(' · ')]];
   }
 
-  function cicloDeCol(col){ return Math.floor((col - 1 - 6) / 4) + 1; }
-
-  async function accion(body){
-    var a = body.action;
-
-    if (a === 'perfiles') {
-      var p = await perfilActivo();
-      var c = await SB.cargaRutina(p.id);
-      return { profiles: [{
-          id: p.id, name: p.nombre,
-          dias: c.dias.filter(function(d){ return !d.es_descanso; }).map(function(d){ return d.nombre; }),
-          servicio: p.servicio, sexo: p.sexo || ''
-        }], gestor: !!p.gestor };
-    }
-
-    if (a === 'load') {
-      var p2 = await perfilActivo();
-      var c2 = await SB.cargaRutina(p2.id);
-      if (/^LEYENDA/i.test(body.day)) return { values: SB.leyenda(c2) };
-      var d = c2.dias.filter(function(x){ return x.nombre === body.day; })[0];
-      if (!d) throw new Error('no existe el día ' + body.day);
-      return { values: SB.rejilla(c2, d).filas };
-    }
-
+  async function accion(b) {
+    var id = b.perfil, a = b.action;
     if (a === 'todo') {
-      var p3 = await perfilActivo();
-      SB.limpia();
-      var c3 = await SB.cargaRutina(p3.id);
-      return { pestanas: c3.dias.filter(function(x){ return !x.es_descanso; }).map(function(d2){
-          return { nombre: d2.nombre, filas: SB.rejilla(c3, d2).filas, huella: String(Date.now()) };
-        }) };
-    }
-
-    if (a === 'dieta') {
-      var p4 = await perfilActivo();
-      var sel = 'grupo,orden,etiqueta,texto,tipo_dia,comidas!inner(nombre,orden,hora)';
-      var it = await SB.rest('/rest/v1/items?select=' + encodeURIComponent(sel)
-                           + '&perfil_id=eq.' + p4.id
-                           + '&order=' + encodeURIComponent('comidas(orden).asc,grupo.asc,orden.asc'));
-      return { rows: (it || []).map(function(x){
-        return [x.comidas.nombre, x.comidas.hora || '',
-                (x.etiqueta ? x.etiqueta + ' = ' : '') + x.texto,
-                x.tipo_dia === 'ambos' ? '' : x.tipo_dia];
+      var c = await datos(id, true), tiene = b.huellas || {};
+      return { v: 'sb', perfil: id, leyenda: leyendaDe(c), pestanas: diasDe(c).map(function (d) {
+        var g = rejilla(c, d), h = huella(JSON.stringify(g.filas));
+        return { nombre: d.nombre, huella: h, filas: tiene[d.nombre] === h ? null : g.filas, enlaces: g.enlaces };
       }) };
     }
-
-    if (a === 'write') {
-      var p5 = await perfilActivo();
-      var c5 = await SB.cargaRutina(p5.id);
-      var dia = c5.dias.filter(function(x){ return x.nombre === body.day; })[0];
-      if (!dia) throw new Error('no existe el día ' + body.day);
-      var ref = SB.rejilla(c5, dia).mapa[body.row - 1];
-      if (!ref) throw new Error('fila fuera de la rutina (' + body.row + ')');
-      var ciclo = cicloDeCol(body.col);
-      if (ciclo < 1 || ciclo > SB.NROLLS) throw new Error('ROLL fuera de rango');
-
-      var gimNom = '', fIso = null;
-      if (body.date) {
-        var pr = String(body.date).split('·');
-        fIso = SB.fechaIso(pr[0]); gimNom = (pr[1] || '').trim();
-      }
-      var gim = c5.gimnasios.filter(function(g){
-        return gimNom && g.nombre.toLowerCase() === gimNom.toLowerCase(); })[0];
-      var fila = { perfil_id: p5.id, dia_id: dia.id, ciclo: ciclo };
-      if (fIso) fila.fecha = fIso;
-      if (gim) fila.gimnasio_id = gim.id;
-      else if (gimNom) fila.gimnasio_libre = gimNom;
-
-      var hechas = await SB.rest('/rest/v1/sesiones?on_conflict=' +
-          encodeURIComponent('perfil_id,dia_id,ciclo'), {
-        method: 'POST', body: [fila],
-        headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' } });
-      var sid = hechas && hechas[0] && hechas[0].id;
-      if (!sid) {
-        var q = await SB.rest('/rest/v1/sesiones?select=id&perfil_id=eq.' + p5.id
-                            + '&dia_id=eq.' + dia.id + '&ciclo=eq.' + ciclo);
-        sid = q && q[0] && q[0].id;
-      }
-      if (!sid) throw new Error('no se pudo crear la sesión');
-
-      if (body.clear) {
-        await SB.rest('/rest/v1/series?sesion_id=eq.' + sid
-                    + '&serie_prescrita_id=eq.' + ref.id, { method: 'DELETE' });
-        SB.limpia(); return { ok: true };
-      }
-      var v = body.values || [], pb = v[0];
-      var esNum = pb !== '' && pb != null && !isNaN(Number(String(pb).replace(',', '.')));
-      await SB.rest('/rest/v1/series?on_conflict=' +
-          encodeURIComponent('sesion_id,serie_prescrita_id'), {
-        method: 'POST',
-        body: [{ sesion_id: sid, serie_prescrita_id: ref.id, perfil_id: p5.id, orden: ref.orden,
-                 peso: esNum ? Number(String(pb).replace(',', '.')) : null,
-                 peso_texto: esNum ? null : (pb == null || pb === '' ? null : String(pb)),
-                 reps: v[1] == null || v[1] === '' ? null : String(v[1]),
-                 rir:  v[2] == null || v[2] === '' ? null : String(v[2]),
-                 ajuste: v[3] == null || v[3] === '' ? null : String(v[3]) }],
-        headers: { 'Prefer': 'resolution=merge-duplicates' } });
-      SB.limpia(); return { ok: true };
+    if (a === 'load') {
+      var c2 = await datos(id, true);
+      if (/^LEYENDA$/i.test(b.day)) return { values: leyendaDe(c2) };
+      var d2 = diasDe(c2).filter(function (x) { return x.nombre === b.day; })[0];
+      if (!d2) return { error: 'no_sheet' };
+      var g2 = rejilla(c2, d2);
+      return { values: g2.filas, enlaces: g2.enlaces };
     }
-
-    if (a === 'salir') { SB.salir(); ponModo(false); PERFIL = null; return { ok: true }; }
-
-    throw new Error('acción no disponible todavía en la base: ' + a);
+    if (a === 'write') return escribe(id, b);
+    throw new Error('acción no servida por la base: ' + a);
   }
 
-  function respuesta(obj){
-    return new Response(JSON.stringify(obj),
-      { status: 200, headers: { 'Content-Type': 'application/json' } });
+  async function escribe(id, b) {
+    var c = await datos(id, true);
+    var dia = diasDe(c).filter(function (x) { return x.nombre === b.day; })[0];
+    if (!dia) return { error: 'no_sheet' };
+    var g = rejilla(c, dia), row = Number(b.row), col = Number(b.col), vals = b.values || [];
+    if (!row || !col) return { error: 'rango' };
+    // Huella: la fila tiene que ser la que la app cree; si no, se busca cerca
+    if (b.huella) {
+      var quiere = String(b.huella).toLowerCase();
+      if (huellaFila(g.filas, row - 1) !== quiere) {
+        var cand = [];
+        for (var i = Math.max(3, row - 8); i <= Math.min(g.filas.length, row + 8); i++)
+          if (huellaFila(g.filas, i - 1) === quiere) cand.push(i);
+        if (cand.length !== 1) return { ok: false, conflicto: 'fila', fila: row, candidatas: cand };
+        row = cand[0];
+      }
+    }
+    var ref = g.mapa[row];
+    if (!ref) return { ok: false, conflicto: 'fila', fila: row, candidatas: [] };
+    var ciclo = cicloDeCol(col);
+    if (ciclo < 1 || ciclo > NMIC || (col - 7) % 4 !== 0) return { error: 'rango' };
+    var act = g.filas[row - 1].slice(col - 1, col + 3);
+    if (b.huella && Array.isArray(b.prev) && !b.clear && !b.forzar) {
+      for (var j = 0; j < vals.length; j++) {
+        var nv = vals[j];
+        if (nv === null || nv === undefined || nv === '') continue;
+        var cu = normaV(act[j]);
+        if (cu !== '' && cu !== normaV(b.prev[j]) && cu !== normaV(nv)) return { ok: false, conflicto: 'valor', fila: row, actual: act };
+      }
+    }
+    // Sesión del microciclo (con su fecha y gimnasio si vienen)
+    var fila = { perfil_id: await pidDe(id), dia_id: dia.id, ciclo: ciclo };
+    if (b.date) {
+      var pr = String(b.date).split('·'), gn = (pr[1] || '').trim();
+      fila.fecha = fechaIso(pr[0]); fila.etiqueta = String(b.date).trim();
+      var gm = c.gimnasios.filter(function (x) { return gn ? x.nombre.toLowerCase() === gn.toLowerCase() : x.habitual; })[0];
+      fila.gimnasio_id = gm ? gm.id : null;
+      fila.gimnasio_libre = gm ? null : (gn || null);
+    }
+    var s = c.sesiones.filter(function (x) { return x.dia_id === dia.id && x.ciclo === ciclo; })[0];
+    if (!s || b.date) s = await DB.sesion(fila);
+    if (!s) throw new Error('no se pudo crear la sesión');
+    if (b.clear) { await DB.borra(s.id, ref.sp); delete cache[id]; return { ok: true, cleared: true, fila: row }; }
+    // Lo que viene vacío no se toca: se mezcla con lo que ya hay
+    var v = [0, 1, 2, 3].map(function (k) { var x = vals[k]; return x === null || x === undefined || x === '' ? act[k] : x; });
+    if (v.some(function (x) { return x !== '' && x != null; })) {
+      var w = String(v[0] == null ? '' : v[0]).trim(), wn = w.replace(',', '.');
+      var esNum = /^-?\d+(\.\d+)?$/.test(wn);
+      await DB.serie({ sesion_id: s.id, serie_prescrita_id: ref.sp, perfil_id: fila.perfil_id, orden: ref.orden,
+        peso: esNum ? Number(wn) : null, peso_texto: esNum || w === '' ? null : w,
+        reps: String(v[1] == null ? '' : v[1]).trim() || null, rir: String(v[2] == null ? '' : v[2]).trim() || null,
+        ajuste: String(v[3] == null ? '' : v[3]).trim() || null });
+    }
+    delete cache[id];
+    return { ok: true, fila: row };
   }
 
-  var fetchOriginal = window.fetch.bind(window);
-  window.fetch = async function(entrada, opciones){
+  /* ---------- enganche con la red ---------- */
+  var ES_SCRIPT = /^https:\/\/script\.google\.com\/macros\//;
+  var usaSB = false;
+  try { usaSB = localStorage.getItem(MODO) === '1'; } catch (e) {}
+  function ponModo(x) { usaSB = !!x; try { if (x) localStorage.setItem(MODO, '1'); else localStorage.removeItem(MODO); } catch (e) {} }
+  var json = function (o) { return new Response(JSON.stringify(o), { status: 200, headers: { 'Content-Type': 'application/json' } }); };
+
+  window.fetch = async function (entrada, opciones) {
     var url = typeof entrada === 'string' ? entrada : (entrada && entrada.url) || '';
-    if (!ES_SCRIPT.test(url) || !opciones || !opciones.body) {
-      return fetchOriginal(entrada, opciones);
-    }
-    var body;
-    try { body = JSON.parse(opciones.body); } catch (e) { return fetchOriginal(entrada, opciones); }
-
+    if (!ES_SCRIPT.test(url) || !opciones || typeof opciones.body !== 'string') return fetchRed(entrada, opciones);
+    var b; try { b = JSON.parse(opciones.body); } catch (e) { return fetchRed(entrada, opciones); }
     try {
-      if (body.action === 'google' && body.id_token) {
-        var correo = cargaUtil(body.id_token, 'email').toLowerCase();
-        if (!SB.activo(correo)) { ponModo(false); return fetchOriginal(entrada, opciones); }
-        var r = await SB.entraGoogle(body.id_token);
-        ponModo(true); PERFIL = null; SB.limpia();
-        return respuesta(r);
+      if (b.action === 'google' && b.id_token) {
+        // La sesión del script sigue haciendo falta para todo lo que no está en la base
+        var rs = await fetchRed(entrada, opciones);
+        try { await entraGoogle(b.id_token); SB_PERFILES = {}; cache = {};
+          ponModo(!!(await DB.yo())); }
+        catch (e) { ponModo(false); console.warn('[sb]', e.message); }
+        return rs;
       }
-      if (!usaSB || !SB.haySesion()) return fetchOriginal(entrada, opciones);
-      return respuesta(await accion(body));
+      if (b.action === 'salir') { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {};
+        try { localStorage.removeItem(MAPK); } catch (e) {} return fetchRed(entrada, opciones); }
+      if (b.action === 'perfiles' && usaSB && ses) {
+        var rp = await fetchRed(entrada, opciones), jp = await rp.clone().json().catch(function () { return null; });
+        if (jp && !jp.error) await casaPerfiles(jp);
+        return rp;
+      }
+      if (usaSB && ses && SB_PERFILES[b.perfil] && /^(todo|load|write)$/.test(b.action)) return json(await accion(b));
+      return fetchRed(entrada, opciones);
     } catch (e) {
-      return respuesta({ error: (e && e.message) || String(e) });
+      return json({ error: (e && e.message) || String(e) });
     }
   };
+
+  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+    fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
