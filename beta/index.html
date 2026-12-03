@@ -176,6 +176,7 @@
   .homebtn small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.6px;
     text-transform:none;color:var(--dim2);margin:0;padding:0 8px}
   .homebtn.ac{background:var(--accd);border-color:#4e6318;color:var(--acc)}
+  .homevol{flex:0 0 auto;background:none;border:0;color:var(--dim2);font-size:12.5px;padding:4px}
   #vHome #novBox{flex:0 0 auto}
   #chkAviso{background:#2a2012;border:1px solid #473518;border-radius:12px;padding:11px 12px;
     margin-bottom:10px;font-size:12.5px;color:var(--warn);line-height:1.45}
@@ -640,9 +641,7 @@
 </div>
 <!-- INICIO -->
 <div id="vHome" class="hide">
-  <button class="homebtn" id="hDieta">Dieta<small>comidas del día y lista de la compra</small></button>
-  <button class="homebtn" id="hEntreno">Entreno<small>elegir el día y apuntar series</small></button>
-  <button class="homebtn" id="hCheck">Check<small>peso de hoy</small></button>
+
 </div>
 
 <!-- PICKER -->
@@ -821,12 +820,12 @@
   <div class="bar"><i id="rBar"></i></div>
 </div>
 
-<script type="application/json" id="cambiosData">[{"v": "v1.3.2", "f": "03/12/2026", "c": ["Asesorados: se les puede dar de alta sin hoja de cálculo, viven en la base de datos.", "Invitación por enlace: el gestor crea un enlace de un solo uso y quien lo abre se crea la cuenta al entrar con su Google.", "La primera vez que entra alguien nuevo, la app le pide sus datos en un cuestionario corto por pasos; si lo deja a medias, lo retoma donde iba.", "Novedades más cortas: ahora se agrupan por tema y las correcciones pequeñas llevan su propio número de versión (1.3.1, 1.3.2…)."]}, {"v": "v1.3.1", "f": "02/12/2026", "c": ["Pantalla de inicio con tres botones grandes: Dieta, Entreno y Check, que caben siempre en la pantalla.", "Check: apuntas el peso del día y queda guardado.", "Cardio: se guarda con un botón, después de marcar los que hayas hecho.", "El aviso de versión nueva se pone delante y se cierra con «Entendido»."]}, {"v": "v1.3", "f": "02/12/2026", "c": ["Tus datos viven ahora en una base de datos, más rápida. Tu hoja de Google se sigue poniendo al día sola cada 15 minutos y, si la base falla al leer, la app tira de la hoja.", "Historial de cada ejercicio: cada serie de cada microciclo con su fecha, desde la lista del día y desde dentro del ejercicio.", "Sugerencia de carga nueva: sale del 1RM de esa misma serie el microciclo pasado, corregida con cómo te está yendo hoy, redondeada al salto del ejercicio y explicada.", "Series por bloques (6+6+6), con pesos distintos por bloque si bajas, y parciales por bloques como en la rutina.", "Los vídeos se abren en la app de YouTube y ya no cortan la música; los pitidos del descanso solo la bajan un momento.", "Gestor: editor de mesociclos y de dieta, panel con todas las personas, gráficas de progreso, estancamiento y volumen, biblioteca de ejercicios, altas sin hoja e invitaciones por enlace.", "«ROLL» pasa a llamarse «Microciclo» en toda la app."]}, {"v": "v1.2", "f": "26/11/2026", "c": ["Pantalla inicial nueva: un botón por día de entrenamiento, agrupados en bloques por el descanso y con un tick en el que ya has hecho.", "La serie enseña peso, reps y RIR en la misma fila, con + y − en cada uno; el RIR también se escribe («RP» o «Fallo»).", "La lista del día enseña todas las series: las hechas, la actual resaltada y las que faltan.", "Si alguien toca la hoja mientras registras, la serie no se pierde ni se escribe en otro sitio: te avisa para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y tu gimnasio se guardan en el servidor, así que sirven en cualquier móvil.", "EJ alternativo: cambiar un ejercicio solo para hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios con alta, baja y ficha, servicio por persona (entreno, dieta o completo) y altas en pausa hasta comprobar su hoja."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás, y marcadas en la lista del día.", "Pantalla de progreso y récords por microciclo, con la evolución de cada ejercicio y comparación entre dos.", "La sugerencia propone peso y repeticiones, y dice si toca subir, mantener o bajar.", "Gimnasio de hoy: se elige al abrir la sesión y las comparaciones y los récords usan solo el habitual.", "Series de aproximación, calculadora de discos y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos, y botones grandes con «igual que la serie anterior».", "Lista de la compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Gestor: acceso a todas las personas, con su rutina en tabla y las gráficas de cada ejercicio."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con tu hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con la tabla de equivalencias y la suplementación.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
+<script type="application/json" id="cambiosData">[{"v": "v1.3.3", "f": "03/12/2026", "c": ["En el ordenador, al entrar sales a elegir: «Gestor» o «Tracker». Gestor te lleva directo a la gestión de personas; Tracker, a tus tres botones de siempre.", "En el móvil no cambia nada: sigues entrando en Dieta, Entreno y Check."]}, {"v": "v1.3.2", "f": "03/12/2026", "c": ["Asesorados: se les puede dar de alta sin hoja de cálculo, viven en la base de datos.", "Invitación por enlace: el gestor crea un enlace de un solo uso y quien lo abre se crea la cuenta al entrar con su Google.", "La primera vez que entra alguien nuevo, la app le pide sus datos en un cuestionario corto por pasos; si lo deja a medias, lo retoma donde iba.", "Novedades más cortas: ahora se agrupan por tema y las correcciones pequeñas llevan su propio número de versión (1.3.1, 1.3.2…)."]}, {"v": "v1.3.1", "f": "02/12/2026", "c": ["Pantalla de inicio con tres botones grandes: Dieta, Entreno y Check, que caben siempre en la pantalla.", "Check: apuntas el peso del día y queda guardado.", "Cardio: se guarda con un botón, después de marcar los que hayas hecho.", "El aviso de versión nueva se pone delante y se cierra con «Entendido»."]}, {"v": "v1.3", "f": "02/12/2026", "c": ["Tus datos viven ahora en una base de datos, más rápida. Tu hoja de Google se sigue poniendo al día sola cada 15 minutos y, si la base falla al leer, la app tira de la hoja.", "Historial de cada ejercicio: cada serie de cada microciclo con su fecha, desde la lista del día y desde dentro del ejercicio.", "Sugerencia de carga nueva: sale del 1RM de esa misma serie el microciclo pasado, corregida con cómo te está yendo hoy, redondeada al salto del ejercicio y explicada.", "Series por bloques (6+6+6), con pesos distintos por bloque si bajas, y parciales por bloques como en la rutina.", "Los vídeos se abren en la app de YouTube y ya no cortan la música; los pitidos del descanso solo la bajan un momento.", "Gestor: editor de mesociclos y de dieta, panel con todas las personas, gráficas de progreso, estancamiento y volumen, biblioteca de ejercicios, altas sin hoja e invitaciones por enlace.", "«ROLL» pasa a llamarse «Microciclo» en toda la app."]}, {"v": "v1.2", "f": "26/11/2026", "c": ["Pantalla inicial nueva: un botón por día de entrenamiento, agrupados en bloques por el descanso y con un tick en el que ya has hecho.", "La serie enseña peso, reps y RIR en la misma fila, con + y − en cada uno; el RIR también se escribe («RP» o «Fallo»).", "La lista del día enseña todas las series: las hechas, la actual resaltada y las que faltan.", "Si alguien toca la hoja mientras registras, la serie no se pierde ni se escribe en otro sitio: te avisa para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y tu gimnasio se guardan en el servidor, así que sirven en cualquier móvil.", "EJ alternativo: cambiar un ejercicio solo para hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios con alta, baja y ficha, servicio por persona (entreno, dieta o completo) y altas en pausa hasta comprobar su hoja."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás, y marcadas en la lista del día.", "Pantalla de progreso y récords por microciclo, con la evolución de cada ejercicio y comparación entre dos.", "La sugerencia propone peso y repeticiones, y dice si toca subir, mantener o bajar.", "Gimnasio de hoy: se elige al abrir la sesión y las comparaciones y los récords usan solo el habitual.", "Series de aproximación, calculadora de discos y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos, y botones grandes con «igual que la serie anterior».", "Lista de la compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Gestor: acceso a todas las personas, con su rutina en tabla y las gráficas de cada ejercicio."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con tu hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con la tabla de equivalencias y la suplementación.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
 <script src="./datos-supabase.js?r=9"></script>
 <script>
 /* ============ PERFILES ============ */
-const VERSION='v1.3.2 beta';
-const BUILD=36;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const VERSION='v1.3.3 beta';
+const BUILD=37;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -873,9 +872,13 @@ const GESTK='trackerb.gestor.v1';
 let ESGESTOR=false;
 try{ ESGESTOR=localStorage.getItem(GESTK)==='1'; }catch(e){}
 function ponGestor(v){
+  const antes=ESGESTOR;
   ESGESTOR=!!v;
   try{ if(v) localStorage.setItem(GESTK,'1'); else{ localStorage.removeItem(GESTK); localStorage.removeItem(GESTK+'.lista'); } }catch(e){}
   pintaBGest();
+  // Saber que eres el gestor llega después de pintar el inicio: hay que
+  // repintarlo para que aparezcan «Gestor» y «Tracker».
+  if(antes!==ESGESTOR&&typeof enInicio==='function'&&enInicio()){ pintaHome(); ajustaHome(); }
 }
 function pintaBGest(){ const b=document.getElementById('bGest'); if(b) b.classList.toggle('hide',!ESGESTOR); }
 const NODAY=/^(LEYENDA|RESUMEN|GR[ÁA]FICAS?|NOTAS|PLANTILLA)/i;
@@ -2578,7 +2581,7 @@ async function leeDiasDe(p){
   return out;
 }
 let gestLista=[], gestP=null, gestLey={}, gestFresco=true;
-async function goGest(){
+async function goGest(aUsuarios){
   if(!ESGESTOR||!P.id) return;
   ['vHome','vPick','vSess','vEx','vSum','vDiet','vProg','vCheck','vAlta'].forEach(v=>$(v).classList.add('hide'));
   document.body.classList.remove('home');
@@ -2598,6 +2601,9 @@ async function goGest(){
   }
   if($('vGest').classList.contains('hide')) return;
   if(!gestLista.length){ $('gBody').innerHTML='<div class="msg">No he podido leer la lista de usuarios. Si acabas de cambiar el script, comprueba que has creado una «Nueva versión» de la implementación.</div>'; return; }
+  // Desde el inicio del ordenador se entra por la gestión de personas, que es
+  // a lo que se viene; desde dentro, a lo último que estuvieras mirando.
+  if(aUsuarios){ gestP=null; gestUsuarios(true); return; }
   gestAbre((gestP&&gestLista.find(x=>x.id===gestP.id))||gestLista.find(x=>x.id===P.id)||gestLista[0]);
 }
 async function gestAbre(p){
@@ -4368,11 +4374,43 @@ function goHome(){
   const nv=$('novBox'); if(nv&&nv.parentNode!==$('vHome')) $('vHome').insertBefore(nv,$('vHome').firstChild);
   $('vHome').classList.remove('hide'); $('back').classList.add('hide');
   $('ttl').textContent=TITULO; $('sub').textContent=VERSION;
-  sueltaWL(); renderNov(); window.scrollTo(0,0);
+  sueltaWL(); pintaHome(); renderNov(); window.scrollTo(0,0);
   ajustaHome(); setTimeout(ajustaHome,60);
   miraFicha();
 }
 function enInicio(){ const e=$('vHome'); return !!e&&!e.classList.contains('hide'); }
+/* En el ordenador, el gestor elige primero: su tracker o el gestor de
+   usuarios. En el móvil no se pregunta: se va directo a sus tres botones. */
+/* Ordenador o móvil: va por el tipo de puntero, no por el ancho, porque en
+   el PC se trabaja con la ventana a medio tamaño y seguiría siendo un PC. */
+const EN_PC=()=>{
+  try{ const m=window.matchMedia;
+    if(m){ if(m('(pointer:coarse)').matches) return false;
+           if(m('(pointer:fine)').matches) return true; } }catch(e){}
+  return (window.innerWidth||0)>=700;
+};
+let homeElegido='';
+function pintaHome(){
+  const v=$('vHome'); if(!v) return;
+  [...v.querySelectorAll('.homebtn,.homevol')].forEach(e=>e.remove());
+  const eligiendo=ESGESTOR&&EN_PC()&&homeElegido!=='tracker';
+  const btn=(id,tit,sub)=>{ const b=document.createElement('button');
+    b.className='homebtn'; b.id=id; b.innerHTML=esc(tit)+'<small>'+esc(sub)+'</small>'; v.appendChild(b); return b; };
+  if(eligiendo){
+    btn('hGestor','Gestor','tus asesorados: altas, rutinas, dietas y progreso').onclick=()=>goGest(true);
+    btn('hTracker','Tracker','tu dieta, tu entreno y tu check').onclick=()=>{ homeElegido='tracker'; pintaHome(); ajustaHome(); };
+  } else {
+    btn('hDieta','Dieta','comidas del día y lista de la compra').onclick=()=>goDieta('home');
+    btn('hEntreno','Entreno','elegir el día y apuntar series').onclick=abrePick;
+    btn('hCheck','Check','peso de hoy').onclick=goCheck;
+    if(ESGESTOR&&EN_PC()){
+      const a=document.createElement('button');
+      a.className='homevol'; a.textContent='‹ Gestor o tracker';
+      a.onclick=()=>{ homeElegido=''; pintaHome(); ajustaHome(); };
+      v.appendChild(a);
+    }
+  }
+}
 /* Reparte entre los tres botones lo que queda de pantalla por debajo de la
    cabecera, descontando lo que haya fijo abajo. Se llama al abrir el inicio,
    al girar el móvil y cada vez que aparece o se va una barra. */
@@ -4388,7 +4426,7 @@ function ajustaHome(){
   const libre=(window.innerHeight||600)-h(document.querySelector('.top'))-quita($('rest'))-quita($('pendBar'));
   v.style.height=Math.max(240,Math.round(libre))+'px';
 }
-window.addEventListener('resize',ajustaHome);
+window.addEventListener('resize',()=>{ if(enInicio()) pintaHome(); ajustaHome(); });
 window.addEventListener('orientationchange',()=>setTimeout(ajustaHome,250));
 
 /* ============ BIENVENIDA (primera vez de un asesorado) ============
@@ -4637,14 +4675,11 @@ $('back').onclick=()=>{ if(!$('vCheck').classList.contains('hide')) goHome();
   else if(!$('vDiet').classList.contains('hide')) salDieta();
   else if(!$('vGest').classList.contains('hide')) salGest();
   else if(!$('vProg').classList.contains('hide')) salProg(); else goSess(); };
-$('hEntreno').onclick=abrePick;
-$('hDieta').onclick=()=>goDieta('home');
-$('hCheck').onclick=goCheck;
 $('bChHome').onclick=goHome;
 $('bChSave').onclick=guardaPeso;
 $('chPeso').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); guardaPeso(); } });
 $('bProg').onclick=goProg;
-$('bGest').onclick=goGest; pintaBGest();
+$('bGest').onclick=()=>goGest(); pintaBGest();
 $('gUsr').onclick=()=>{ gestDe='~usuarios'; $('gPan').classList.remove('on'); gestUsuarios(); };
 $('gPan').onclick=()=>{ if(MZ){ mzGuardaLocal(); MZ=null; } if(DZ){ dzGuardaLocal(); DZ=null; } gestPanel(); };
 $('bDieta').onclick=()=>goDieta('pick');
