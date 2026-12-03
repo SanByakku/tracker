@@ -229,7 +229,7 @@
   };
 
   /* ---------- acciones servidas desde la base ---------- */
-  var cache = {};
+  var cache = {}, SIN_RUTINA = /no tienes rutina activa/;
   async function pidDe(id) {
     if (SB_PERFILES[id]) return SB_PERFILES[id];
     throw new Error('ese perfil no está en la base');
@@ -392,9 +392,10 @@
             var cambia = false;
             for (var i = 0; i < (jp.profiles || []).length; i++) {
               var pf = jp.profiles[i];
-              if (!pf || !pf.sinHoja || !SB_PERFILES[pf.id]) continue;
-              try { pf.dias = diasDe(await datos(pf.id, true)).map(function (d) { return d.nombre; }); cambia = true; }
-              catch (e) { pf.dias = []; }
+              if (!pf || !SB_PERFILES[pf.id]) continue;
+              // En la base, los días son los de su rutina de la base, no los de su hoja
+              try { pf.dias = (await datos(pf.id, true)).dias.map(function (d) { return d.nombre; }); cambia = true; }
+              catch (e) { if (pf.sinHoja || SIN_RUTINA.test(e.message)) { pf.dias = []; cambia = true; } }
             }
             if (cambia) return json(jp);
           }
@@ -406,6 +407,8 @@
         try { return json(await accion(b)); }
         catch (e) {
           // Si la base falla al leer, se lee la hoja (el espejo la tiene al día); al escribir, falla y queda en la cola
+          // Sin rutina en la base todavía: no se enseña lo que haya en su hoja
+          if (SIN_RUTINA.test(e && e.message)) return json(b.action === 'todo' ? { v: 'sb', perfil: b.perfil, leyenda: [], pestanas: [] } : { error: 'no_sheet' });
           if (/^(todo|load)$/.test(b.action)) { console.warn('[sb] leo la hoja:', e.message); return fetchRed(entrada, opciones); }
           throw e;
         }
