@@ -340,17 +340,55 @@
   .dn .dnpctv{display:flex;gap:12px;align-items:baseline;font-size:12px;color:var(--dim2);font-weight:700}
   .dn .dnpctv b{font-weight:800}
   .dn .dnpctv .dnfij{color:var(--acc);font-size:10.5px;letter-spacing:.8px;text-transform:uppercase}
+  /* Barra del día, fija arriba de la Dieta */
+  .dnbarw{position:sticky;top:0;z-index:30;margin:0 0 12px;background:#0f1218f2;backdrop-filter:blur(6px);
+    border:1px solid var(--line);border-radius:12px}
+  .dncnt{padding:9px 13px}
+  .dnfila{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .dndsel{display:flex;gap:4px;flex:0 0 auto}
+  .dndsel button{padding:4px 10px;font-size:12px;border:1px solid var(--line);border-radius:8px;background:#12151b;color:var(--dim)}
+  .dndsel button.on{border-color:var(--acc);color:var(--acc)}
+  .dndsel .uno{font-weight:800;font-size:13px;white-space:nowrap}
+  .dnnota{color:var(--dim2);font-size:11.5px;white-space:nowrap;flex:0 0 auto}
+  .dnkc{display:flex;align-items:baseline;gap:6px;white-space:nowrap;flex:0 0 auto}
+  .dnkc .n{color:var(--kc);font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+  .dnkc .de{color:var(--dim2);font-size:12.5px} .dnkc .df{font-size:12px;font-weight:800}
+  .dnmac{display:flex;gap:16px;flex:1 1 auto;min-width:240px;max-width:620px}
+  .dncm{flex:1 1 0;min-width:0;max-width:210px}
+  .dncl{display:flex;align-items:baseline;gap:6px;font-size:11.5px;margin-bottom:3px;white-space:nowrap}
+  .dncl .et{font-weight:800;letter-spacing:.6px}
+  .dncl .v{color:var(--txt);font-variant-numeric:tabular-nums} .dncl .v b{font-weight:800}
+  .dncl .v .ob{color:var(--dim2)}
+  .dnbr{display:block;height:5px;border-radius:3px;background:#1b2130;overflow:hidden}
+  .dnbr i{display:block;height:100%;border-radius:3px;max-width:100%}
+  .dnpils{display:flex;gap:8px;flex:0 0 auto;margin-left:auto}
+  .dnpil{padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:#12151b;color:var(--dim);
+    font-size:12.5px;white-space:nowrap;cursor:pointer}
+  .dnpil b{color:var(--txt);font-weight:800}
+  .dnpil.av{border-color:var(--warn);color:var(--warn)}
+  .dnpil.on{border-color:var(--acc);color:var(--acc)}
+  .dnpil.av.on{border-color:var(--warn);color:var(--warn)}
+  .dndesp{margin-top:9px}
+  .dnavs{border:1px solid var(--line);border-radius:10px;padding:7px 11px;background:#12151b;max-width:980px}
+  .dnavs div{color:var(--warn);font-size:12.5px;padding:2px 0}
+  .dnavs div+div{border-top:1px solid #1d2330;margin-top:2px;padding-top:4px}
+  .dnobox{max-width:980px}
+  .dnigual2{color:var(--dim2);font-size:12px;margin-top:6px}
   .dzobar{margin:0 2px 8px} .dzobar button{font-size:12px}
-  .dzobj{margin:0 2px 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0f1218}
-  .dzobj .dzo1+.dzo1{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+  .dzobj{margin:8px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0f1218}
+  .dzobj{display:grid;grid-template-columns:repeat(2,minmax(300px,1fr));gap:12px 20px}
+  .dzobj .dzoft{grid-column:1/-1}
+  @media(max-width:860px){ .dzobj{grid-template-columns:minmax(0,1fr)} }
   .dzoh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
   .dzobj .dzof{display:grid;gap:8px} .dzobj .dzok{grid-template-columns:1fr;margin-bottom:8px}
-  .dzobj .dzom{grid-template-columns:repeat(3,1fr)}
-  .dzobj .dzof label{display:block;font-size:11px;letter-spacing:.4px;text-transform:uppercase;margin-bottom:3px}
+  .dzobj .dzom{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .dzobj .dzof label{display:block;font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;margin-bottom:3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dzobj .dzof input{width:100%;box-sizing:border-box;min-height:38px;border-radius:10px;border:1px solid var(--line);background:#12151b;color:var(--txt);font-size:14.5px;padding:0 10px;color-scheme:dark}
   .dzobj .ggcalc{min-height:38px;display:flex;align-items:center;padding:0 10px}
   .dzoft{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
   .dzoft .dzosp{flex:1}
+  .dzobj button.go2{background:var(--acc);border-color:var(--acc);color:#10140a;font-weight:800}
   .dn .dnpb{display:flex;gap:6px;justify-content:flex-end;padding:6px 4px 2px}
   .dn .dnpb button{font-size:11.5px;padding:3px 8px;white-space:nowrap}
   .dn .dnavp span{color:var(--warn)} .dn .dnavp b{color:var(--warn)}
@@ -1281,6 +1319,18 @@
  {
   "v": "v1.4.16 beta",
   "f": "03/12/2026",
+  "t": "Dieta · barra del día fija arriba",
+  "l": [
+   "El contador del día pasa a una barra de ancho completo pegada arriba: kcal y las tres barras de macros en una sola línea.",
+   "Con varios tipos de día, botones para ver entreno o descanso sin salir de la barra.",
+   "Los avisos se guardan en una píldora «⚠ n avisos» que se despliega al tocarla, y desaparece cuando no hay ninguno.",
+   "«Su objetivo» abre ahí mismo el gasto y el objetivo editable, sin pasar por la Ficha.",
+   "La columna izquierda se queda con la barra de la dieta, las instrucciones y los paneles, y se desplaza sola."
+  ]
+ },
+ {
+  "v": "v1.4.16 beta",
+  "f": "03/12/2026",
   "t": "Dieta · su objetivo del día, desde la propia dieta",
   "l": [
    "«Cambiar su objetivo» arriba de la dieta: kcal, proteína y grasa de entreno y descanso sin pasar por la Ficha; los hidratos salen solos y te dice cuánto se aleja de su gasto.",
@@ -1617,7 +1667,7 @@
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.16 beta';
-const BUILD=90;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=91;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -3743,10 +3793,9 @@ function gastoResumenHtml(r){
     +'<div style="font-size:13px;margin-top:4px">Gasto <b class="kc">'+(gk?n1(gk):'—')+'</b> <span class="kc">kcal</span></div>'
     +(o&&+o.kcal?'<div style="font-size:13px;margin-top:2px">Objetivo <b class="kc">'+n1(o.kcal)+' kcal</b> · '+macTxt([+o.hc||0,+o.prot||0,+o.grasa||0])+'</div>'
        :'<div class="nd">Sin objetivo: ponlo en su Ficha.</div>')+'</div>';
-  return avisoPeso(r)+'<div class="dztots">'+caja('Día de entreno',g.E,r.objetivo.entreno)+caja('Día de descanso',g.D,r.objetivo.descanso)+'</div>'
+  return avisoPeso(r)
     +(g.falta?'<div class="gley" style="margin:0 2px 8px">Para el gasto falta: '+g.falta.join(', ')+'.</div>':'')
-    +'<div class="dzobar"><button id="dzObjEd">Cambiar su objetivo</button></div>'
-    +'<div class="dzobj hide" id="dzObjF">'+objEditHtml(r,g)+'</div>';
+    +'<div class="dzobj" id="dzObjF">'+objEditHtml(r,g)+'</div>';
 }
 /* El objetivo del día, editable desde la propia Dieta sin pasar por la Ficha.
    Los hidratos salen solos de las kcal menos la proteína y la grasa. */
@@ -3754,9 +3803,8 @@ function objEditHtml(r,g){
   const dia=(t,nom,gk)=>{ const o=(r.objetivo||{})[t]||{};
     const c=(k,et,cl)=>'<div><label class="'+cl+'">'+et+'</label><input data-dzo="'+t+'|'+k+'" inputmode="decimal" value="'+esc(o[k]==null?'':String(o[k]))+'"></div>';
     return '<div class="dzo1"><div class="dzoh"><b>'+nom+'</b><span class="gley" style="margin:0">gasto '+(gk?n1(gk):'—')+' kcal</span></div>'
-      +'<div class="dzof dzok">'+c('kcal','kcal','kc')+'</div>'
-      +'<div class="dzof dzom">'+c('prot','Proteína (g)','mp')+c('grasa','Grasa (g)','mg')
-      +'<div><label class="mh">Hidratos (g) <span class="ggauto">auto</span></label><div class="ggcalc mh" id="dzoHc_'+t+'">—</div></div></div>'
+      +'<div class="dzof dzom">'+c('kcal','kcal','kc')+c('prot','Proteína (g)','mp')+c('grasa','Grasa (g)','mg')
+      +'<div><label class="mh">Hidratos · auto</label><div class="ggcalc mh" id="dzoHc_'+t+'">—</div></div></div>'
       +'<div class="ggr" id="dzoR_'+t+'"></div></div>'; };
   return dia('entreno','Día de entreno',g.E)+dia('descanso','Día de descanso',g.D)
     +'<div class="dzoft"><button id="dzObjMismo">Misma P y G que entreno</button><span class="dzosp"></span>'
@@ -3780,8 +3828,7 @@ function ataObjDieta(F,r){
       R.innerHTML=o[t].pasa?'<b style="color:var(--bad)">La proteína y la grasa ya pasan de las kcal: los hidratos quedan en 0.</b>'
         :(rf&&rf.dif!=null?(rf.dif>0?'+':'')+n1(rf.dif)+' kcal ('+(rf.difPct>0?'+':'')+n1(rf.difPct,1)+' %) frente al gasto'
            +(rf.gkg?' · P '+n1(rf.gkg.p,1)+' g/kg':''):''); }); };
-  const b=$('dzObjEd'); if(b) b.onclick=()=>{ const f=$('dzObjF'); f.classList.toggle('hide');
-    b.textContent=f.classList.contains('hide')?'Cambiar su objetivo':'Cerrar'; if(!f.classList.contains('hide')) pinta(); };
+  pinta();
   document.querySelectorAll('[data-dzo]').forEach(x=>{ x.oninput=pinta; });
   if($('dzObjMismo')) $('dzObjMismo').onclick=()=>{ ['prot','grasa'].forEach(k=>{
     const a=document.querySelector('[data-dzo="entreno|'+k+'"]'), z=document.querySelector('[data-dzo="descanso|'+k+'"]'); if(a&&z) z.value=a.value; }); pinta(); };
@@ -5155,23 +5202,38 @@ function dnObjLinea(c){
 const dnBarra=(v,o,cl,lb)=>{ const p=o>0?Math.min(130,v/o*100):0, d=v-o;
   return '<div class="dnbr '+cl+'"><span class="dnbl">'+lb+'</span><span class="dnbt"><i style="width:'+Math.min(100,p)+'%"></i>'+(p>100?'<em style="left:'+(100/1.3)+'%"></em>':'')+'</span><span class="dnbv"><b>'+n1(v)+'</b>'+(o>0?' / '+n1(o)+' <small class="'+(Math.abs(d)<=Math.max(3,o*0.03)?'fok':d>0?'fpasa':'')+'">'+(d>0?'+':'')+n1(d)+'</small>':' g')+'</span></div>'; };
 /* Resumen fijo: un bloque por tipo de día con kcal y barras P/HC/G; fibra; avisos */
+/* Barra del día, fija arriba de la Dieta: kcal, las tres barras de macros y
+   dos píldoras (avisos y su objetivo) que se despliegan debajo. */
+const dnNomDia=x=>x[1].replace('Día de ','').replace('Día ','').replace(/^./,c=>c.toUpperCase());
 function dnResumen(){
-  const d=DN.d, desc=dnHayDescanso(d)||(DN.d.comidas.some(c=>c.lineas.some(l=>l.dia==='entreno'))), dias=DN_DIAS().filter(x=>x[0]!=='descanso'||desc);
-  let h='<div class="dnresd">';
-  dias.forEach(x=>{ const t=dnTotDia(d,x[0]), o=DN.obj[x[0]]||{}, ok=+o.kcal>0, df=t.k-(+o.kcal||0);
-    h+='<div class="dnrd"><div class="dnrk"><b>'+x[1].replace('Día de ','').replace('Día ','').replace(/^./,m=>m.toUpperCase())+'</b> <span class="kc"><b>'+n1(t.k)+'</b>'+(ok?' / '+n1(+o.kcal):'')+' kcal</span>'
-      +(ok?' <small class="'+(Math.abs(df)<30?'fok':df>0?'fpasa':'')+'">'+(df>0?'+':'')+n1(df)+'</small>':'')
-      +(t.f>0?' <small class="dnfib">· fibra '+n1(t.f)+' g'+(t.fn?' <span title="Hay alimentos sin dato de fibra">*</span>':'')+'</small>':'')+'</div>'
-      +dnBarra(t.p,+o.prot||0,'mp','P')+dnBarra(t.hc,+o.hc||0,'mh','HC')+dnBarra(t.g,+o.grasa||0,'mg','G')+'</div>'; });
-  if(!desc) h+='<div class="dnrd dnigual">Descanso: igual que entreno</div>';
-  h+='</div>';
-  const av=dnAvisos(); if(av.length) h+='<div class="dnav">'+av.map(a=>'<span>⚠ '+a+'</span>').join('')+'</div>';
-  // ¿lo repartido entre las comidas cubre el día?
-  const falla=[];
-  DNM.forEach(m=>{ const su=d.comidas.reduce((t,c)=>t+(+((c.pct||{})[m])||0),0);
-    if(Math.abs(su-100)>1) falla.push([m==='p'?'proteína':m==='hc'?'hidratos':'grasa',Math.round(su)]); });
-  if(falla.length) h+='<div class="dnav dnavp">'+falla.map(f=>'<span>Las comidas reparten el <b>'+f[1]+' %</b> de la '+f[0]+' del día'
-    +(f[1]<100?' : falta por repartir':' : te pasas')+'</span>').join('')+'</div>';
+  const d=DN.d, desc=dnHayDescanso(d)||d.comidas.some(c=>c.lineas.some(l=>l.dia==='entreno'));
+  const dias=DN_DIAS().filter(x=>x[0]!=='descanso'||desc);
+  const dia=DN.barDia&&dias.some(x=>x[0]===DN.barDia)?DN.barDia:dias[0][0];
+  const t=dnTotDia(d,dia), ob=DN.obj[dia]||{}, ok=+ob.kcal>0, df=t.k-(+ob.kcal||0);
+  const mac=(v,obj,cl,et)=>{
+    const dif=v-obj, ex=et==='P'?5:et==='HC'?10:4;
+    const col=!obj?'':Math.abs(dif)<ex?'fok':dif>0?'fpasa':'ffalta';
+    return '<span class="dncm"><span class="dncl '+cl+'"><span class="et">'+et+'</span>'
+      +'<span class="v"><b>'+n1(v)+'</b>'+(obj?' <span class="ob">/ '+n1(obj)+'</span> <span class="'+col+'">'+(dif>0?'+':'−')+n1(Math.abs(dif))+'</span>':'')+'</span></span>'
+      +'<span class="dnbr"><i style="width:'+(obj?Math.min(100,Math.max(0,v/obj*100)):0)+'%;background:var(--'+cl+')"></i></span></span>'; };
+  const av=dnAvisos(), rep=[];
+  DNM.forEach(m=>{ const su=d.comidas.reduce((x,c)=>x+(+((c.pct||{})[m])||0),0);
+    if(Math.abs(su-100)>1) rep.push('Las comidas reparten el <b>'+Math.round(su)+' %</b> de '
+      +(m==='p'?'la proteína':m==='hc'?'los hidratos':'la grasa')+' del día: '+(su<100?'falta por repartir':'te pasas')); });
+  const todos=rep.concat(av);
+  const nota=!desc?'<span class="dnnota">descanso igual que entreno</span>':'';
+  let h='<div class="dnfila">'
+    +(dias.length>1
+      ?'<span class="dndsel">'+dias.map(x=>'<button data-dndia="'+x[0]+'"'+(x[0]===dia?' class="on"':'')+'>'+dnNomDia(x)+'</button>').join('')+'</span>'
+      :'<span class="dndsel"><span class="uno">'+dnNomDia(dias[0])+'</span></span>')
+    +'<span class="dnkc"><span class="n">'+n1(t.k)+'</span>'+(ok?'<span class="de">/ '+n1(+ob.kcal)+' kcal</span><span class="df '+(Math.abs(df)<30?'fok':df>0?'fpasa':'ffalta')+'">'+(df>0?'+':'−')+n1(Math.abs(df))+'</span>':'<span class="de">kcal</span>')+'</span>'
+    +nota+'<span class="dnmac">'+mac(t.p,+ob.prot||0,'mp','P')+mac(t.hc,+ob.hc||0,'mh','HC')+mac(t.g,+ob.grasa||0,'mg','G')+'</span>'
+    +'<span class="dnpils">'
+    +(todos.length?'<button class="dnpil av'+(DN.barAv?' on':'')+'" id="dnPilAv">⚠ '+todos.length+(todos.length===1?' aviso':' avisos')+' '+(DN.barAv?'▴':'▾')+'</button>':'')
+    +'<button class="dnpil'+(DN.barObj?' on':'')+'" id="dnPilObj">Su objetivo '+(ok?'<b>'+n1(+ob.kcal)+'</b> ':'')+(DN.barObj?'▴':'▾')+'</button>'
+    +'</span></div>';
+  if(DN.barAv&&todos.length) h+='<div class="dndesp"><div class="dnavs">'+todos.map(x=>'<div>'+x+'</div>').join('')+'</div></div>';
+  if(DN.barObj) h+='<div class="dndesp"><div class="dnobox" id="dzGasto"></div></div>';
   return h;
 }
 /* Avisos mientras montas la dieta */
@@ -5327,7 +5389,7 @@ function pintaDN(){
   const menu=(id,lab,items,cls)=>'<span class="dnmenu'+(cls?' '+cls:'')+'"><button data-menu="'+id+'"'+(DN.menu===id?' class="on"':'')+'>'+lab+'</button>'+(DN.menu===id?'<div class="dnmenuc">'+items+'</div>':'')+'</span>';
   const rige=d.desde?'rige desde el '+new Date(d.desde+'T12:00').toLocaleDateString('es-ES'):'rige hoy';
   // ---- columna izquierda: gasto, barra de botones y paneles
-  let izq='<div id="dzGasto"></div><div class="card dntop"><div class="dntit"><span class="lab" style="margin:0">Dieta de '+esc(F.nombre)+'</span><span class="dnest'+(DN.sucio?' sucio':'')+'" id="dnEst">'+(DN.sucio?'sin guardar':'guardada')+'</span>'
+  let izq='<div class="card dntop"><div class="dntit"><span class="lab" style="margin:0">Dieta de '+esc(F.nombre)+'</span><span class="dnest'+(DN.sucio?' sucio':'')+'" id="dnEst">'+(DN.sucio?'sin guardar':'guardada')+'</span>'
     +'<button class="dnayuda" title="Teclado: Tab pasa de alimento a cantidad y a la línea siguiente · Enter en la cantidad crea una línea · ↑ y ↓ en la cantidad suben o bajan 5 g (media unidad) · Supr en una línea vacía la borra · Ctrl+S guarda · Ctrl+D duplica la línea · Ctrl+Z deshace y Ctrl+Y rehace. Los totales cuentan la primera alternativa de cada línea." aria-label="Atajos de teclado">?</button></div>'
     +'<div class="dnbar"><span class="dnsave"><button class="mzgo" id="dnSave">'+(DN.sucio?'Guardar':'Guardada')+'</button>'+menu('rige',esc(rige)+' ▾','<label>Rige desde <input type="date" id="dnDesde" value="'+esc(d.desde||'')+'" min="'+hoyIsoL()+'"></label><span class="gley" style="margin:0">Vacío = desde hoy. Con una fecha futura queda programada y la de ahora sigue hasta ese día.</span>')+'</span>'
     +'<button id="dnVer">Ver como la ve</button>'
@@ -5340,7 +5402,7 @@ function pintaDN(){
     +(DN.prog?'<div class="gmsg ok" style="margin:8px 0 0">Próxima dieta: desde el <b>'+new Date(DN.prog.vigente_desde).toLocaleDateString('es-ES')+'</b>. <button id="dnProgVer">Verla y editarla</button> <button id="dnProgNo">Cancelarla</button></div>':'')
     +dnGuardaHtml()+dnAjHtml()+dnVersHtml()+(DN.pl&&DN.pl.tipo==='comida'?'':dnPlHtml())+dnCompHtml()+dnCatHtml()+dnEqHtml()+dnCmpHtml()+'</div>';
   // ---- columna derecha: resumen fijo, comidas, «+ Comida», instrucciones
-  const res='<div class="dnres" id="dnTot">'+dnResumen()+'</div>'; let der='';
+  const res='<div class="dncnt" id="dnTot">'+dnResumen()+'</div>'; let der='';
   d.comidas.forEach((c,ci)=>{
     const slot=dnSlot(c,ci), distintos=dnDiasDistintos(c);
     der+='<div class="card dnc" data-dncard="'+ci+'"><div class="dnch"><span class="dnslot" draggable="true" data-dncdrag="'+ci+'" title="Arrastra para mover la comida">C'+slot+'</span>'
@@ -5387,8 +5449,8 @@ function pintaDN(){
     +(DN.frases?menu('fr','Añadir frase ▾',dnFrasesHtml(),'dnder dnfrm'):'')+'</div>'
     +'<textarea id="dnNotas" rows="5" maxlength="4000" placeholder="Lo que tiene que saber: horarios, cómo pesar, equivalencias…">'+esc(d.notas||'')+'</textarea></div>';
   const ancho=window.innerWidth>=1400; DN.ancho=ancho;
-  let h=(ancho?'<div class="mz dz dn ancho"><div class="dnizq">'+res+izq+instr+'</div><div class="dnderc">'+der+'</div></div>'
-    :'<div class="mz dz dn">'+res+izq+der+instr+'</div>')
+  let h=(ancho?'<div class="dn dnbarw">'+res+'</div><div class="mz dz dn ancho"><div class="dnizq">'+izq+instr+'</div><div class="dnderc">'+der+'</div></div>'
+    :'<div class="dn dnbarw">'+res+'</div><div class="mz dz dn">'+izq+der+instr+'</div>')
     +'<datalist id="dnCat">'+dnCatOrden().map(a=>'<option value="'+esc(a.nombre)+'">').join('')+'</datalist>';
   $('gBody').innerHTML=h;
   const B=$('gBody'), Q=x=>[...B.querySelectorAll(x)], K=x=>x.split('|').map(Number);
@@ -5574,6 +5636,9 @@ function pintaDN(){
       else { x.blur(); dnRefresca(); } });
   };
   DN.ataPie();
+  if($('dnPilAv')) $('dnPilAv').onclick=()=>{ DN.barAv=!DN.barAv; pintaDN(); };
+  if($('dnPilObj')) $('dnPilObj').onclick=()=>{ DN.barObj=!DN.barObj; pintaDN(); };
+  Q('[data-dndia]').forEach(x=>x.onclick=()=>{ DN.barDia=x.dataset.dndia; pintaDN(); });
   const abreCpl=async ci=>{ if(DN.cpl&&DN.cpl.ci===ci){ DN.cpl=null; pintaDN(); return; }
     DN.cpl={ci,cargando:true}; pintaDN();
     try{ if(!DN.cgs) DN.cgs=(await window.TRACKER_SB.dieta.plantillas('comida')).map(dnPrepara); DN.cpl={ci,lista:DN.cgs,todas:false}; }
