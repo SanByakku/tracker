@@ -601,7 +601,7 @@
   /* ---------- Dietas hechas en el gestor (viven en la base) ---------- */
   var POR = function (p) { p = String(p || '').toLowerCase().replace(/\s+/g, ''); return /unidad/.test(p) ? 'unidad' : /raci/.test(p) ? 'ración' : /ml/.test(p) ? '100 ml' : '100 g'; };
   var DIETA_PID = {};   // id de la app → perfil de la base (lo rellena el gestor al abrir a alguien)
-  var SEL_DIETA = 'id,vigente_desde,creada_en,origen,notas,comidas(id,orden,nombre,hora,obj_kcal,obj_prot,obj_hc,obj_grasa,bloqueada,'
+  var SEL_DIETA = 'id,vigente_desde,creada_en,origen,notas,extra,comidas(id,orden,nombre,hora,obj_kcal,obj_prot,obj_hc,obj_grasa,bloqueada,'
                 + 'items(id,grupo,orden,tipo_dia,cantidad,unidad,alimentos(id,nombre,alias,por,kcal,hc,prot,grasa,fibra,grupo,etiquetas)))';
   function aAlim(a) { return { id: a.id, nombre: a.nombre, alias: a.alias || [], por: POR(a.por), kcal: +a.kcal || 0, hc: +a.hc || 0, prot: +a.prot || 0, grasa: +a.grasa || 0, fibra: a.fibra == null ? null : +a.fibra, grupo: a.grupo || '', etiquetas: a.etiquetas || [] }; }
   var hoyD = function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
@@ -650,6 +650,8 @@
           kc.push(['@kcal', [x.nombre].concat(x.alias || []).join('; '), [x.kcal, x.hc, x.prot, x.grasa].join('; '), x.por]); });
       });
     });
+    var ex = d.extra || {};
+    ['sup', 'mensual'].forEach(function (k) { var v = ex[k]; if (Array.isArray(v) && v.length) kc.push(['@' + k, '', v.join('; '), '']); });
     return out.concat(kc);
   }
   var dieta = {
