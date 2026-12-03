@@ -16,7 +16,8 @@
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   :root{--bg:#0c0d10;--panel:#15171c;--panel2:#1d2027;--line:#262a33;--txt:#eef0f4;
-    --dim:#8b92a1;--dim2:#5c636f;--acc:#d7ff3e;--accd:#2f3a12;--warn:#ffb340;--bad:#ff6b5e;
+    --dim:#8b92a1;--dim2:#5c636f;--acc:#d7ff3e;
+    --kc:#B07CFF;--mp:#D98A4E;--mh:#4FA3FF;--mg:#F2C94C;--accd:#2f3a12;--warn:#ffb340;--bad:#ff6b5e;
     --ok:#4ade80;--blue:#60a5fa;--purp:#c084fc}
   html,body{margin:0;background:var(--bg);color:var(--txt);font-variant-numeric:tabular-nums;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
@@ -180,6 +181,7 @@
   /* Gestor · nivel 1: a quién gestionamos */
   .plist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
   .gprog{margin:4px 2px 10px}
+  .ggo{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)} .ggo>b{font-size:13px}
   .gcq td{text-align:left;padding:5px 2px;border-top:1px solid var(--line);vertical-align:top} .gcq td:first-child{color:var(--dim);width:42%}
   .pcard{display:flex;flex-direction:column;gap:5px;align-items:flex-start;text-align:left;
     padding:14px 15px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
@@ -615,6 +617,10 @@
   .ktot .kmac div{flex:1;background:var(--panel2);border-radius:10px;padding:9px 6px;text-align:center}
   .ktot .kmac i{display:block;font-style:normal;font-size:16px;font-weight:750;letter-spacing:-.3px;white-space:nowrap;font-variant-numeric:tabular-nums}
   .ktot .kmac small{display:block;font-size:9.5px;color:var(--dim2);letter-spacing:.6px;text-transform:uppercase;margin-top:3px}
+  /* Colores de macros: los mismos en toda la app y en el gestor */
+  .mp,.mp b,.mp i{color:var(--mp)} .mh,.mh b,.mh i{color:var(--mh)} .mg,.mg b,.mg i{color:var(--mg)}
+  .kc,.kt,.ktot .k1 b,.dztot .k1 b,th.kc{color:var(--kc)!important}
+  .ktot .kmac small{color:var(--dim2)}
   .ktot .kn{font-size:11px;color:var(--dim);line-height:1.4;margin-top:9px}
   .alts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
   .alts button{padding:7px 11px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);
@@ -839,12 +845,12 @@
   <div class="bar"><i id="rBar"></i></div>
 </div>
 
-<script type="application/json" id="cambiosData">[{"v": "v1.3.6", "f": "03/12/2026", "c": ["Quien entra por primera vez ve su cuestionario nada más entrar, y si aún no tiene rutina lo dice en vez de dar error.", "Gestor: en el Resumen y la Ficha de cada persona sale su cuestionario inicial, con su último peso.", "Gestor: a quien se da de alta sin hoja ya se le puede montar mesociclo y dieta con los editores; al activar el mesociclo, su rutina le llega a la app."]}, {"v": "v1.3.5", "f": "03/12/2026", "c": ["Enlace de alta fijo en «Añadir persona»: uno para todos. Quien lo abre entra con su Google y se le crea la cuenta, pendiente hasta que la actives. Se puede copiar, apagar o cambiar."]}, {"v": "v1.3.4", "f": "03/12/2026", "c": ["Gestor nuevo: primero eliges a quién gestionar, con una tarjeta por persona; al pulsarla tienes todo lo suyo en pestañas: Resumen, Entreno, Dieta, Progreso y Ficha.", "«Añadir persona» y «Panel de todos» tienen su propia pantalla; tras un alta o un cambio vuelves a la lista ya actualizada."]}, {"v": "v1.3.3", "f": "03/12/2026", "c": ["En el ordenador, al entrar sales a elegir: «Gestor» o «Tracker». Gestor te lleva directo a la gestión de personas; Tracker, a tus tres botones de siempre.", "En el móvil no cambia nada: sigues entrando en Dieta, Entreno y Check."]}, {"v": "v1.3.2", "f": "03/12/2026", "c": ["Asesorados: se les puede dar de alta sin hoja de cálculo, viven en la base de datos.", "Invitación por enlace: el gestor crea un enlace de un solo uso y quien lo abre se crea la cuenta al entrar con su Google.", "La primera vez que entra alguien nuevo, la app le pide sus datos en un cuestionario corto por pasos; si lo deja a medias, lo retoma donde iba.", "Novedades más cortas: ahora se agrupan por tema y las correcciones pequeñas llevan su propio número de versión (1.3.1, 1.3.2…)."]}, {"v": "v1.3.1", "f": "02/12/2026", "c": ["Pantalla de inicio con tres botones grandes: Dieta, Entreno y Check, que caben siempre en la pantalla.", "Check: apuntas el peso del día y queda guardado.", "Cardio: se guarda con un botón, después de marcar los que hayas hecho.", "El aviso de versión nueva se pone delante y se cierra con «Entendido»."]}, {"v": "v1.3", "f": "02/12/2026", "c": ["Tus datos viven ahora en una base de datos, más rápida. Tu hoja de Google se sigue poniendo al día sola cada 15 minutos y, si la base falla al leer, la app tira de la hoja.", "Historial de cada ejercicio: cada serie de cada microciclo con su fecha, desde la lista del día y desde dentro del ejercicio.", "Sugerencia de carga nueva: sale del 1RM de esa misma serie el microciclo pasado, corregida con cómo te está yendo hoy, redondeada al salto del ejercicio y explicada.", "Series por bloques (6+6+6), con pesos distintos por bloque si bajas, y parciales por bloques como en la rutina.", "Los vídeos se abren en la app de YouTube y ya no cortan la música; los pitidos del descanso solo la bajan un momento.", "Gestor: editor de mesociclos y de dieta, panel con todas las personas, gráficas de progreso, estancamiento y volumen, biblioteca de ejercicios, altas sin hoja e invitaciones por enlace.", "«ROLL» pasa a llamarse «Microciclo» en toda la app."]}, {"v": "v1.2", "f": "26/11/2026", "c": ["Pantalla inicial nueva: un botón por día de entrenamiento, agrupados en bloques por el descanso y con un tick en el que ya has hecho.", "La serie enseña peso, reps y RIR en la misma fila, con + y − en cada uno; el RIR también se escribe («RP» o «Fallo»).", "La lista del día enseña todas las series: las hechas, la actual resaltada y las que faltan.", "Si alguien toca la hoja mientras registras, la serie no se pierde ni se escribe en otro sitio: te avisa para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y tu gimnasio se guardan en el servidor, así que sirven en cualquier móvil.", "EJ alternativo: cambiar un ejercicio solo para hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios con alta, baja y ficha, servicio por persona (entreno, dieta o completo) y altas en pausa hasta comprobar su hoja."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás, y marcadas en la lista del día.", "Pantalla de progreso y récords por microciclo, con la evolución de cada ejercicio y comparación entre dos.", "La sugerencia propone peso y repeticiones, y dice si toca subir, mantener o bajar.", "Gimnasio de hoy: se elige al abrir la sesión y las comparaciones y los récords usan solo el habitual.", "Series de aproximación, calculadora de discos y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos, y botones grandes con «igual que la serie anterior».", "Lista de la compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Gestor: acceso a todas las personas, con su rutina en tabla y las gráficas de cada ejercicio."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con tu hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con la tabla de equivalencias y la suplementación.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
-<script src="./datos-supabase.js?r=11"></script>
+<script type="application/json" id="cambiosData">[{"v": "v1.3.7", "f": "03/12/2026", "c": ["Colores de macros en toda la app y en el gestor: kcal morado, proteína naranja, hidratos azul y grasa amarillo.", "Gestor: calculadora de gasto en la Ficha (basal con Mifflin, Katch-McArdle y Cunningham, pasos, entreno, cardio y digestión) y objetivo de kcal y macros a mano, con sus referencias. Sale también arriba de su Dieta."]}, {"v": "v1.3.6", "f": "03/12/2026", "c": ["Quien entra por primera vez ve su cuestionario nada más entrar, y si aún no tiene rutina lo dice en vez de dar error.", "Gestor: en el Resumen y la Ficha de cada persona sale su cuestionario inicial, con su último peso.", "Gestor: a quien se da de alta sin hoja ya se le puede montar mesociclo y dieta con los editores; al activar el mesociclo, su rutina le llega a la app."]}, {"v": "v1.3.5", "f": "03/12/2026", "c": ["Enlace de alta fijo en «Añadir persona»: uno para todos. Quien lo abre entra con su Google y se le crea la cuenta, pendiente hasta que la actives. Se puede copiar, apagar o cambiar."]}, {"v": "v1.3.4", "f": "03/12/2026", "c": ["Gestor nuevo: primero eliges a quién gestionar, con una tarjeta por persona; al pulsarla tienes todo lo suyo en pestañas: Resumen, Entreno, Dieta, Progreso y Ficha.", "«Añadir persona» y «Panel de todos» tienen su propia pantalla; tras un alta o un cambio vuelves a la lista ya actualizada."]}, {"v": "v1.3.3", "f": "03/12/2026", "c": ["En el ordenador, al entrar sales a elegir: «Gestor» o «Tracker». Gestor te lleva directo a la gestión de personas; Tracker, a tus tres botones de siempre.", "En el móvil no cambia nada: sigues entrando en Dieta, Entreno y Check."]}, {"v": "v1.3.2", "f": "03/12/2026", "c": ["Asesorados: se les puede dar de alta sin hoja de cálculo, viven en la base de datos.", "Invitación por enlace: el gestor crea un enlace de un solo uso y quien lo abre se crea la cuenta al entrar con su Google.", "La primera vez que entra alguien nuevo, la app le pide sus datos en un cuestionario corto por pasos; si lo deja a medias, lo retoma donde iba.", "Novedades más cortas: ahora se agrupan por tema y las correcciones pequeñas llevan su propio número de versión (1.3.1, 1.3.2…)."]}, {"v": "v1.3.1", "f": "02/12/2026", "c": ["Pantalla de inicio con tres botones grandes: Dieta, Entreno y Check, que caben siempre en la pantalla.", "Check: apuntas el peso del día y queda guardado.", "Cardio: se guarda con un botón, después de marcar los que hayas hecho.", "El aviso de versión nueva se pone delante y se cierra con «Entendido»."]}, {"v": "v1.3", "f": "02/12/2026", "c": ["Tus datos viven ahora en una base de datos, más rápida. Tu hoja de Google se sigue poniendo al día sola cada 15 minutos y, si la base falla al leer, la app tira de la hoja.", "Historial de cada ejercicio: cada serie de cada microciclo con su fecha, desde la lista del día y desde dentro del ejercicio.", "Sugerencia de carga nueva: sale del 1RM de esa misma serie el microciclo pasado, corregida con cómo te está yendo hoy, redondeada al salto del ejercicio y explicada.", "Series por bloques (6+6+6), con pesos distintos por bloque si bajas, y parciales por bloques como en la rutina.", "Los vídeos se abren en la app de YouTube y ya no cortan la música; los pitidos del descanso solo la bajan un momento.", "Gestor: editor de mesociclos y de dieta, panel con todas las personas, gráficas de progreso, estancamiento y volumen, biblioteca de ejercicios, altas sin hoja e invitaciones por enlace.", "«ROLL» pasa a llamarse «Microciclo» en toda la app."]}, {"v": "v1.2", "f": "26/11/2026", "c": ["Pantalla inicial nueva: un botón por día de entrenamiento, agrupados en bloques por el descanso y con un tick en el que ya has hecho.", "La serie enseña peso, reps y RIR en la misma fila, con + y − en cada uno; el RIR también se escribe («RP» o «Fallo»).", "La lista del día enseña todas las series: las hechas, la actual resaltada y las que faltan.", "Si alguien toca la hoja mientras registras, la serie no se pierde ni se escribe en otro sitio: te avisa para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y tu gimnasio se guardan en el servidor, así que sirven en cualquier móvil.", "EJ alternativo: cambiar un ejercicio solo para hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios con alta, baja y ficha, servicio por persona (entreno, dieta o completo) y altas en pausa hasta comprobar su hoja."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás, y marcadas en la lista del día.", "Pantalla de progreso y récords por microciclo, con la evolución de cada ejercicio y comparación entre dos.", "La sugerencia propone peso y repeticiones, y dice si toca subir, mantener o bajar.", "Gimnasio de hoy: se elige al abrir la sesión y las comparaciones y los récords usan solo el habitual.", "Series de aproximación, calculadora de discos y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos, y botones grandes con «igual que la serie anterior».", "Lista de la compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Gestor: acceso a todas las personas, con su rutina en tabla y las gráficas de cada ejercicio."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con tu hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con la tabla de equivalencias y la suplementación.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
+<script src="./datos-supabase.js?r=12"></script>
 <script>
 /* ============ PERFILES ============ */
-const VERSION='v1.3.6 beta';
-const BUILD=41;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const VERSION='v1.3.7 beta';
+const BUILD=42;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -2704,11 +2710,157 @@ async function gestPersona(p,tab){
   gestVista='persona'; gestTab=tab||gestTab||'resumen'; gestUmsg=null;
   gestP=p; gestPid=p.id; gestFicha=p.id;
   gestBarra();
-  if(gestTab==='ficha'){ gestVista='persona'; pintaUsuarios2Ficha(); pintaCuestionario(p); return; }
+  if(gestTab==='ficha'){ gestVista='persona'; pintaUsuarios2Ficha(); pintaGasto(p).then(()=>pintaCuestionario(p)); return; }
   if(gestTab==='dieta'){ const F=fichaDe(p.id); if(F){ dietaAbre(F); } else goDieta('gest',p); return; }
   if(gestTab==='resumen'){ pintaResumen(p); pintaCuestionario(p); return; }
   gestModo=(gestTab==='progreso')?(gestModo==='vol'?'vol':'graf'):'tabla';
   await gestCarga(p);
+}
+
+/* ============ CALCULADORA DE GASTO (gestor) ============
+   Solo estima el gasto. El objetivo (kcal y macros) lo pone el gestor a mano;
+   aquí se enseña como referencia frente al gasto. */
+const CARDIO_MET={'Caminar / cinta inclinada':5,'Bici':6.8,'Elíptica':5,'Escaleras':8.8,'Correr':9.8,'Remo':7};
+const MET_FUERZA=5;
+const edadDe=n=>{ if(!n) return null; const d=new Date(n); if(isNaN(d)) return null; const h=new Date(); let a=h.getFullYear()-d.getFullYear(); if(h<new Date(h.getFullYear(),d.getMonth(),d.getDate())) a--; return a; };
+function calcGasto(d){
+  const kg=+d.kg, cm=+d.altura, edad=edadDe(d.nacimiento), h=d.sexo==='h', m=d.sexo==='m';
+  if(!(kg>0)||!(cm>0)||edad===null||(!h&&!m)) return { falta:[!(kg>0)?'peso':'',!(cm>0)?'altura':'',edad===null?'fecha de nacimiento':'',(!h&&!m)?'sexo':''].filter(Boolean) };
+  const mif=10*kg+6.25*cm-5*edad+(h?5:-161);
+  const gr=+d.grasa, conGrasa=gr>2&&gr<60, lbm=conGrasa?kg*(1-gr/100):null;
+  const katch=conGrasa?370+21.6*lbm:null, cunn=conGrasa?500+22*lbm:null;
+  const basal=conGrasa?(mif+katch+cunn)/3:mif;
+  const pasos=0.0005*kg*(+d.pasos||0);
+  const entreno=(MET_FUERZA-1)*kg*((+d.min_sesion||0)/60);
+  const met=CARDIO_MET[d.cardio_tipo]||0, cardio=met?(met-1)*kg*((+d.cardio_min||0)/60)/7:0;
+  const sub=b=>b*1.10;   // + 10 % de efecto térmico
+  const D=sub(basal+pasos+cardio), E=sub(basal+pasos+cardio+entreno);
+  const dias=Math.min(7,Math.max(0,+d.dias_entreno||0));
+  return { edad, kg, mif, katch, cunn, basal, soloMifflin:!conGrasa, pasos, entreno, cardio,
+           tefE:E-(basal+pasos+cardio+entreno), tefD:D-(basal+pasos+cardio), E, D, media:(dias*E+(7-dias)*D)/7, dias };
+}
+/* Referencias del objetivo frente al gasto: diferencia, g/kg, % de kcal y si cuadra */
+function refObjetivo(o,gasto,kg){
+  const k=+o.kcal||0, p=+o.prot||0, hc=+o.hc||0, g=+o.grasa||0;
+  if(!k) return null;
+  const sum=p*4+hc*4+g*9;
+  return { dif:gasto?k-gasto:null, difPct:gasto?(k-gasto)/gasto*100:null,
+    gkg:kg?{p:p/kg,hc:hc/kg,g:g/kg}:null, pct:{p:p*4/k*100,hc:hc*4/k*100,g:g*9/k*100},
+    cuadra:!sum||Math.abs(sum-k)<=Math.max(30,k*0.03), sum };
+}
+const GASTO={};   // por persona: lo leído de la base
+const n1=(x,d)=>(x==null||isNaN(x))?'—':Number(x).toLocaleString('es-ES',{maximumFractionDigits:d||0,minimumFractionDigits:0});
+async function leeGasto(p,fresco){
+  const F=fichaDe(p.id), T=window.TRACKER_SB;
+  if(!F||!(F.correos||[]).length||!T||!T.gasto||!(T.activo&&T.activo())) return null;
+  if(!fresco&&GASTO[p.id]) return GASTO[p.id];
+  try{ GASTO[p.id]=await T.gasto.lee(F.correos); }catch(e){ GASTO[p.id]=null; }
+  return GASTO[p.id];
+}
+const datosGasto=r=>{ const f=(r&&r.ficha)||{};
+  return { sexo:f.sexo||(r&&r.sexo)||'', nacimiento:f.nacimiento||'', altura:f.altura, kg:(r&&r.peso)?r.peso.kg:f.peso_manual,
+    grasa:f.grasa_pct, pasos:f.pasos, dias_entreno:f.dias_entreno, min_sesion:f.min_sesion, cardio_min:f.cardio_min, cardio_tipo:f.cardio_tipo||'' }; };
+function avisoPeso(r){
+  if(!r||!r.foto||!r.foto.peso||!r.peso) return '';
+  const d=(r.peso.kg-r.foto.peso)/r.foto.peso*100;
+  return Math.abs(d)>2?'<div class="gmsg bad" style="margin:6px 0">Su peso ha cambiado un '+n1(d,1)+' % desde el último cálculo ('+n1(r.foto.peso,1)+' → '+n1(r.peso.kg,1)+' kg): revisa el gasto.</div>':'';
+}
+/* Las dos cifras de gasto y el objetivo, en sus colores (arriba de la Dieta) */
+function gastoResumenHtml(r){
+  if(!r) return '';
+  const g=calcGasto(datosGasto(r));
+  const caja=(nom,gk,o)=>'<div class="dztot"><div class="k1"><span style="margin:0">'+nom+'</span></div>'
+    +'<div style="font-size:13px;margin-top:4px">Gasto <b class="kc">'+(gk?n1(gk):'—')+'</b> <span class="kc">kcal</span></div>'
+    +(o&&+o.kcal?'<div style="font-size:13px;margin-top:2px">Objetivo <b class="kc">'+n1(o.kcal)+' kcal</b> · '+macTxt([+o.hc||0,+o.prot||0,+o.grasa||0])+'</div>'
+       :'<div class="nd">Sin objetivo: ponlo en su Ficha.</div>')+'</div>';
+  return avisoPeso(r)+'<div class="dztots">'+caja('Día de entreno',g.E,r.objetivo.entreno)+caja('Día de descanso',g.D,r.objetivo.descanso)+'</div>'
+    +(g.falta?'<div class="gley" style="margin:0 2px 8px">Para el gasto falta: '+g.falta.join(', ')+'.</div>':'');
+}
+async function pintaGastoDieta(F){
+  const c=$('dzGasto'); if(!c) return;
+  const r=await leeGasto({id:F.id}); if(!$('dzGasto')) return;
+  c.innerHTML=r?gastoResumenHtml(r):'';
+}
+/* Tarjeta de la Ficha: datos, gasto desglosado y objetivo a mano */
+async function pintaGasto(p){
+  const id='gGasto'; let caja=$(id);
+  if(!caja){ caja=document.createElement('div'); caja.className='card gcard'; caja.id=id; $('gBody').appendChild(caja); }
+  caja.innerHTML='<div class="lab">Gasto y objetivo</div><div class="msg" style="margin:0">Leyendo…</div>';
+  const r=await leeGasto(p,true);
+  if(!$(id)||gestP!==p&&gestP&&gestP.id!==p.id) return;
+  if(!r){ caja.innerHTML='<div class="lab">Gasto y objetivo</div><div class="msg" style="margin:0">Esta persona no está en la base de datos todavía.</div>'; return; }
+  const d=datosGasto(r), pesoCheck=!!r.peso;
+  const inp=(k,lab,v,extra)=>'<div><label>'+lab+'</label><input data-gg="'+k+'" value="'+esc(v==null?'':String(v))+'" inputmode="decimal" '+(extra||'')+'></div>';
+  const op=(k,v)=>'<option'+(v===k?' selected':'')+'>'+k+'</option>';
+  let h='<div class="lab">Gasto y objetivo</div>'+avisoPeso(r)
+    +'<div class="gform">'
+    +'<div><label>Sexo</label><select data-gg="sexo"><option value="">—</option><option value="h"'+(d.sexo==='h'?' selected':'')+'>Hombre</option><option value="m"'+(d.sexo==='m'?' selected':'')+'>Mujer</option></select></div>'
+    +'<div><label>Nacimiento</label><input type="date" data-gg="nacimiento" value="'+esc(d.nacimiento||'')+'"></div>'
+    +inp('altura','Altura (cm)',d.altura)
+    +(pesoCheck?'<div><label>Peso (de CHECK)</label><div class="rv">'+n1(r.peso.kg,1)+' kg <small>('+new Date(r.peso.fecha).toLocaleDateString('es-ES')+')</small></div></div>'
+      :inp('peso_manual','Peso (kg, a mano)',d.kg))
+    +inp('grasa_pct','% de grasa (opcional)',d.grasa)
+    +inp('pasos','Pasos al día',d.pasos)
+    +inp('dias_entreno','Días de entreno / semana',d.dias_entreno)
+    +inp('min_sesion','Minutos por sesión',d.min_sesion)
+    +inp('cardio_min','Cardio (min / semana)',d.cardio_min)
+    +'<div><label>Tipo de cardio</label><select data-gg="cardio_tipo"><option value="">—</option>'+Object.keys(CARDIO_MET).map(k=>op(k,d.cardio_tipo)).join('')+'</select></div>'
+    +'</div><div id="ggRes"></div>'
+    +'<div class="lab" style="margin-top:14px">Objetivo (lo decides tú)</div>'
+    +['entreno','descanso'].map(t=>{ const o=r.objetivo[t]||{};
+      return '<div class="ggo"><b>'+(t==='entreno'?'Día de entreno':'Día de descanso')+'</b><div class="gform">'
+        +[['kcal','kcal','kc'],['prot','Proteína (g)','mp'],['hc','Hidratos (g)','mh'],['grasa','Grasa (g)','mg']].map(x=>'<div><label class="'+x[2]+'">'+x[1]+'</label><input data-go="'+t+'|'+x[0]+'" value="'+esc(o[x[0]]==null?'':String(o[x[0]]))+'" inputmode="decimal"></div>').join('')
+        +'</div><div class="ggref" id="ggRef_'+t+'"></div></div>'; }).join('')
+    +'<div style="margin-top:10px"><button class="go2" id="ggOk">Guardar datos y objetivo</button> <span id="ggMsg" class="msg"></span></div>';
+  caja.innerHTML=h;
+  const lee=()=>{ const v={}; caja.querySelectorAll('[data-gg]').forEach(x=>{ v[x.dataset.gg]=x.value; }); return v; };
+  const objs=()=>{ const o={entreno:{},descanso:{}}; caja.querySelectorAll('[data-go]').forEach(x=>{ const k=x.dataset.go.split('|'); o[k[0]][k[1]]=x.value.replace(',','.'); }); return o; };
+  const num=x=>{ const n=parseFloat(String(x==null?'':x).replace(',','.')); return isNaN(n)?null:n; };
+  const recalc=()=>{
+    const v=lee(), dd=Object.assign({},d,{sexo:v.sexo,nacimiento:v.nacimiento,altura:num(v.altura),grasa:num(v.grasa_pct),pasos:num(v.pasos),
+      dias_entreno:num(v.dias_entreno),min_sesion:num(v.min_sesion),cardio_min:num(v.cardio_min),cardio_tipo:v.cardio_tipo});
+    if(!pesoCheck) dd.kg=num(v.peso_manual);
+    const g=calcGasto(dd), R=$('ggRes'); if(!R) return null;
+    if(g.falta){ R.innerHTML='<div class="gley" style="margin:8px 2px">Para calcular el gasto falta: '+g.falta.join(', ')+'.</div>'; }
+    else R.innerHTML='<table class="gcq" style="width:100%;margin-top:10px;border-collapse:collapse">'
+      +'<tr><td>Basal'+(g.soloMifflin?' · <b style="color:var(--warn)">solo Mifflin, falta % de grasa</b>':' (media de las tres)')+'</td><td><b class="kc">'+n1(g.basal)+' kcal</b></td></tr>'
+      +'<tr><td>&nbsp;&nbsp;Mifflin-St Jeor</td><td>'+n1(g.mif)+'</td></tr>'
+      +(g.soloMifflin?'':'<tr><td>&nbsp;&nbsp;Katch-McArdle</td><td>'+n1(g.katch)+'</td></tr><tr><td>&nbsp;&nbsp;Cunningham</td><td>'+n1(g.cunn)+'</td></tr>')
+      +'<tr><td>Pasos</td><td>'+n1(g.pasos)+'</td></tr>'
+      +'<tr><td>Entreno de fuerza (solo días de entreno)</td><td>'+n1(g.entreno)+'</td></tr>'
+      +'<tr><td>Cardio (media diaria)</td><td>'+n1(g.cardio)+'</td></tr>'
+      +'<tr><td>Digestión (10 %)</td><td>'+n1(g.tefE)+' / '+n1(g.tefD)+'</td></tr>'
+      +'<tr><td><b>Gasto día de entreno</b></td><td><b class="kc">'+n1(g.E)+' kcal</b></td></tr>'
+      +'<tr><td><b>Gasto día de descanso</b></td><td><b class="kc">'+n1(g.D)+' kcal</b></td></tr>'
+      +'<tr><td>Media semanal ('+g.dias+' días de entreno)</td><td><span class="kc">'+n1(g.media)+' kcal</span></td></tr></table>';
+    const o=objs();
+    ['entreno','descanso'].forEach(t=>{ const el=$('ggRef_'+t); if(!el) return;
+      const rf=refObjetivo(o[t],g.falta?null:(t==='entreno'?g.E:g.D),g.kg||dd.kg);
+      el.innerHTML=!rf?'':'<div class="gley" style="margin:6px 2px 0">'
+        +(rf.dif!=null?'Frente al gasto: <b>'+(rf.dif>0?'+':'')+n1(rf.dif)+' kcal</b> ('+(rf.difPct>0?'+':'')+n1(rf.difPct,1)+' %). ':'')
+        +(rf.gkg?'<span class="mp">P '+n1(rf.gkg.p,1)+' g/kg</span> · <span class="mh">HC '+n1(rf.gkg.hc,1)+' g/kg</span> · <span class="mg">G '+n1(rf.gkg.g,1)+' g/kg</span>. ':'')
+        +'<span class="mp">P '+n1(rf.pct.p)+' %</span> · <span class="mh">HC '+n1(rf.pct.hc)+' %</span> · <span class="mg">G '+n1(rf.pct.g)+' %</span> de las kcal.'
+        +(rf.cuadra?'':' <b style="color:var(--bad)">No cuadra: los macros suman '+n1(rf.sum)+' kcal.</b>')+'</div>'; });
+    return {dd,g,o};
+  };
+  caja.querySelectorAll('input,select').forEach(x=>{ x.oninput=recalc; x.onchange=recalc; });
+  recalc();
+  $('ggOk').onclick=async()=>{
+    const b=$('ggOk'), m=$('ggMsg'), x=recalc(), v=lee(), T=window.TRACKER_SB;
+    b.disabled=true; m.textContent='Guardando…';
+    try{
+      const campos={sexo:v.sexo||null,nacimiento:v.nacimiento||null,altura:num(v.altura),grasa_pct:num(v.grasa_pct),pasos:num(v.pasos),
+        dias_entreno:num(v.dias_entreno),min_sesion:num(v.min_sesion),cardio_min:num(v.cardio_min),cardio_tipo:v.cardio_tipo||null};
+      if(!pesoCheck) campos.peso_manual=num(v.peso_manual);
+      await T.gasto.ficha(r.pid,campos);
+      let hay=false;
+      for(const t of ['entreno','descanso']){ const o=x.o[t]; if(num(o.kcal)===null) continue; hay=true;
+        await T.gasto.objetivo(r.pid,t,{kcal:num(o.kcal),prot:num(o.prot),hc:num(o.hc),grasa:num(o.grasa)}); }
+      if(hay&&!x.g.falta) await T.gasto.foto(r.pid,{peso:x.g.kg,datos:x.dd,gasto:{basal:x.g.basal,E:x.g.E,D:x.g.D,media:x.g.media,soloMifflin:x.g.soloMifflin},objetivo:x.o});
+      m.textContent='Guardado.'; delete GASTO[p.id];
+    }catch(e){ m.textContent='No se ha podido guardar: '+((e&&e.message)||e); }
+    b.disabled=false;
+  };
 }
 /* Lo que contestó en su primer acceso (vive en la base). Se añade al final. */
 const CQ=[['sexo','Sexo',v=>v==='h'?'Hombre':v==='m'?'Mujer':v],['nacimiento','Nacimiento',v=>{ const d=new Date(v); const a=Math.floor((Date.now()-d)/31557600000); return new Date(v).toLocaleDateString('es-ES')+' ('+a+' años)'; }],
@@ -3356,7 +3508,7 @@ function pintaDieta(){
   if(!DZ||!DZ.o) return;
   const o=DZ.o, F=DZ.F, tabla=tablaKcal(dzAFilas(o)), msg=DZ.msg?'<div class="gmsg '+DZ.msg[0]+'" id="dzMsg">'+DZ.msg[1]+'</div>':'';
   const mv=(k,i)=>'<span class="mzac"><button data-'+k+'up="'+i+'" title="Subir">↑</button><button data-'+k+'dn="'+i+'" title="Bajar">↓</button><button data-'+k+'del="'+i+'" title="Quitar">✕</button></span>';
-  let h='<div class="mz dz"><div class="card"><div class="lab">Dieta de '+esc(F.nombre)+'</div>'
+  let h='<div class="mz dz"><div id="dzGasto"></div><div class="card"><div class="lab">Dieta de '+esc(F.nombre)+'</div>'
     +'<div class="dztots" id="dzTot">'+dzCabecera()+'</div>'
     +'<div class="mzbar"><button class="mzgo" id="dzSave">'+(DZ.sucio?'Guardar dieta':'Guardada')+'</button>'
     +'<button id="dzVer">Ver como la ve</button>'
@@ -3386,7 +3538,7 @@ function pintaDieta(){
   // tabla de alimentos
   const sinDato=[]; o.bloques.forEach(b=>b.l.forEach(x=>(x.alts?x.alts.map(a=>a.t):[x.t]).forEach(t=>{ const r=kcalLinea(t,tabla); if(r&&r.k===null&&sinDato.indexOf(t)<0) sinDato.push(t); })));
   h+='<div class="card"><div class="lab">Tabla de alimentos · kcal y macros</div>'
-    +'<table class="mzt dzk"><thead><tr><th>Alimento (nombres separados por «;»)</th><th>kcal</th><th>HC</th><th>P</th><th>G</th><th>Por</th><th></th></tr></thead><tbody>'
+    +'<table class="mzt dzk"><thead><tr><th>Alimento (nombres separados por «;»)</th><th class="kc">kcal</th><th class="mh">HC</th><th class="mp">P</th><th class="mg">G</th><th>Por</th><th></th></tr></thead><tbody>'
     +o.kcal.map((k,i)=>'<tr><td><input type="text" data-kal="'+i+'" value="'+esc(k.al)+'" maxlength="300"></td>'
       +['k','hc','p','g'].map(f=>'<td><input type="text" data-kv="'+i+'|'+f+'" value="'+esc(k[f])+'" maxlength="8" inputmode="decimal"></td>').join('')
       +'<td><select data-ku="'+i+'">'+DZ_POR.map(u=>'<option'+(u===k.u?' selected':'')+'>'+u+'</option>').join('')+(DZ_POR.indexOf(k.u)<0?'<option selected>'+esc(k.u)+'</option>':'')+'</select></td>'
@@ -3399,6 +3551,7 @@ function pintaDieta(){
   h+=mzVolverBtn()+'</div>';
   $('gBody').innerHTML=h;
   dzVolverOn(); dzEventos();
+  pintaGastoDieta(F);
 }
 function dzEventos(){
   const o=DZ.o, B=$("gBody"), Q=s=>[...B.querySelectorAll(s)], PP=s=>s.split("|").map(Number);
@@ -4189,7 +4342,7 @@ function esSup(texto,sups){
   const f=sinTilde(String(texto).replace(/^(\d+(?:[.,]\d+)?)\s*(gramos?|g|ml|mg|mcg|iu|ui)?\b\s*(?:de\s+)?/i,'')).trim();
   return sups.some(a=>f.indexOf(a)===0);
 }
-const macTxt=m=>'<b>P</b> '+Math.round(m[1])+' g · <b>HC</b> '+Math.round(m[0])+' g · <b>G</b> '+Math.round(m[2])+' g';
+const macTxt=m=>'<span class="mp"><b>P</b> '+Math.round(m[1])+' g</span> · <span class="mh"><b>HC</b> '+Math.round(m[0])+' g</span> · <span class="mg"><b>G</b> '+Math.round(m[2])+' g</span>';
 const kfmt=n=>Math.round(n).toLocaleString('es-ES');
 /* Tabla de equivalencias: sale de las propias comidas. Cuenta toda línea con
    alternativas que tenga la opción «Arroz»; una columna por comida, una fila
@@ -4504,7 +4657,7 @@ function renderDieta(){
     return `<div class="dcard${comida?' meal':''}">${cab}${cuando}${cuerpo}</div>`;
   }).join('');
   const total=(tabla.length&&dia>0)?`<div class="ktot"><div class="k1"><div><b>≈ ${kfmt(dia)}</b> kcal</div><span>${modo==='entreno'?'Día de entreno':'Día de descanso'}</span></div>
-    ${diaSinM?'':`<div class="kmac"><div><i>${Math.round(diaM[1])} g</i><small>Proteína</small></div><div><i>${Math.round(diaM[0])} g</i><small>Hidratos</small></div><div><i>${Math.round(diaM[2])} g</i><small>Grasa</small></div></div>`}
+    ${diaSinM?'':`<div class="kmac"><div class="mp"><i>${Math.round(diaM[1])} g</i><small>Proteína</small></div><div class="mh"><i>${Math.round(diaM[0])} g</i><small>Hidratos</small></div><div class="mg"><i>${Math.round(diaM[2])} g</i><small>Grasa</small></div></div>`}
     <div class="kn">Con lo que tienes elegido.${sinDato?' '+sinDato+(sinDato===1?' línea sin dato.':' líneas sin dato.'):''}</div></div>`:'';
   $('dietBody').innerHTML=total+tarjetas;
   [...$('dietBody').querySelectorAll('[data-ak]')].forEach(bt=>bt.onclick=()=>ponDietSel(claves[+bt.dataset.ak],+bt.dataset.ai));

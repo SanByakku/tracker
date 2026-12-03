@@ -444,6 +444,35 @@
       return null;
     }
   };
-  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, cierraTodo: cierraTodo, peso: peso, ficha: ficha, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+  /* Calculadora de gasto (gestor): datos del atleta, último peso, objetivos y foto */
+  var hoyIso = function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  var gasto = {
+    lee: async function (correos) {
+      for (var i = 0; i < (correos || []).length; i++) {
+        var l = await rest('/rest/v1/perfiles?select=id,sexo&correo=eq.' + encodeURIComponent(String(correos[i]).toLowerCase()));
+        if (!l || !l.length) continue;
+        var pid = l[0].id;
+        var f = await DB.fichaLee(pid);
+        var m = await rest('/rest/v1/medidas?select=fecha,peso&perfil_id=eq.' + pid + '&peso=not.is.null&order=fecha.desc&limit=1');
+        var o = await rest('/rest/v1/objetivos?select=tipo_dia,kcal,hc,prot,grasa,desde&perfil_id=eq.' + pid + '&order=desde.desc&limit=10');
+        var c = await rest('/rest/v1/calculos?select=creado_en,peso,gasto,objetivo&perfil_id=eq.' + pid + '&order=creado_en.desc&limit=1');
+        var obj = {};
+        (o || []).forEach(function (x) { if (!obj[x.tipo_dia]) obj[x.tipo_dia] = x; });
+        return { pid: pid, sexo: l[0].sexo, ficha: f, peso: m && m[0] ? { fecha: m[0].fecha, kg: Number(m[0].peso) } : null,
+                 objetivo: obj, foto: c && c[0] ? c[0] : null };
+      }
+      return null;
+    },
+    ficha: async function (pid, campos) { return DB.fichaPon(pid, campos); },
+    objetivo: async function (pid, tipo, v) {
+      await rest('/rest/v1/objetivos?on_conflict=perfil_id,tipo_dia,desde', { method: 'POST',
+        body: [{ perfil_id: pid, tipo_dia: tipo, kcal: v.kcal, hc: v.hc, prot: v.prot, grasa: v.grasa, desde: hoyIso() }],
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
+    },
+    foto: async function (pid, fila) {
+      await rest('/rest/v1/calculos', { method: 'POST', body: [Object.assign({ perfil_id: pid }, fila)], headers: { Prefer: 'return=minimal' } });
+    }
+  };
+  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, cierraTodo: cierraTodo, peso: peso, ficha: ficha, gasto: gasto, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
