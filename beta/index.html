@@ -177,6 +177,25 @@
     text-transform:none;color:var(--dim2);margin:0;padding:0 8px}
   .homebtn.ac{background:var(--accd);border-color:#4e6318;color:var(--acc)}
   .homevol{flex:0 0 auto;background:none;border:0;color:var(--dim2);font-size:12.5px;padding:4px}
+  /* Gestor · nivel 1: a quién gestionamos */
+  .plist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+  .gprog{margin:4px 2px 10px}
+  .pcard{display:flex;flex-direction:column;gap:5px;align-items:flex-start;text-align:left;
+    padding:14px 15px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
+  .pcard:active{transform:scale(.995)}
+  .pcard.off{opacity:.62}
+  .pcard .pn{font-size:17px;font-weight:750;letter-spacing:-.2px}
+  .pcard .pe{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+  .pcard .pst{font-size:11px;color:var(--dim2)}
+  .pcard .pst.ok{color:var(--acc)}
+  .pcard .pd{font-size:12px;color:var(--dim2);line-height:1.35}
+  .pcard .pd i{color:var(--warn);font-style:normal}
+  .pacc{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+  .pacc button,.pacc .minibtn{padding:12px 16px;border-radius:11px;background:var(--panel2);
+    border:1px solid var(--line);color:var(--txt);font-size:13.5px;font-weight:600;text-decoration:none}
+  .pacc .go2{background:var(--accd);border-color:#4e6318;color:var(--acc)}
+  .rv{font-size:14px;padding:3px 0}
+  .rv i{color:var(--dim2);font-style:normal}
   #vHome #novBox{flex:0 0 auto}
   #chkAviso{background:#2a2012;border:1px solid #473518;border-radius:12px;padding:11px 12px;
     margin-bottom:10px;font-size:12.5px;color:var(--warn);line-height:1.45}
@@ -792,7 +811,6 @@
   <div class="gbar">
     <div class="prof" id="gProf"></div>
     <div class="gseg" id="gModo"></div>
-    <div class="gseg"><button id="gPan">Panel</button><button id="gUsr">Usuarios</button></div>
     <div class="rolls" id="gDias"></div>
   </div>
   <div id="gBody"></div>
@@ -820,12 +838,12 @@
   <div class="bar"><i id="rBar"></i></div>
 </div>
 
-<script type="application/json" id="cambiosData">[{"v": "v1.3.3", "f": "03/12/2026", "c": ["En el ordenador, al entrar sales a elegir: «Gestor» o «Tracker». Gestor te lleva directo a la gestión de personas; Tracker, a tus tres botones de siempre.", "En el móvil no cambia nada: sigues entrando en Dieta, Entreno y Check."]}, {"v": "v1.3.2", "f": "03/12/2026", "c": ["Asesorados: se les puede dar de alta sin hoja de cálculo, viven en la base de datos.", "Invitación por enlace: el gestor crea un enlace de un solo uso y quien lo abre se crea la cuenta al entrar con su Google.", "La primera vez que entra alguien nuevo, la app le pide sus datos en un cuestionario corto por pasos; si lo deja a medias, lo retoma donde iba.", "Novedades más cortas: ahora se agrupan por tema y las correcciones pequeñas llevan su propio número de versión (1.3.1, 1.3.2…)."]}, {"v": "v1.3.1", "f": "02/12/2026", "c": ["Pantalla de inicio con tres botones grandes: Dieta, Entreno y Check, que caben siempre en la pantalla.", "Check: apuntas el peso del día y queda guardado.", "Cardio: se guarda con un botón, después de marcar los que hayas hecho.", "El aviso de versión nueva se pone delante y se cierra con «Entendido»."]}, {"v": "v1.3", "f": "02/12/2026", "c": ["Tus datos viven ahora en una base de datos, más rápida. Tu hoja de Google se sigue poniendo al día sola cada 15 minutos y, si la base falla al leer, la app tira de la hoja.", "Historial de cada ejercicio: cada serie de cada microciclo con su fecha, desde la lista del día y desde dentro del ejercicio.", "Sugerencia de carga nueva: sale del 1RM de esa misma serie el microciclo pasado, corregida con cómo te está yendo hoy, redondeada al salto del ejercicio y explicada.", "Series por bloques (6+6+6), con pesos distintos por bloque si bajas, y parciales por bloques como en la rutina.", "Los vídeos se abren en la app de YouTube y ya no cortan la música; los pitidos del descanso solo la bajan un momento.", "Gestor: editor de mesociclos y de dieta, panel con todas las personas, gráficas de progreso, estancamiento y volumen, biblioteca de ejercicios, altas sin hoja e invitaciones por enlace.", "«ROLL» pasa a llamarse «Microciclo» en toda la app."]}, {"v": "v1.2", "f": "26/11/2026", "c": ["Pantalla inicial nueva: un botón por día de entrenamiento, agrupados en bloques por el descanso y con un tick en el que ya has hecho.", "La serie enseña peso, reps y RIR en la misma fila, con + y − en cada uno; el RIR también se escribe («RP» o «Fallo»).", "La lista del día enseña todas las series: las hechas, la actual resaltada y las que faltan.", "Si alguien toca la hoja mientras registras, la serie no se pierde ni se escribe en otro sitio: te avisa para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y tu gimnasio se guardan en el servidor, así que sirven en cualquier móvil.", "EJ alternativo: cambiar un ejercicio solo para hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios con alta, baja y ficha, servicio por persona (entreno, dieta o completo) y altas en pausa hasta comprobar su hoja."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás, y marcadas en la lista del día.", "Pantalla de progreso y récords por microciclo, con la evolución de cada ejercicio y comparación entre dos.", "La sugerencia propone peso y repeticiones, y dice si toca subir, mantener o bajar.", "Gimnasio de hoy: se elige al abrir la sesión y las comparaciones y los récords usan solo el habitual.", "Series de aproximación, calculadora de discos y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos, y botones grandes con «igual que la serie anterior».", "Lista de la compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Gestor: acceso a todas las personas, con su rutina en tabla y las gráficas de cada ejercicio."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con tu hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con la tabla de equivalencias y la suplementación.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
+<script type="application/json" id="cambiosData">[{"v": "v1.3.4", "f": "03/12/2026", "c": ["Gestor nuevo: primero eliges a quién gestionar, con una tarjeta por persona; al pulsarla tienes todo lo suyo en pestañas: Resumen, Entreno, Dieta, Progreso y Ficha.", "«Añadir persona» y «Panel de todos» tienen su propia pantalla; tras un alta o un cambio vuelves a la lista ya actualizada."]}, {"v": "v1.3.3", "f": "03/12/2026", "c": ["En el ordenador, al entrar sales a elegir: «Gestor» o «Tracker». Gestor te lleva directo a la gestión de personas; Tracker, a tus tres botones de siempre.", "En el móvil no cambia nada: sigues entrando en Dieta, Entreno y Check."]}, {"v": "v1.3.2", "f": "03/12/2026", "c": ["Asesorados: se les puede dar de alta sin hoja de cálculo, viven en la base de datos.", "Invitación por enlace: el gestor crea un enlace de un solo uso y quien lo abre se crea la cuenta al entrar con su Google.", "La primera vez que entra alguien nuevo, la app le pide sus datos en un cuestionario corto por pasos; si lo deja a medias, lo retoma donde iba.", "Novedades más cortas: ahora se agrupan por tema y las correcciones pequeñas llevan su propio número de versión (1.3.1, 1.3.2…)."]}, {"v": "v1.3.1", "f": "02/12/2026", "c": ["Pantalla de inicio con tres botones grandes: Dieta, Entreno y Check, que caben siempre en la pantalla.", "Check: apuntas el peso del día y queda guardado.", "Cardio: se guarda con un botón, después de marcar los que hayas hecho.", "El aviso de versión nueva se pone delante y se cierra con «Entendido»."]}, {"v": "v1.3", "f": "02/12/2026", "c": ["Tus datos viven ahora en una base de datos, más rápida. Tu hoja de Google se sigue poniendo al día sola cada 15 minutos y, si la base falla al leer, la app tira de la hoja.", "Historial de cada ejercicio: cada serie de cada microciclo con su fecha, desde la lista del día y desde dentro del ejercicio.", "Sugerencia de carga nueva: sale del 1RM de esa misma serie el microciclo pasado, corregida con cómo te está yendo hoy, redondeada al salto del ejercicio y explicada.", "Series por bloques (6+6+6), con pesos distintos por bloque si bajas, y parciales por bloques como en la rutina.", "Los vídeos se abren en la app de YouTube y ya no cortan la música; los pitidos del descanso solo la bajan un momento.", "Gestor: editor de mesociclos y de dieta, panel con todas las personas, gráficas de progreso, estancamiento y volumen, biblioteca de ejercicios, altas sin hoja e invitaciones por enlace.", "«ROLL» pasa a llamarse «Microciclo» en toda la app."]}, {"v": "v1.2", "f": "26/11/2026", "c": ["Pantalla inicial nueva: un botón por día de entrenamiento, agrupados en bloques por el descanso y con un tick en el que ya has hecho.", "La serie enseña peso, reps y RIR en la misma fila, con + y − en cada uno; el RIR también se escribe («RP» o «Fallo»).", "La lista del día enseña todas las series: las hechas, la actual resaltada y las que faltan.", "Si alguien toca la hoja mientras registras, la serie no se pierde ni se escribe en otro sitio: te avisa para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y tu gimnasio se guardan en el servidor, así que sirven en cualquier móvil.", "EJ alternativo: cambiar un ejercicio solo para hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios con alta, baja y ficha, servicio por persona (entreno, dieta o completo) y altas en pausa hasta comprobar su hoja."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás, y marcadas en la lista del día.", "Pantalla de progreso y récords por microciclo, con la evolución de cada ejercicio y comparación entre dos.", "La sugerencia propone peso y repeticiones, y dice si toca subir, mantener o bajar.", "Gimnasio de hoy: se elige al abrir la sesión y las comparaciones y los récords usan solo el habitual.", "Series de aproximación, calculadora de discos y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos, y botones grandes con «igual que la serie anterior».", "Lista de la compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Gestor: acceso a todas las personas, con su rutina en tabla y las gráficas de cada ejercicio."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con tu hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con la tabla de equivalencias y la suplementación.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
 <script src="./datos-supabase.js?r=9"></script>
 <script>
 /* ============ PERFILES ============ */
-const VERSION='v1.3.3 beta';
-const BUILD=37;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const VERSION='v1.3.4 beta';
+const BUILD=38;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -2542,7 +2560,7 @@ async function goProg(){
 /* ============ GESTOR · vista de escritorio ============
    Solo lectura: la rutina de un día con todos sus microciclos en columnas y las
    gráficas de cada ejercicio. Usa los mismos datos que el resto de la app. */
-let gestDat=null, gestDia=0, gestModo='tabla', gestDe='';
+let gestDat=null, gestDia=0, gestModo='tabla', gestDe='', gestVista='personas', gestTab='resumen';
 /* El gestor mira la hoja de otra persona: antes de leer la copia local se
    contrasta con el script (una llamada con huellas), para no enseñar datos
    viejos si la persona ha entrenado o si su hoja ha cambiado. Sin conexión
@@ -2588,6 +2606,7 @@ async function goGest(aUsuarios){
   $('vGest').classList.remove('hide'); $('back').classList.remove('hide');
   document.body.classList.add('ancho');
   $('ttl').textContent='Gestor'; $('sub').textContent='Todos los usuarios';
+  gestVista='personas'; gestP=null;
   $('gProf').innerHTML=''; $('gModo').innerHTML=''; $('gDias').innerHTML='';
   $('gBody').innerHTML='<div class="msg">Leyendo los usuarios…</div>'; window.scrollTo(0,0);
   // lista completa de perfiles: de la hoja si hay red; si no, la última guardada
@@ -2603,20 +2622,15 @@ async function goGest(aUsuarios){
   if(!gestLista.length){ $('gBody').innerHTML='<div class="msg">No he podido leer la lista de usuarios. Si acabas de cambiar el script, comprueba que has creado una «Nueva versión» de la implementación.</div>'; return; }
   // Desde el inicio del ordenador se entra por la gestión de personas, que es
   // a lo que se viene; desde dentro, a lo último que estuvieras mirando.
-  if(aUsuarios){ gestP=null; gestUsuarios(true); return; }
-  gestAbre((gestP&&gestLista.find(x=>x.id===gestP.id))||gestLista.find(x=>x.id===P.id)||gestLista[0]);
+  gestUsuarios(true);
 }
-async function gestAbre(p){
+const gestAbre=p=>gestPersona(p,'entreno');
+async function gestCarga(p){
   if(!p) return;
-  if(MZ){ mzGuardaLocal(); MZ=null; }
-  if(DZ){ dzGuardaLocal(); DZ=null; }
-  $('gUsr').classList.remove('on'); $('gPan').classList.remove('on'); gestUmsg=null; gestBaja=''; gestEdita='';
+  gestBaja=''; gestEdita='';
   gestP=p; gestPid=p.id; gestDat=null; gestDe=p.id;
   days[p.id]=(p.dias||[]).filter(t=>t&&!NODAY.test(t));
-  $('sub').textContent=p.name;
-  $('gProf').innerHTML=gestLista.map(x=>'<button class="'+(x.id===p.id?'on':'')+'" data-p="'+esc(x.id)+'">'+esc(x.name)+'</button>').join('');
-  [...$('gProf').children].forEach(b=>b.onclick=()=>{ if(b.dataset.p!==gestPid){ gestDia=0; gestAbre(gestLista.find(x=>x.id===b.dataset.p)); } });
-  $('gModo').innerHTML=''; $('gDias').innerHTML=''; $('gBody').innerHTML='<div class="msg">Leyendo los días de '+esc(p.name)+'…</div>';
+  $('gBody').innerHTML='<div class="msg">Leyendo los días de '+esc(p.name)+'…</div>';
   // su lista de gimnasios, para saber qué microciclos son del habitual
   if(!gestLey[p.id]){
     try{ const ley=await readDay('LEYENDA',p), gl=gymsDe(ley);
@@ -2628,22 +2642,112 @@ async function gestAbre(p){
   gestDat=out; if(gestDia>=out.length) gestDia=0;
   renderGest();
 }
-function salGest(){ gestPid=''; $('vGest').classList.add('hide'); document.body.classList.remove('ancho'); $('bPick').click(); }
+function salGest(){
+  gestPid=''; gestVista='personas'; gestP=null;
+  $('vGest').classList.add('hide'); document.body.classList.remove('ancho');
+  if(ESGESTOR&&EN_PC()){ homeElegido=''; goHome(); } else $('bPick').click();
+}
+/* ---- La barra de arriba del gestor. Dos niveles y nada más: la lista de
+        personas, o una persona con sus pestañas. ---- */
+const GTABS=[['resumen','Resumen'],['entreno','Entreno'],['dieta','Dieta'],['progreso','Progreso'],['ficha','Ficha']];
+function gestBarra(){
+  const V=gestVista, P2=gestP;
+  if(V==='personas'||V==='alta'||V==='panel'){
+    $('gProf').innerHTML=(V==='personas')?'' :'<button id="gVolver">‹ Personas</button>';
+    $('gModo').innerHTML=''; $('gDias').innerHTML='';
+    $('ttl').textContent='Gestor';
+    $('sub').textContent=V==='alta'?'Añadir persona':(V==='panel'?'Panel de todos':'¿A quién gestionamos?');
+  } else {
+    $('gProf').innerHTML='<button id="gVolver">‹ Personas</button>';
+    $('gModo').innerHTML=GTABS.filter(t=>t[0]!=='dieta'||servicioDe(P2)!=='entreno')
+      .map(t=>'<button class="'+(gestTab===t[0]?'on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('');
+    [...$('gModo').children].forEach(b=>b.onclick=()=>gestPersona(gestP,b.dataset.t));
+    $('ttl').textContent='Gestor';
+    $('sub').textContent=(P2&&P2.name)||'';
+  }
+  const v=$('gVolver'); if(v) v.onclick=()=>gestIr('personas');
+}
+/* Ir a una de las pantallas del gestor que no son de una persona. */
+function gestIr(vista){
+  if(MZ){ mzGuardaLocal(); MZ=null; }
+  if(DZ){ dzGuardaLocal(); DZ=null; }
+  gestVista=vista;
+  if(vista==='personas'){ gestP=null; gestPid=''; }
+  gestBarra();
+  if(vista==='panel'){ gestPanel(); return; }
+  pintaUsuarios();
+}
+/* Después de tocar algo (alta, ficha, activar, baja) hay que releer la lista
+   del libro central antes de volver a pintar. */
+async function gestTrasCambio(vista){
+  try{ gestU=await api({action:'g_usuarios'}); }catch(e){}
+  if($('vGest').classList.contains('hide')) return;
+  if(vista==='ficha'&&gestP){ gestVista='persona'; gestTab='ficha'; gestBarra(); pintaUsuarios2Ficha(); return; }
+  gestIr('personas');
+}
+/* Nivel 2: todo lo de una persona, por pestañas. */
+async function gestPersona(p,tab){
+  if(!p) return;
+  { const q=(gestLista||[]).find(x=>x.id===p.id); if(q) p=q; }
+  if(MZ){ mzGuardaLocal(); MZ=null; }
+  if(DZ){ dzGuardaLocal(); DZ=null; }
+  if($('vGest').classList.contains('hide')){
+    ['vHome','vPick','vSess','vEx','vSum','vDiet','vProg','vCheck','vAlta'].forEach(v=>$(v).classList.add('hide'));
+    document.body.classList.remove('home'); document.body.classList.add('ancho');
+    $('vGest').classList.remove('hide'); $('back').classList.remove('hide'); window.scrollTo(0,0);
+  }
+  gestVista='persona'; gestTab=tab||gestTab||'resumen'; gestUmsg=null;
+  gestP=p; gestPid=p.id; gestFicha=p.id;
+  gestBarra();
+  if(gestTab==='ficha'){ gestVista='persona'; pintaUsuarios2Ficha(); return; }
+  if(gestTab==='dieta'){ const F=fichaDe(p.id); if(F){ dietaAbre(F); } else goDieta('gest',p); return; }
+  if(gestTab==='resumen'){ pintaResumen(p); return; }
+  gestModo=(gestTab==='progreso')?(gestModo==='vol'?'vol':'graf'):'tabla';
+  await gestCarga(p);
+}
+const fichaDe=id=>((gestU&&gestU.perfiles)||[]).find(x=>x.id===id)||null;
+/* La ficha se pinta con el mismo molde de siempre, pero sola en su pestaña. */
+function pintaUsuarios2Ficha(){ const g=gestVista; gestVista='ficha'; pintaUsuarios(); gestVista=g; gestBarra(); }
+/* Resumen: lo justo para saber por dónde anda, con los accesos de siempre. */
+function pintaResumen(p){
+  const F=fichaDe(p.id), dias=(p.dias||[]).filter(t=>t&&!NODAY.test(t));
+  let h='<div class="gu"><div class="card"><div class="lab">'+esc(p.name||p.id)+'</div><div class="gform">';
+  if(F){
+    h+='<div><label>Servicio</label><div class="rv">'+esc((SRV.find(x=>x[0]===F.servicio)||['',''])[1])+'</div></div>'
+      +'<div><label>Estado</label><div class="rv">'+(F.gestor?'Gestor':esc((EST.find(x=>x[0]===F.estado)||['',''])[1]))+'</div></div>'
+      +'<div><label>Entra con</label><div class="rv">'+(F.correos.length?esc(F.correos.join(', ')):'<i>sin correo</i>')+'</div></div>'
+      +'<div><label>Desde</label><div class="rv">'+esc(F.inicio||'—')+'</div></div>'
+      +'<div style="grid-column:1/-1"><label>Objetivo</label><div class="rv">'+(F.objetivo?esc(F.objetivo):'<i>sin apuntar</i>')+'</div></div>';
+  }
+  h+='<div><label>Días de entrenamiento</label><div class="rv">'+(dias.length?dias.length+' · '+esc(dias.join(' · ')):'<i>ninguno</i>')+'</div></div>'
+    +'</div></div>'
+    +'<div class="pacc">'
+      +(servicioDe(p)!=='dieta'?'<button class="go2" data-ir="entreno">Ver su entreno</button><button data-ir="meso">Nuevo mesociclo</button>':'')
+      +(servicioDe(p)!=='entreno'?'<button data-ir="dieta">Editar su dieta</button>':'')
+      +'<button data-ir="progreso">Progreso</button><button data-ir="ficha">Ficha</button>'
+      +(F&&F.hoja?'<a class="minibtn" href="https://docs.google.com/spreadsheets/d/'+encodeURIComponent(F.hoja)+'/edit" target="_blank" rel="noopener">Abrir su hoja</a>':'')
+    +'</div></div>';
+  $('gBody').innerHTML=h;
+  [...$('gBody').querySelectorAll('[data-ir]')].forEach(b=>b.onclick=()=>{
+    const k=b.dataset.ir;
+    if(k==='meso'){ const F2=fichaDe(p.id); if(F2) mesoAbre(F2); return; }
+    gestPersona(p,k);
+  });
+}
 /* ---- Usuarios: quién tiene acceso, alta y baja. Todo lo decide el script;
         aquí solo se pide y se pinta. ---- */
 let gestU=null, gestUmsg=null, gestBaja='', gestEdita='';   // (los dos últimos ya no se usan)
 async function gestUsuarios(recarga){
   if(MZ){ mzGuardaLocal(); MZ=null; }
   if(DZ){ dzGuardaLocal(); DZ=null; }
-  $('gModo').innerHTML=''; $('gDias').innerHTML=''; $('sub').textContent='Usuarios';
-  [...$('gProf').children].forEach(b=>b.classList.remove('on'));
-  $('gUsr').classList.add('on'); $('gPan').classList.remove('on');
+  if(gestVista==='persona') gestVista='personas';
+  gestBarra();
   if(recarga!==false||!gestU){
     if(!gestU) $('gBody').innerHTML='<div class="msg">Leyendo los usuarios…</div>';
     try{ gestU=await api({action:'g_usuarios'}); }
     catch(e){ $('gBody').innerHTML='<div class="msg bad">No he podido leer los usuarios: '+esc((e&&e.message)||e)+'.</div>'; return; }
   }
-  if($('vGest').classList.contains('hide')||!$('gUsr').classList.contains('on')) return;
+  if($('vGest').classList.contains('hide')) return;
   pintaUsuarios();
 }
 const SRV=[['entreno','Entreno'],['dieta','Dieta'],['completo','Completo']];
@@ -2652,20 +2756,26 @@ const SEXO=[['','Bienvenido/a'],['h','Bienvenido'],['m','Bienvenida']];
 const opts=(L,v)=>L.map(x=>'<option value="'+x[0]+'"'+(x[0]===v?' selected':'')+'>'+x[1]+'</option>').join('');
 let gestFicha='';
 function pintaUsuarios(){
-  const U=gestU||{perfiles:[]}, L=U.perfiles||[];
+  const V=gestVista, U=gestU||{perfiles:[]}, L=U.perfiles||[];
   const act=L.filter(p=>p.estado!=='baja'), baj=L.filter(p=>p.estado==='baja');
-  const fila=p=>'<tr data-id="'+esc(p.id)+'" class="'+(p.estado!=='activo'?'off':'')+'"><td><b>'+esc(p.nombre)+'</b><small>'+esc(p.objetivo||p.id)+'</small></td>'
-    +'<td>'+(p.correos.length?esc(p.correos.join(', ')):'<small>sin correo: no puede entrar</small>')+'</td>'
-    +'<td><span class="sv sv-'+esc(p.servicio)+'">'+esc((SRV.find(x=>x[0]===p.servicio)||['',''])[1])+'</span></td>'
-    +'<td>'+(p.gestor?'Gestor':esc((EST.find(x=>x[0]===p.estado)||['',''])[1]))+(p.fijo&&!p.gestor?'<small>fijo en el script</small>':'')+'</td>'
-    +'<td><div class="ac"><button data-fi="'+esc(p.id)+'" class="'+(gestFicha===p.id?'on':'')+'">Ficha</button>'
-    +(p.estado==='baja'?'':'<button data-ver="'+esc(p.id)+'">Ver</button>')
-    +'<a href="https://docs.google.com/spreadsheets/d/'+encodeURIComponent(p.hoja)+'/edit" target="_blank" rel="noopener">Abrir hoja</a></div></td></tr>';
-  let h='<div class="gu"><div class="gscroll"><table><thead><tr><th>Usuario</th><th>Entra con</th><th>Servicio</th><th>Estado</th><th></th></tr></thead><tbody>'
-    +act.map(fila).join('')+(baj.length?'<tr class="sep"><td colspan="5">De baja</td></tr>'+baj.map(fila).join(''):'')+'</tbody></table></div>'
-    +(gestUmsg?'<div class="gmsg '+gestUmsg[0]+'" id="gUmsg">'+gestUmsg[1]+'</div>':'');
+  // Nivel 1: a quién vamos a gestionar. Una tarjeta por persona, nada más.
+  const tarjeta=p=>'<button class="pcard'+(p.estado!=='activo'?' off':'')+'" data-ges="'+esc(p.id)+'">'
+    +'<span class="pn">'+esc(p.nombre)+'</span>'
+    +'<span class="pe"><span class="sv sv-'+esc(p.servicio)+'">'+esc((SRV.find(x=>x[0]===p.servicio)||['',''])[1])+'</span>'
+      +'<span class="pst'+(p.estado==='activo'?' ok':'')+'">'+(p.gestor?'Gestor':esc((EST.find(x=>x[0]===p.estado)||['',''])[1]))+'</span></span>'
+    +'<span class="pd">'+(p.objetivo?esc(p.objetivo):'<i>sin objetivo apuntado</i>')+'</span>'
+    +'<span class="pd">'+(p.correos.length?esc(p.correos.join(', ')):'<i>sin correo: no puede entrar</i>')+'</span>'
+    +'</button>';
+  let h='<div class="gu">';
+  if(V==='personas'){
+    h+='<div class="plist">'+act.map(tarjeta).join('')+'</div>'
+      +(baj.length?'<div class="lab" style="margin:16px 0 8px">De baja</div><div class="plist">'+baj.map(tarjeta).join('')+'</div>':'')
+      +'<div class="pacc"><button class="go2" id="pAlta">Añadir persona</button>'
+        +'<button id="pPanel">Panel de todos</button></div>';
+  }
+  h+=(gestUmsg?'<div class="gmsg '+gestUmsg[0]+'" id="gUmsg">'+gestUmsg[1]+'</div>':'');
   const F=L.find(p=>p.id===gestFicha);
-  if(F){
+  if(F&&V==='ficha'){
     h+='<div class="card" id="gFicha"><div class="lab">Ficha de '+esc(F.nombre)+'</div><div class="gform">'
       +(F.fijo?'':'<div><label>Nombre</label><input type="text" id="gfNom" maxlength="40" value="'+esc(F.nombre)+'"></div>'
         +'<div><label>Correo de Google</label><input type="email" id="gfCor" maxlength="120" value="'+esc(F.correos.join(', '))+'" placeholder="nombre@correo.com"></div>')
@@ -2686,6 +2796,7 @@ function pintaUsuarios(){
       +(F.fijo?'<div class="gmsg">Usuario fijo: su correo y su acceso se cambian en el script. Aquí se guardan su servicio y tus notas.</div>':'')
       +'<div class="gmsg" id="gfPlanes"></div></div>';
   }
+  if(V==='alta'){
   h+='<div class="card"><div class="lab">Dar de alta a alguien</div><div class="gform">'
     +'<div><label>Nombre</label><input type="text" id="gaNom" maxlength="40" autocomplete="off"></div>'
     +'<div><label>Su correo de Google</label><input type="email" id="gaCor" maxlength="80" autocomplete="off" placeholder="nombre@correo.com"></div>'
@@ -2711,12 +2822,18 @@ function pintaUsuarios(){
     +'<div class="gmsg">Se crea una hoja de cálculo nueva en tu Drive, copia de la plantilla pero sin series ni fechas. Con «Entreno» llega sin dieta; con «Dieta», sin días de entrenamiento. La persona entra en la app con «Continuar con Google» y solo ve lo suyo. Tarda alrededor de medio minuto.</div></div>'
     +'<div class="gley">Las fichas y las notas privadas se guardan en tu libro central'
     +(U.central?' · <a href="https://docs.google.com/spreadsheets/d/'+encodeURIComponent(U.central)+'/edit" target="_blank" rel="noopener" style="color:var(--acc)">abrir libro central</a>':'')
-    +'. Dar de baja quita el acceso; la hoja de la persona no se borra.</div></div>';
+    +'. Dar de baja quita el acceso; la hoja de la persona no se borra.</div>';
+  }
+  h+='</div>';
   $('gBody').innerHTML=h;
   const B=$('gBody');
-  [...B.querySelectorAll('[data-ver]')].forEach(b=>b.onclick=()=>{ const p=gestLista.find(x=>x.id===b.dataset.ver); if(p){ $('gUsr').classList.remove('on'); gestDia=0; gestAbre(p); } });
-  [...B.querySelectorAll('[data-fi]')].forEach(b=>b.onclick=()=>{ gestFicha=(gestFicha===b.dataset.fi?'':b.dataset.fi); gestUmsg=null; pintaUsuarios(); const f=$('gFicha'); if(f&&f.scrollIntoView) f.scrollIntoView({block:'nearest'}); });
-  if(F){
+  [...B.querySelectorAll('[data-ges]')].forEach(b=>b.onclick=()=>{
+    const p=gestLista.find(x=>x.id===b.dataset.ges)||{id:b.dataset.ges,name:b.dataset.ges,dias:[]};
+    gestFicha=b.dataset.ges; gestDia=0; gestPersona(p,'resumen');
+  });
+  if($('pAlta')) $('pAlta').onclick=()=>gestIr('alta');
+  if($('pPanel')) $('pPanel').onclick=()=>gestPanel();
+  if(F&&V==='ficha'){
     api({action:'g_planes',id:F.id}).then(r=>{ const c=$('gfPlanes'); if(!c||gestFicha!==F.id) return;
       c.innerHTML=(r.planes||[]).length?'<b>Historial de planes</b><br>'+r.planes.slice().reverse().map(x=>esc(x.fecha)+' · '+esc(x.tipo)+' · '+esc(x.plan)+(x.comentario?' — '+esc(x.comentario):'')).join('<br>'):'Sin planes anotados todavía.'; }).catch(()=>{});
     $('gfOk').onclick=async()=>{
@@ -2729,7 +2846,7 @@ function pintaUsuarios(){
       $('gfOk').disabled=true; $('gfOk').textContent='Guardando…';
       try{ await api({action:'g_ficha',id:F.id,campos:campos},60000); gestUmsg=['ok','Ficha de '+esc(campos.nombre||F.nombre)+' guardada.']; }
       catch(e){ gestUmsg=['bad','No se ha podido guardar: '+esc((e&&e.message)||e)+'.']; }
-      await gestRefresca(); gestUsuarios();
+      await gestRefresca(); await gestTrasCambio('ficha');
     };
     const pinta=(r,cab)=>{ const c=$('gfChkR'); if(c) c.innerHTML=cab+(r.lineas.length?'<br>'+r.lineas.map(esc).join('<br>'):''); };
     if($('gfMeso')) $('gfMeso').onclick=()=>mesoAbre(F);
@@ -2749,9 +2866,10 @@ function pintaUsuarios(){
         await api({action:'g_ficha',id:F.id,campos:{estado:'activo'}},60000);
         gestUmsg=['ok','<b>'+esc(F.nombre)+'</b> activado: ya puede entrar con «Continuar con Google»'+(F.correos.length?' usando '+esc(F.correos.join(', ')):'')+'.'];
       }catch(e){ gestUmsg=['bad','No se ha podido activar: '+esc((e&&e.message)||e)+'.']; }
-      await gestRefresca(); gestUsuarios();
+      await gestRefresca(); await gestTrasCambio('ficha');
     };
   }
+  if(V!=='alta') return;
   pintaInvitaciones();
   if($('giOk')) $('giOk').onclick=async()=>{
     const nom=String($('giNom').value).trim();
@@ -2795,7 +2913,7 @@ function pintaUsuarios(){
         gestUmsg=['ok','<b>'+esc(nom)+'</b> dado de alta <b>sin hoja</b>, en la base de datos. '
           +'Pásale la dirección de la app: al entrar con Google usando '+esc(cor)+' le pedirá sus datos. '
           +'Mientras tanto queda en pausa; móntale el mesociclo desde su ficha y actívalo.'];
-        await gestRefresca(); gestUsuarios(); return;
+        await gestRefresca(); await gestTrasCambio('personas'); return;
       }
       const enl=' <a href="https://docs.google.com/spreadsheets/d/'+encodeURIComponent(r.hoja)+'/edit" target="_blank" rel="noopener" style="color:var(--acc)">Abrir su hoja</a>';
       const av=(r.avisos||[]).length?'<br>Avisos: '+r.avisos.map(x=>esc(x.mensaje)).join(' · '):'';
@@ -2805,10 +2923,10 @@ function pintaUsuarios(){
     }catch(e){
       const m=(e&&e.message)||String(e), val=e&&e.datos&&e.datos.validacion;
       if(val){ gestUmsg=['bad','No se ha dado de alta: la hoja copiada no es válida y se ha mandado a la papelera.<br>'
-        +(val.errores||[]).slice(0,8).map(x=>esc((x.pestana?x.pestana+' ':'')+(x.celda?x.celda+': ':'')+x.mensaje)).join('<br>')]; await gestRefresca(); gestUsuarios(); return; }
+        +(val.errores||[]).slice(0,8).map(x=>esc((x.pestana?x.pestana+' ':'')+(x.celda?x.celda+': ':'')+x.mensaje)).join('<br>')]; await gestRefresca(); await gestTrasCambio('personas'); return; }
       gestUmsg=['bad',/abort|tiempo|timeout/i.test(m)?'La respuesta ha tardado demasiado. Puede que el alta se haya completado igualmente: mira la lista antes de repetirla.':'No se ha podido dar de alta: '+esc(m)+'.'];
     }
-    await gestRefresca(); gestUsuarios();
+    await gestRefresca(); await gestTrasCambio('personas');
   };
 }
 /* Lista de invitaciones del gestor: quién, si está usada o cuándo caduca. El
@@ -2988,7 +3106,7 @@ function mzEventos(){
       const id=mzId(), nom=MZ.F.nombre; mzOlvidaLocal(id); MZ=null;
       gestUmsg=['ok','<b>Mesociclo nuevo activado</b> para '+esc(nom)+'. Su app lo verá al abrirla. La hoja anterior queda de archivo. '
         +'<a href="https://docs.google.com/spreadsheets/d/'+encodeURIComponent(r.hoja)+'/edit" target="_blank" rel="noopener" style="color:var(--acc)">Abrir su hoja nueva</a>'];
-      gestFicha=id; delete gestLey[id]; await gestRefresca(); gestUsuarios(); return;
+      gestFicha=id; delete gestLey[id]; await gestRefresca(); await gestTrasCambio('personas'); return;
     }catch(e){
       const val=e&&e.datos&&e.datos.validacion;
       MZ.msg=['bad',val?'<b>No se activa</b>: el borrador tiene errores.<br>'+(val.errores||[]).slice(0,10).map(x=>esc((x.pestana?x.pestana+' ':'')+(x.celda?x.celda+': ':'')+x.mensaje)).join('<br>')
@@ -3395,7 +3513,7 @@ async function gestPanel(){
   gestDe='~panel';
   $('gModo').innerHTML=''; $('gDias').innerHTML=''; $('sub').textContent='Panel de todos';
   [...$('gProf').children].forEach(b=>b.classList.remove('on'));
-  $('gUsr').classList.remove('on'); $('gPan').classList.add('on');
+  gestVista='panel'; gestP=null; gestBarra();
   $('gBody').innerHTML='<div class="msg">Leyendo las rutinas…</div>';
   let est={};
   try{ if(!gestU) gestU=await api({action:'g_usuarios'}); (gestU.perfiles||[]).forEach(x=>est[x.id]=x.estado); }catch(e){}
@@ -3429,7 +3547,7 @@ function pintaPanel(){
     +'Lo que toca en 4 semanas se calcula con sus días de entreno y de descanso. Las personas con solo dieta no salen. Pulsa un nombre para ver su rutina.</div>'
     +'<div class="gform" style="margin-bottom:18px"><div><button id="gPanRe">Volver a leer</button></div></div>';
   $('gBody').innerHTML=h;
-  [...$('gBody').querySelectorAll('[data-pv]')].forEach(b=>b.onclick=()=>{ const p=gestLista.find(x=>x.id===b.dataset.pv); if(p){ $('gPan').classList.remove('on'); gestDia=0; gestAbre(p); } });
+  [...$('gBody').querySelectorAll('[data-pv]')].forEach(b=>b.onclick=()=>{ const p=gestLista.find(x=>x.id===b.dataset.pv); if(p){ gestDia=0; gestPersona(p,'resumen'); } });
   $('gPanRe').onclick=()=>gestPanel();
 }
 /* Vuelve a pedir la lista de perfiles del gestor (tras un alta o una baja) */
@@ -3438,8 +3556,6 @@ async function gestRefresca(){
     const j=await api({action:'perfiles',todos:true});
     gestLista=(j.todos||[]).filter(x=>x&&x.id).map(x=>({id:String(x.id),name:String(x.name||x.id),dias:(x.dias||[]).map(String),servicio:servicioDe(x)}));
     try{ localStorage.setItem(GESTK+'.lista',JSON.stringify(gestLista)); }catch(e){}
-    $('gProf').innerHTML=gestLista.map(x=>'<button data-p="'+esc(x.id)+'">'+esc(x.name)+'</button>').join('');
-    [...$('gProf').children].forEach(b=>b.onclick=()=>{ $('gUsr').classList.remove('on'); gestDia=0; gestAbre(gestLista.find(x=>x.id===b.dataset.p)); });
   }catch(e){}
 }
 function gestCel(d,e,s,n,antes){
@@ -3455,15 +3571,13 @@ function gestCel(d,e,s,n,antes){
 }
 function renderGest(){
   const D=gestDat||[];
-  if(!D.length){ $('gBody').innerHTML='<div class="msg">'+(servicioDe(gestP)==='dieta'?'Este usuario solo tiene dieta.':'No he podido leer ningún día de este usuario.')+'</div>'
-    +'<button class="bigbtn" style="max-width:320px" onclick="goDieta(\'gest\',gestP)">Ver su dieta</button>'; return; }
-  $('gModo').innerHTML=[['tabla','Rutina'],['graf','Gráficas'],['vol','Volumen'],['dieta','Dieta']].filter(m=>m[0]!=='dieta'||servicioDe(gestP)!=='entreno').map(m=>'<button class="'+(gestModo===m[0]?'on':'')+'" data-m="'+m[0]+'">'+m[1]+'</button>').join('');
-  [...$('gModo').children].forEach(b=>b.onclick=()=>{
-    if(b.dataset.m==='dieta'){ goDieta('gest',gestP); return; }
-    gestModo=b.dataset.m; renderGest(); });
+  if(!D.length){ $('gDias').innerHTML='';
+    $('gBody').innerHTML='<div class="msg">'+(servicioDe(gestP)==='dieta'?'Este usuario solo tiene dieta: mírala en su pestaña.':'No he podido leer ningún día de este usuario.')+'</div>'; return; }
   $('gDias').innerHTML=D.map((d,i)=>'<button class="used '+(i===gestDia?'on':'')+'" data-i="'+i+'">'+esc(d.day)+'</button>').join('');
   [...$('gDias').children].forEach(b=>b.onclick=()=>{ gestDia=+b.dataset.i; renderGest(); });
   if(gestModo==='vol') $('gDias').innerHTML='';   // el volumen suma todos los días
+  // Dentro de «Progreso» se elige entre las dos miradas
+  if(gestTab==='progreso') $('gBody').innerHTML='';
   const d=D[gestDia];
   // microciclos a mostrar: los que tienen datos y el siguiente
   let max=0; d.ex.forEach(e=>e.sets.forEach(s=>s.hist.forEach(h=>{ if((hasVal(h.w)||hasVal(h.r))&&h.n>max) max=h.n; })));
@@ -3502,8 +3616,10 @@ function renderGest(){
       +'<div class="gley">1RM estimado de la mejor serie de cada microciclo: carga × (1 + (reps + RIR) / 30), con FALLO, RP y DS como RIR 0. '
       +'Una línea por variante (las marcadas «cambio: …» en AJUSTE). Puntos huecos: otro gimnasio o descarga («descarga» en AJUSTE); se ven pero no cuentan para la línea ni para el cambio.</div>';
   }
+  if(gestTab==='progreso') h='<div class="gseg gprog">'+[['graf','Gráficas'],['vol','Volumen']].map(x=>'<button class="'+(gestModo===x[0]?'on':'')+'" data-gm="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+h;
   if(!gestFresco) h='<div class="gmsg bad" style="margin:8px 2px 4px"><b>Copia guardada en este ordenador</b>: no he podido leer su hoja ahora ('+esc(refrescoErr||'sin respuesta')+'). Puede estar desactualizada. Si dice «código incorrecto», vuelve a entrar desde la pantalla inicial («Sesión iniciada · cambiar»).</div>'+h;
   $('gBody').innerHTML=h;
+  [...$('gBody').querySelectorAll('[data-gm]')].forEach(b=>b.onclick=()=>{ gestModo=b.dataset.gm; renderGest(); });
   [...$('gBody').querySelectorAll('[data-gd]')].forEach(b=>b.onclick=()=>{ gestDia=+b.dataset.gd; renderGest(); });
 }
 
@@ -4160,7 +4276,9 @@ async function goDieta(desde,otro){
 }
 function salDieta(){
   $('vDiet').classList.add('hide');
-  if(dietVolver==='gest'){ dietP=null; goGest(); return; }
+  // Desde el gestor se vuelve a la persona que estabas mirando, no al principio
+  if(dietVolver==='gest'){ const q=dietP||gestP; dietP=null;
+    if(q&&ESGESTOR){ gestPersona(q,'dieta'); return; } goGest(); return; }
   dietP=null;
   if(dietVolver==='sess'&&S) goSess(); else if(dietVolver==='home') goHome(); else abrePick();
 }
@@ -4680,8 +4798,6 @@ $('bChSave').onclick=guardaPeso;
 $('chPeso').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); guardaPeso(); } });
 $('bProg').onclick=goProg;
 $('bGest').onclick=()=>goGest(); pintaBGest();
-$('gUsr').onclick=()=>{ gestDe='~usuarios'; $('gPan').classList.remove('on'); gestUsuarios(); };
-$('gPan').onclick=()=>{ if(MZ){ mzGuardaLocal(); MZ=null; } if(DZ){ dzGuardaLocal(); DZ=null; } gestPanel(); };
 $('bDieta').onclick=()=>goDieta('pick');
 $('bDieta2').onclick=()=>goDieta('sess');
 $('bLoad').onclick=cargaMano;
