@@ -1255,7 +1255,7 @@
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.16 beta';
-const BUILD=82;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=83;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -4274,7 +4274,7 @@ const dnBuscaLaxa=(cat,txt)=>{ const ex=dnBusca(cat,txt); if(ex) return ex; cons
 function dnPieComida(c,ci){
   const t=dnTotComida(c,'entreno'), ob=dnObjComida(c,DN.obj.entreno);
   const fila=(cl,et,html)=>'<div class="dnl dnpf '+cl+'"><span></span><span></span><span class="dnpet">'+et+'</span><span></span>'+html+'<span></span></div>';
-  let h='<div class="dnpie">'+fila('suma','Suma de la comida',dnMacHtml(t));
+  let h='<div class="dnpie" id="dnPie'+ci+'">'+fila('suma','Suma de la comida',dnMacHtml(t));
   if(ob){
     h+=fila('obj','Pautado',dnMacHtml(ob));
     const d=(v,ob2,ex,dec)=>{ const x=v-ob2, cl=Math.abs(x)<(ex||1)?'fok':(x>0?'fpasa':'ffalta');
@@ -4588,6 +4588,7 @@ function dnRefresca(){
     c.lineas.forEach((l,li)=>l.alts.forEach((a,ai)=>{ const el=document.querySelector('[data-dnm="'+ci+'|'+li+'|'+ai+'"]'); if(el) el.outerHTML=dnMacHtml(dnMac(a)).replace('class="dnm"','class="dnm" data-dnm="'+ci+'|'+li+'|'+ai+'"');
       const u=document.querySelector('[data-dnu="'+ci+'|'+li+'|'+ai+'"]'); if(u) u.textContent=dnUd(a.alim); }));
     const ol=$('dnOl'+ci); if(ol) ol.innerHTML=dnObjLinea(c); const og=$('dnOg'+ci); if(og) og.innerHTML=dnObjTxt(c);
+    const pf=$('dnPie'+ci); if(pf) pf.outerHTML=dnPieComida(c,ci);
     DNM.forEach(m=>{ const x=document.querySelector('[data-dnp="'+ci+'|'+m+'"]'); if(x&&document.activeElement!==x) x.value=String(dnR1(c.pct[m])).replace('.',','); }); });
   const b=$('dnSave'); if(b) b.textContent=DN.sucio?'Guardar':'Guardada';
   const e=$('dnEst'); if(e){ e.textContent=DN.sucio?'sin guardar':'guardada'; e.className='dnest'+(DN.sucio?' sucio':''); }
