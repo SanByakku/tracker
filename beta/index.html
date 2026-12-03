@@ -340,6 +340,8 @@
   .dn .dnpctv{display:flex;gap:12px;align-items:baseline;font-size:12px;color:var(--dim2);font-weight:700}
   .dn .dnpctv b{font-weight:800}
   .dn .dnpctv .dnfij{color:var(--acc);font-size:10.5px;letter-spacing:.8px;text-transform:uppercase}
+  .dn .dnpb{display:flex;gap:6px;justify-content:flex-end;padding-right:4px}
+  .dn .dnpb button{font-size:11.5px;padding:3px 8px;white-space:nowrap}
   .dn .dnavp span{color:var(--warn)} .dn .dnavp b{color:var(--warn)}
   .dn .dnoi.kc input{color:var(--kc)} .dn .dnoi.mp input{color:var(--mp)}
   .dn .dnoi.mh input{color:var(--mh)} .dn .dnoi.mg input{color:var(--mg)}
@@ -1268,6 +1270,17 @@
  {
   "v": "v1.4.16 beta",
   "f": "03/12/2026",
+  "t": "Dieta · arreglado el pie de cada comida",
+  "l": [
+   "«Redondear cantidades» y «Ajustar a lo pautado» bajan a la fila del pautado, que es la que manda.",
+   "Arreglado: al teclear, los botones y los campos del pautado dejaban de responder, así que ni redondeaba ni te admitía lo que escribías.",
+   "El pautado ya no se repinta mientras escribes dentro, así que no te cambia el número a medias.",
+   "«Redondear» vuelve a avisar de cuántas cantidades ha dejado en números redondos."
+  ]
+ },
+ {
+  "v": "v1.4.16 beta",
+  "f": "03/12/2026",
   "t": "Dieta · lo que pautas manda",
   "l": [
    "En cada comida, los gramos y kcal que escribes en «Pautado» mandan: la comida se queda con eso.",
@@ -1574,7 +1587,7 @@
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.16 beta';
-const BUILD=86;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=87;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -4600,7 +4613,11 @@ function dnPieComida(c,ci){
     const inp=(k,v,cl)=>'<span class="dnoi '+cl+'"><input type="text" inputmode="decimal" maxlength="6"'
       +' data-dno="'+ci+'|'+k+'" value="'+String(dnR1(v)).replace('.',',')+'"></span>';
     h+=fila('obj','Pautado <small>manda esto</small>','<span class="dnm dnoe">'+inp('k',ob.k,'kc')+inp('p',ob.p,'mp')
-      +inp('hc',ob.hc,'mh')+inp('g',ob.g,'mg')+'</span>');
+      +inp('hc',ob.hc,'mh')+inp('g',ob.g,'mg')+'</span>')
+      .replace('<span></span></div>','<span class="dnpb">'
+        +'<button data-dnaju="'+ci+'" title="Cambia las cantidades de los alimentos hasta que la comida sume lo pautado de esta fila">Ajustar a lo pautado</button>'
+        +'<button data-dnred="'+ci+'" title="Deja las cantidades de los alimentos en números cómodos de pesar: de 5 en 5, y medias unidades">Redondear cantidades</button>'
+        +'</span></div>');
     const d=(v,ob2,ex,dec)=>{ const x=v-ob2, cl=Math.abs(x)<(ex||1)?'fok':(x>0?'fpasa':'ffalta');
       return '<span class="'+cl+'">'+(Math.abs(x)<(ex||1)?'±0':(x>0?'+':'−')+n1(Math.abs(x),dec))+'</span>'; };
     h+=fila('dif','Diferencia','<span class="dnm">'+d(t.k,ob.k,10,0)+d(t.p,ob.p,1,1)+d(t.hc,ob.hc,1,1)+d(t.g,ob.g,1,1)+'</span>');
@@ -4914,8 +4931,9 @@ function dnRefresca(){
     c.lineas.forEach((l,li)=>l.alts.forEach((a,ai)=>{ const el=document.querySelector('[data-dnm="'+ci+'|'+li+'|'+ai+'"]'); if(el) el.outerHTML=dnMacHtml(dnMac(a)).replace('class="dnm"','class="dnm" data-dnm="'+ci+'|'+li+'|'+ai+'"');
       const u=document.querySelector('[data-dnu="'+ci+'|'+li+'|'+ai+'"]'); if(u) u.textContent=dnUd(a.alim); }));
     const ol=$('dnOl'+ci); if(ol) ol.innerHTML=dnObjLinea(c); const og=$('dnOg'+ci); if(og) og.innerHTML=dnObjTxt(c);
-    const pf=$('dnPie'+ci); if(pf) pf.outerHTML=dnPieComida(c,ci);
+    const pf=$('dnPie'+ci); if(pf&&!pf.contains(document.activeElement)) pf.outerHTML=dnPieComida(c,ci);
     DNM.forEach(m=>{ const x=document.querySelector('[data-dnp="'+ci+'|'+m+'"]'); if(x&&document.activeElement!==x) x.value=String(dnR1(c.pct[m])).replace('.',','); }); });
+  if(DN.ataPie) DN.ataPie();
   const b=$('dnSave'); if(b) b.textContent=DN.sucio?'Guardar':'Guardada';
   const e=$('dnEst'); if(e){ e.textContent=DN.sucio?'sin guardar':'guardada'; e.className='dnest'+(DN.sucio?' sucio':''); }
 }
@@ -5255,8 +5273,6 @@ function pintaDN(){
       +'<div class="dnobj"><span class="dnpct dnpctv" title="Parte del día que se lleva esta comida. Sale de lo que escribas en «Pautado», abajo.">'
       +[['p','P','mp'],['hc','HC','mh'],['g','G','mg']].map(x=>'<span class="'+x[2]+'"><b>'+String(dnR1(c.pct[x[0]])).replace('.',',')+' %</b> '+x[1]+'</span>').join('')
       +(c.bloq?'<span class="dnfij">fijada</span>':'')+'</span>'
-      +'<button data-dnaju="'+ci+'" title="Cada macro con las líneas donde es el principal">Ajustar a su objetivo</button>'
-      +'<button data-dnred="'+ci+'" title="Deja las cantidades en números cómodos de pesar: de 5 en 5 desde 20 g, al gramo por debajo, y medias unidades">Redondear</button>'
       +(distintos?'<div class="dnog" id="dnOg'+ci+'">'+dnObjTxt(c)+'</div>':'')
       +(DN.regRes&&DN.regRes[ci]?'<div class="dnseg">'+DN.regRes[ci]+'</div>':'')+'</div>'+dnCplHtml(ci)
       +'<div class="dnhead"><span></span><span>Día</span><span>Alimento</span><span>Cantidad</span>'
@@ -5436,12 +5452,38 @@ function pintaDN(){
       DN.cat.push(n); DN.cat.sort((p,q)=>p.nombre.localeCompare(q.nombre,'es'));
       d.comidas.forEach(c=>c.lineas.forEach(l=>l.alts.forEach(z=>{ if(!z.alim&&z.txt&&dnBusca([n],z.txt)) z.alim=n; })));
       re(); }catch(e){ DN.msg=['bad','No se ha podido crear el alimento: '+esc((e&&e.message)||e)]; pintaDN(); } });
-  Q('[data-dnaju]').forEach(x=>x.onclick=()=>{ const c=d.comidas[+x.dataset.dnaju];
-    if(!DN_DIAS().some(y=>dnObjComida(c,DN.obj[y[0]]))){ DN.msg=['bad','Esa comida no tiene objetivo: pon el del día en su Ficha y su % arriba.']; pintaDN(); return; }
-    const n=dnAjustaComida(c); DN.msg=n?['ok','«'+esc(c.nombre)+'» ajustada a su objetivo. Ctrl+Z para deshacer.']:['bad','No hay cantidades que ajustar en esa comida.']; re(); });
-  Q('[data-dnred]').forEach(x=>x.onclick=()=>{ const c=d.comidas[+x.dataset.dnred], n=dnRedondeaComida(c);
-    DN.msg=n?['ok','«'+esc(c.nombre)+'»: '+n+(n===1?' cantidad redondeada':' cantidades redondeadas')+'. Ctrl+Z para deshacer.']
-      :['ok','En «'+esc(c.nombre)+'» ya estaban todas redondeadas.']; re(); });
+  /* Los botones y los campos del pie viven en un trozo que se repinta solo al
+     teclear, así que hay que poder volver a atarlos cada vez. */
+  DN.ataPie=()=>{
+    Q('[data-dnaju]').forEach(x=>x.onclick=()=>{ const c=d.comidas[+x.dataset.dnaju];
+      if(!DN_DIAS().some(y=>dnObjComida(c,DN.obj[y[0]]))){ DN.msg=['bad','Esa comida no tiene pautado: pon el objetivo del día en su Ficha.']; pintaDN(); return; }
+      const n=dnAjustaComida(c); toca();
+      DN.msg=n?['ok','«'+esc(c.nombre)+'» ajustada a lo pautado. Ctrl+Z para deshacer.']:['bad','No hay cantidades que ajustar en esa comida.']; pintaDN(); });
+    Q('[data-dnred]').forEach(x=>x.onclick=()=>{ const c=d.comidas[+x.dataset.dnred], n=dnRedondeaComida(c); toca();
+      DN.msg=n?['ok','«'+esc(c.nombre)+'»: '+n+(n===1?' cantidad redondeada':' cantidades redondeadas')+'. Ctrl+Z para deshacer.']
+        :['ok','En «'+esc(c.nombre)+'» ya estaban todas en números redondos.']; pintaDN(); });
+    // Pautado de la comida escrito a mano (kcal o gramos): se convierte a % del día
+    Q('[data-dno]').forEach(x=>x.onchange=()=>{
+      const k=x.dataset.dno.split('|'), ci=+k[0], campo=k[1], v=dnNum(x.value), O=DN.obj.entreno||{};
+      const c=d.comidas[ci];
+      if(campo==='k'){
+        const ac=dnObjComida(c,O); if(!ac||!(ac.k>0)||!(v>0)){ x.blur(); dnRefresca(); return; }
+        const f=v/ac.k;
+        DNM.forEach(m=>dnPctPon(d.comidas,ci,m,(c.pct[m]||0)*f));
+      } else {
+        const tot=+O[campo==='p'?'prot':campo==='hc'?'hc':'grasa']||0;
+        if(!(tot>0)){ x.blur(); dnRefresca(); return; }
+        dnPctPon(d.comidas,ci,campo,v/tot*100);
+      }
+      // Lo que escribes a mano manda: la comida queda fijada y las demás que no
+      // lo estén se reparten lo que falta.
+      const fijadaAhora=!c.bloq; if(fijadaAhora) c.bloq=true;
+      DNM.forEach(m=>dnRellena(d.comidas,m,c));
+      toca();
+      if(fijadaAhora){ DN.msg=['ok','«'+esc(c.nombre||('Comida '+(ci+1)))+'» queda fijada en lo que has escrito; las demás se reparten el resto. Toca el candado para soltarla.']; pintaDN(); }
+      else { x.blur(); dnRefresca(); } });
+  };
+  DN.ataPie();
   const abreCpl=async ci=>{ if(DN.cpl&&DN.cpl.ci===ci){ DN.cpl=null; pintaDN(); return; }
     DN.cpl={ci,cargando:true}; pintaDN();
     try{ if(!DN.cgs) DN.cgs=(await window.TRACKER_SB.dieta.plantillas('comida')).map(dnPrepara); DN.cpl={ci,lista:DN.cgs,todas:false}; }
@@ -5460,25 +5502,6 @@ function pintaDN(){
   $('dnAddC').onclick=()=>{ const nv={nombre:'Comida '+(d.comidas.length+1),hora:'',bloq:false,pct:{p:0,hc:0,g:0},lineas:[{dia:'ambos',alts:[{alim:null,txt:'',cant:''}]}]};
     d.comidas.push(nv); dnPctNueva(d.comidas,nv); re(); };
   Q('[data-dnp]').forEach(x=>x.onchange=()=>{ const k=x.dataset.dnp.split('|'); dnPctPon(d.comidas,+k[0],k[1],dnNum(x.value)); toca(); x.blur(); dnRefresca(); });
-  // Pautado de la comida escrito a mano (kcal o gramos): se convierte a % del día
-  Q('[data-dno]').forEach(x=>x.onchange=()=>{
-    const k=x.dataset.dno.split('|'), ci=+k[0], campo=k[1], v=dnNum(x.value), O=DN.obj.entreno||{};
-    const c=d.comidas[ci];
-    if(campo==='k'){
-      const ac=dnObjComida(c,O); if(!ac||!(ac.k>0)||!(v>0)){ x.blur(); dnRefresca(); return; }
-      const f=v/ac.k;
-      DNM.forEach(m=>dnPctPon(d.comidas,ci,m,(c.pct[m]||0)*f));
-    } else {
-      const tot=+O[campo==='p'?'prot':campo==='hc'?'hc':'grasa']||0;
-      if(!(tot>0)){ x.blur(); dnRefresca(); return; }
-      dnPctPon(d.comidas,ci,campo,v/tot*100);
-    }
-    // Lo que escribes a mano manda: la comida queda fijada y las demás que no
-    // lo estén se reparten lo que falta.
-    const fijadaAhora=!c.bloq; if(fijadaAhora) c.bloq=true;
-    DNM.forEach(m=>dnRellena(d.comidas,m,c));
-    if(fijadaAhora) DN.msg=['ok','«'+esc(c.nombre||('Comida '+(ci+1)))+'» queda fijada en lo que has escrito; las demás se reparten el resto. Toca el candado para soltarla.'];
-    toca(); x.blur(); if(fijadaAhora) pintaDN(); else dnRefresca(); });
   Q('[data-dnlock]').forEach(x=>x.onclick=()=>{ const c=d.comidas[+x.dataset.dnlock]; c.bloq=!c.bloq; re(); });
   if($('dnIgual')) $('dnIgual').onclick=()=>{ dnPctIgual(d.comidas); re(); };
   if($('dnPeri')){ $('dnPre').onchange=()=>{ DN.pre=+$('dnPre').value; }; $('dnPost').onchange=()=>{ DN.post=+$('dnPost').value; };
