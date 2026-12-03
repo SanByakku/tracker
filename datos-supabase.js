@@ -177,17 +177,27 @@
       return (l && l[0]) || null;
     },
     rutina: async function (pid) {
+      // Una sola petición para rutina, días, ejercicios, series prescritas y sesiones con sus series;
+      // los gimnasios, a la vez (antes eran tres peticiones una detrás de otra)
       var sel = 'id,leyenda,dias(id,nombre,orden,es_descanso,ejercicios(id,orden,bloque,aviso,nombre,config,enlace,'
-              + 'series_prescritas(id,orden,reps,rir,descanso,notas)))';
-      var rs = await rest('/rest/v1/rutinas?select=' + encodeURIComponent(sel) + '&perfil_id=eq.' + pid + '&activa=is.true');
-      var r = rs && rs[0];
+              + 'series_prescritas(id,orden,reps,rir,descanso,notas)),'
+              + 'sesiones(id,dia_id,ciclo,fecha,etiqueta,cardio,gimnasio_id,gimnasio_libre,series(id,serie_prescrita_id,peso,peso_texto,reps,rir,ajuste)))';
+      var gimP = rest('/rest/v1/gimnasios?select=id,nombre,habitual,orden&perfil_id=eq.' + pid + '&order=orden.asc');
+      var rs, junto = true;
+      try { rs = await rest('/rest/v1/rutinas?select=' + encodeURIComponent(sel) + '&perfil_id=eq.' + pid + '&activa=is.true'); }
+      catch (e) {
+        // Por si la base no acepta la petición combinada: como antes, en dos pasos
+        if (/sesi[oó]n de la base ha caducado/.test(e.message)) throw e;
+        junto = false;
+        rs = await rest('/rest/v1/rutinas?select=' + encodeURIComponent(sel.replace(/,sesiones\([\s\S]*\)\)$/, ')')) + '&perfil_id=eq.' + pid + '&activa=is.true');
+      }
+      var r = rs && rs[0], gim = await gimP;
       if (!r) throw new Error('no tienes rutina activa en la base');
-      var dias = (r.dias || []).sort(function (a, b) { return a.orden - b.orden; });
-      var ids = dias.map(function (d) { return d.id; });
-      var gim = await rest('/rest/v1/gimnasios?select=id,nombre,habitual,orden&perfil_id=eq.' + pid + '&order=orden.asc');
-      var se = ids.length ? await rest('/rest/v1/sesiones?select=' + encodeURIComponent('id,dia_id,ciclo,fecha,etiqueta,cardio,gimnasio_id,gimnasio_libre,series(id,serie_prescrita_id,peso,peso_texto,reps,rir,ajuste)')
-                                       + '&dia_id=in.(' + ids.join(',') + ')') : [];
-      return { rutina: r.id, leyenda: r.leyenda, dias: dias, gimnasios: gim || [], sesiones: se || [] };
+      var dias = (r.dias || []).sort(function (a, b) { return a.orden - b.orden; }), se = [];
+      if (junto) dias.forEach(function (d) { (d.sesiones || []).forEach(function (x) { se.push(x); }); delete d.sesiones; });
+      else if (dias.length) se = await rest('/rest/v1/sesiones?select=' + encodeURIComponent('id,dia_id,ciclo,fecha,etiqueta,cardio,gimnasio_id,gimnasio_libre,series(id,serie_prescrita_id,peso,peso_texto,reps,rir,ajuste)')
+                                    + '&dia_id=in.(' + dias.map(function (d) { return d.id; }).join(',') + ')') || [];
+      return { rutina: r.id, leyenda: r.leyenda, dias: dias, gimnasios: gim || [], sesiones: se };
     },
     sesion: async function (fila) {
       var h = await rest('/rest/v1/sesiones?on_conflict=perfil_id,dia_id,ciclo', { method: 'POST', body: [fila],
