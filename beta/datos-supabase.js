@@ -403,6 +403,10 @@
         }
         return rp;
       }
+      if (usaSB && ses && b.action === 'dieta') {
+        try { var fd = await dietaDeLaBase(b.perfil); if (fd) return json({ rows: fd, sb: true }); } catch (e) { console.warn('[sb] dieta:', e.message); }
+        return fetchRed(entrada, opciones);
+      }
       if (usaSB && ses && SB_PERFILES[b.perfil] && /^(todo|load|write|cardio)$/.test(b.action)) {
         try { return json(await accion(b)); }
         catch (e) {
@@ -473,6 +477,80 @@
       await rest('/rest/v1/calculos', { method: 'POST', body: [Object.assign({ perfil_id: pid }, fila)], headers: { Prefer: 'return=minimal' } });
     }
   };
-  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, cierraTodo: cierraTodo, peso: peso, ficha: ficha, gasto: gasto, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+  /* ---------- Dietas hechas en el gestor (viven en la base) ---------- */
+  var POR = function (p) { p = String(p || '').toLowerCase().replace(/\s+/g, ''); return /unidad/.test(p) ? 'unidad' : /raci/.test(p) ? 'ración' : /ml/.test(p) ? '100 ml' : '100 g'; };
+  var DIETA_PID = {};   // id de la app → perfil de la base (lo rellena el gestor al abrir a alguien)
+  var SEL_DIETA = 'id,vigente_desde,creada_en,origen,notas,comidas(id,orden,nombre,hora,obj_kcal,obj_prot,obj_hc,obj_grasa,bloqueada,'
+                + 'items(id,grupo,orden,tipo_dia,cantidad,unidad,alimentos(id,nombre,alias,por,kcal,hc,prot,grasa)))';
+  function ordenaDieta(d) {
+    if (!d) return null;
+    d.comidas = (d.comidas || []).sort(function (a, b) { return a.orden - b.orden; });
+    d.comidas.forEach(function (c) {
+      var g = {};
+      (c.items || []).sort(function (a, b) { return a.grupo - b.grupo || a.orden - b.orden; }).forEach(function (it) {
+        var a = it.alimentos; if (!a) return;
+        (g[it.grupo] = g[it.grupo] || { dia: it.tipo_dia || 'ambos', alts: [] }).alts.push({
+          alim: { id: a.id, nombre: a.nombre, alias: a.alias || [], por: POR(a.por), kcal: +a.kcal || 0, hc: +a.hc || 0, prot: +a.prot || 0, grasa: +a.grasa || 0 },
+          cant: it.cantidad == null ? '' : Number(it.cantidad) });
+      });
+      c.lineas = Object.keys(g).map(Number).sort(function (a, b) { return a - b; }).map(function (k) { return g[k]; });
+      delete c.items;
+    });
+    return d;
+  }
+  /* La dieta de la base en las filas que entiende la app diaria:
+     [comida, cuándo, «150 g de arroz | 200 g de patata», día] + la tabla @kcal */
+  function textoAlt(a) {
+    var q = String(a.cant).replace('.', ','), n = a.alim.nombre;
+    if (a.alim.por === 'ración') return n;
+    if (a.alim.por === 'unidad') return q + ' ' + n;
+    return q + (a.alim.por === '100 ml' ? ' ml de ' : ' g de ') + n;
+  }
+  function dietaAFilas(d) {
+    var out = [], vistos = {}, kc = [];
+    (d.comidas || []).forEach(function (c) {
+      (c.lineas || []).forEach(function (l) {
+        if (!l.alts.length) return;
+        out.push([c.nombre, c.hora || '', l.alts.map(textoAlt).join(' | '), l.dia === 'ambos' ? '' : l.dia]);
+        l.alts.forEach(function (a) { var x = a.alim; if (vistos[x.id]) return; vistos[x.id] = 1;
+          kc.push(['@kcal', [x.nombre].concat(x.alias || []).join('; '), [x.kcal, x.hc, x.prot, x.grasa].join('; '), x.por]); });
+      });
+    });
+    return out.concat(kc);
+  }
+  var dieta = {
+    aFilas: dietaAFilas, texto: textoAlt,
+    pid: async function (correos) {
+      for (var i = 0; i < (correos || []).length; i++) {
+        var l = await rest('/rest/v1/perfiles?select=id&correo=eq.' + encodeURIComponent(String(correos[i]).toLowerCase()));
+        if (l && l.length) return l[0].id;
+      }
+      return null;
+    },
+    lee: async function (idApp, correos) {
+      var pid = await dieta.pid(correos); if (!pid) return null;
+      DIETA_PID[idApp] = pid;
+      var l = await rest('/rest/v1/dietas?select=' + encodeURIComponent(SEL_DIETA) + '&perfil_id=eq.' + pid + '&activa=is.true&origen=eq.gestor');
+      return { pid: pid, dieta: ordenaDieta(l && l[0]) };
+    },
+    catalogo: async function () {
+      var l = await rest('/rest/v1/alimentos?select=id,nombre,alias,por,kcal,hc,prot,grasa&perfil_id=is.null&order=nombre.asc');
+      return (l || []).map(function (a) { return { id: a.id, nombre: a.nombre, alias: a.alias || [], por: POR(a.por), kcal: +a.kcal || 0, hc: +a.hc || 0, prot: +a.prot || 0, grasa: +a.grasa || 0 }; });
+    },
+    alimentoPon: async function (a) {
+      var l = await rest('/rest/v1/alimentos', { method: 'POST', headers: { Prefer: 'return=representation' },
+        body: [{ perfil_id: null, nombre: a.nombre, por: a.por, kcal: a.kcal, hc: a.hc, prot: a.prot, grasa: a.grasa, fuente: 'gestor', confirmado: true }] });
+      var x = l && l[0]; if (!x) throw new Error('no se pudo crear el alimento');
+      return { id: x.id, nombre: x.nombre, alias: [], por: POR(x.por), kcal: +x.kcal || 0, hc: +x.hc || 0, prot: +x.prot || 0, grasa: +x.grasa || 0 };
+    },
+    guarda: async function (pid, j) { return rest('/rest/v1/rpc/guarda_dieta', { method: 'POST', body: { perfil: pid, j: j } }); }
+  };
+  /* Para la app diaria: si esa persona tiene dieta del gestor en la base, es la que se ve */
+  async function dietaDeLaBase(idApp) {
+    var pid = SB_PERFILES[idApp] || DIETA_PID[idApp]; if (!pid) return null;
+    var l = await rest('/rest/v1/dietas?select=' + encodeURIComponent(SEL_DIETA) + '&perfil_id=eq.' + pid + '&activa=is.true&origen=eq.gestor');
+    return l && l[0] ? dietaAFilas(ordenaDieta(l[0])) : null;
+  }
+  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, cierraTodo: cierraTodo, peso: peso, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
