@@ -431,7 +431,19 @@
   /* El perfil que la app llama «id» es el del script; en la base tiene otro */
   var peso = {
     lee: async function (idApp, fecha) { return DB.pesoLee(await pidDe(idApp), fecha); },
-    pon: async function (idApp, fecha, kg) { return DB.pesoPon(await pidDe(idApp), fecha, kg); }
+    pon: async function (idApp, fecha, kg) { return DB.pesoPon(await pidDe(idApp), fecha, kg); },
+    historial: async function (idApp) {
+      return (await rest('/rest/v1/medidas?select=fecha,peso,datos&perfil_id=eq.' + (await pidDe(idApp)) + '&order=fecha.asc&limit=2000')) || [];
+    },
+    /* Perímetros del día en medidas.datos.perimetros, sin pisar el peso ni las notas ni otras claves de datos */
+    perimetros: async function (idApp, fecha, per) {
+      var pid = await pidDe(idApp);
+      var l = await rest('/rest/v1/medidas?select=datos&perfil_id=eq.' + pid + '&fecha=eq.' + fecha);
+      var datos = (l && l[0] && l[0].datos) || {};
+      datos = Object.assign({}, datos, { perimetros: per });
+      await rest('/rest/v1/medidas?on_conflict=perfil_id,fecha', { method: 'POST', body: [{ perfil_id: pid, fecha: fecha, datos: datos }],
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
+    }
   };
   var ficha = {
     lee: async function (idApp) { return DB.fichaLee(await pidDe(idApp)); },
@@ -468,6 +480,9 @@
       return null;
     },
     ficha: async function (pid, campos) { return DB.fichaPon(pid, campos); },
+    historial: async function (pid) {
+      return (await rest('/rest/v1/medidas?select=fecha,peso,datos&perfil_id=eq.' + pid + '&order=fecha.asc&limit=2000')) || [];
+    },
     objetivo: async function (pid, tipo, v) {
       await rest('/rest/v1/objetivos?on_conflict=perfil_id,tipo_dia,desde', { method: 'POST',
         body: [{ perfil_id: pid, tipo_dia: tipo, kcal: v.kcal, hc: v.hc, prot: v.prot, grasa: v.grasa, desde: hoyIso() }],

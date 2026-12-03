@@ -229,6 +229,10 @@
   .dn .dnnew{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 8px 112px;padding:8px 10px;border:1px dashed var(--warn);border-radius:10px;font-size:12.5px}
   .dn .dnnew input{width:64px} .dn .dnnew b{color:var(--warn)}
   .dn input[type=text],.dn .dnnew input,.dn select{min-height:36px;background:#12151b;border:1px solid var(--line);border-radius:9px;color:var(--txt);padding:0 9px;font-size:14px}
+  #gHist .dnajf{display:flex;gap:6px;flex-wrap:wrap} #gHist .dnajf button,.chk .dnajf button{min-height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:#1c2029;color:var(--txt);font-size:12.5px;cursor:pointer}
+  #gHist .dnajf button.on,.chk .dnajf button.on{border-color:var(--acc);color:var(--acc)}
+  .chper{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px} .chper label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim)} .chper small{min-height:15px;font-size:11.5px}
+  .chk .dnajf{display:flex;gap:6px;flex-wrap:wrap} .chk .dztots{display:flex;gap:8px;flex-wrap:wrap} .chk .dztot{flex:1 1 120px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#12151b}
   .gprog{margin:4px 2px 10px}
   .ggo{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)} .ggoh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px} .ggoh b{font-size:13px}
   .ggoh button{min-height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:#1c2029;color:var(--txt);font-size:12.5px;cursor:pointer}
@@ -893,6 +897,14 @@
     <button class="go" id="bChSave">Guardar el peso</button>
     <div class="msg" id="chMsg"></div>
   </div>
+  <details class="card chk" id="chPerBox">
+    <summary class="lab" style="cursor:pointer;margin:0">Perímetros (cm) · opcional</summary>
+    <div id="chPer" style="margin-top:10px"></div>
+    <button class="go" id="bChPer">Guardar perímetros</button>
+    <div class="msg" id="chPerMsg"></div>
+  </details>
+  <div class="card chk" id="chHist"></div>
+  <button class="bigbtn" id="bChProg">Progreso</button>
   <button class="bigbtn" id="bChHome">Volver al inicio</button>
 </div>
 
@@ -928,12 +940,12 @@
   <div class="bar"><i id="rBar"></i></div>
 </div>
 
-<script type="application/json" id="cambiosData">[{"v": "v1.4.1", "f": "03/12/2026", "c": ["Al entrar en el ordenador, «Gestor» y «Tracker» salen uno al lado del otro. El gestor es solo de ordenador: desde el móvil se entra directo al tracker.", "Gestor: en la lista, arriba los tuyos y debajo los asesorados.", "Gestor: el Resumen de cada persona en dos columnas, con sus datos a la izquierda y el cuestionario a la derecha, y los botones debajo de los dos.", "Gestor: la Ficha entra de una vez en la pantalla, con las tres columnas alineadas y el desglose del gasto debajo de la ficha.", "Gestor, objetivo del día: las kcal van en su propia fila y debajo proteína, grasa e hidratos; los tres días se reparten en columnas.", "Gestor: «Abrir su hoja» ya no ocupa toda la fila: va al lado de «Ficha»."]}, {"v": "v1.4", "f": "03/12/2026", "c": ["Editor de dieta del gestor: versiones con comparación, plantillas escaladas al objetivo, comidas guardadas, alternativas automáticas del mismo grupo, instrucciones con frases guardadas, avisos de lo que choca con la ficha (alergias, lo que no come, cocina), día alto, dietas programadas con fecha de inicio, PDF y lista de la compra semanal.", "En tu DIETA: botón «Alto» si tu dieta tiene día alto, y las instrucciones al final."]}, {"v": "v1.3.9", "f": "03/12/2026", "c": ["Editor de dieta: teclado (Tab, Enter para línea nueva, Supr en línea vacía, Ctrl+Z y Ctrl+Y) y botón «Copiar entreno → descanso».", "Editor de dieta: «Ajustar a X kcal» con vista previa. Por defecto no toca la proteína: el cambio lo absorben hidratos y grasa.", "Gestor, objetivo del día: escribes kcal, proteína y grasa y los hidratos se calculan solos; casillas en una fila con sus colores, referencias debajo de cada una y «Misma P y G que entreno» en descanso.", "Editor de dieta: versiones. Cada guardado queda con fecha y hora; se pueden comparar dos (totales y cambios por línea) y restaurar una antigua como versión nueva.", "Editor de dieta: plantillas (guardar y cargar, escalada al objetivo de la persona con vista previa) y comidas guardadas (insertar en cualquier dieta, escalada al objetivo de esa comida)."]}, {"v": "v1.3.8", "f": "03/12/2026", "c": ["Gestor: editor de dieta nuevo para los asesorados de la base. Alimento con autocompletar sobre el catálogo común, cantidad aparte, kcal y macros de cada línea a la derecha, total al pie de cada comida y del día arriba, frente al objetivo. Si un alimento no existe, se crea al momento.", "Gestor: la Ficha se ve en columnas, con el gasto y el cuestionario al lado.", "Gestor: objetivo por comida como % del día (P, HC y G). Se reparte solo al añadir comidas, las demás se reajustan al cambiar una, hay candado para fijarlas y reparto peri-entreno.", "Gestor: botón «Equivalente» en las alternativas: calcula la cantidad que iguala el macro principal de la línea original."]}, {"v": "v1.3.7", "f": "03/12/2026", "c": ["Colores de macros en toda la app y en el gestor: kcal morado, proteína naranja, hidratos azul y grasa amarillo.", "Gestor: calculadora de gasto en la Ficha (basal con Mifflin, Katch-McArdle y Cunningham, pasos, entreno, cardio y digestión) y objetivo de kcal y macros a mano, con sus referencias. Sale también arriba de su Dieta."]}, {"v": "v1.3.6", "f": "03/12/2026", "c": ["Quien entra por primera vez ve su cuestionario nada más entrar, y si aún no tiene rutina lo dice en vez de dar error.", "Gestor: en el Resumen y la Ficha de cada persona sale su cuestionario inicial, con su último peso.", "Gestor: a quien se da de alta sin hoja ya se le puede montar mesociclo y dieta con los editores; al activar el mesociclo, su rutina le llega a la app."]}, {"v": "v1.3.5", "f": "03/12/2026", "c": ["Enlace de alta fijo en «Añadir persona»: uno para todos. Quien lo abre entra con su Google y se le crea la cuenta, pendiente hasta que la actives. Se puede copiar, apagar o cambiar."]}, {"v": "v1.3.4", "f": "03/12/2026", "c": ["Gestor nuevo: primero eliges a quién gestionar, con una tarjeta por persona; al pulsarla tienes todo lo suyo en pestañas: Resumen, Entreno, Dieta, Progreso y Ficha.", "«Añadir persona» y «Panel de todos» tienen su propia pantalla; tras un alta o un cambio vuelves a la lista ya actualizada."]}, {"v": "v1.3.3", "f": "03/12/2026", "c": ["En el ordenador, al entrar sales a elegir: «Gestor» o «Tracker». Gestor te lleva directo a la gestión de personas; Tracker, a tus tres botones de siempre.", "En el móvil no cambia nada: sigues entrando en Dieta, Entreno y Check."]}, {"v": "v1.3.2", "f": "03/12/2026", "c": ["Asesorados: se les puede dar de alta sin hoja de cálculo, viven en la base de datos.", "Invitación por enlace: el gestor crea un enlace de un solo uso y quien lo abre se crea la cuenta al entrar con su Google.", "La primera vez que entra alguien nuevo, la app le pide sus datos en un cuestionario corto por pasos; si lo deja a medias, lo retoma donde iba.", "Novedades más cortas: ahora se agrupan por tema y las correcciones pequeñas llevan su propio número de versión (1.3.1, 1.3.2…)."]}, {"v": "v1.3.1", "f": "02/12/2026", "c": ["Pantalla de inicio con tres botones grandes: Dieta, Entreno y Check, que caben siempre en la pantalla.", "Check: apuntas el peso del día y queda guardado.", "Cardio: se guarda con un botón, después de marcar los que hayas hecho.", "El aviso de versión nueva se pone delante y se cierra con «Entendido»."]}, {"v": "v1.3", "f": "02/12/2026", "c": ["Tus datos viven ahora en una base de datos, más rápida. Tu hoja de Google se sigue poniendo al día sola cada 15 minutos y, si la base falla al leer, la app tira de la hoja.", "Historial de cada ejercicio: cada serie de cada microciclo con su fecha, desde la lista del día y desde dentro del ejercicio.", "Sugerencia de carga nueva: sale del 1RM de esa misma serie el microciclo pasado, corregida con cómo te está yendo hoy, redondeada al salto del ejercicio y explicada.", "Series por bloques (6+6+6), con pesos distintos por bloque si bajas, y parciales por bloques como en la rutina.", "Los vídeos se abren en la app de YouTube y ya no cortan la música; los pitidos del descanso solo la bajan un momento.", "Gestor: editor de mesociclos y de dieta, panel con todas las personas, gráficas de progreso, estancamiento y volumen, biblioteca de ejercicios, altas sin hoja e invitaciones por enlace.", "«ROLL» pasa a llamarse «Microciclo» en toda la app."]}, {"v": "v1.2", "f": "26/11/2026", "c": ["Pantalla inicial nueva: un botón por día de entrenamiento, agrupados en bloques por el descanso y con un tick en el que ya has hecho.", "La serie enseña peso, reps y RIR en la misma fila, con + y − en cada uno; el RIR también se escribe («RP» o «Fallo»).", "La lista del día enseña todas las series: las hechas, la actual resaltada y las que faltan.", "Si alguien toca la hoja mientras registras, la serie no se pierde ni se escribe en otro sitio: te avisa para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y tu gimnasio se guardan en el servidor, así que sirven en cualquier móvil.", "EJ alternativo: cambiar un ejercicio solo para hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios con alta, baja y ficha, servicio por persona (entreno, dieta o completo) y altas en pausa hasta comprobar su hoja."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás, y marcadas en la lista del día.", "Pantalla de progreso y récords por microciclo, con la evolución de cada ejercicio y comparación entre dos.", "La sugerencia propone peso y repeticiones, y dice si toca subir, mantener o bajar.", "Gimnasio de hoy: se elige al abrir la sesión y las comparaciones y los récords usan solo el habitual.", "Series de aproximación, calculadora de discos y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos, y botones grandes con «igual que la serie anterior».", "Lista de la compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Gestor: acceso a todas las personas, con su rutina en tabla y las gráficas de cada ejercicio."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con tu hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con la tabla de equivalencias y la suplementación.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
-<script src="./datos-supabase.js?r=14"></script>
+<script type="application/json" id="cambiosData">[{"v": "v1.4.1", "f": "03/12/2026", "c": ["Al entrar en el ordenador, «Gestor» y «Tracker» salen uno al lado del otro. El gestor es solo de ordenador: desde el móvil se entra directo al tracker.", "Gestor: en la lista, arriba los tuyos y debajo los asesorados.", "Gestor: el Resumen de cada persona en dos columnas, con sus datos a la izquierda y el cuestionario a la derecha, y los botones debajo de los dos.", "Gestor: la Ficha entra de una vez en la pantalla, con las tres columnas alineadas y el desglose del gasto debajo de la ficha.", "Gestor, objetivo del día: las kcal van en su propia fila y debajo proteína, grasa e hidratos; los tres días se reparten en columnas.", "Gestor: «Abrir su hoja» ya no ocupa toda la fila: va al lado de «Ficha».", "Gestor: debajo de la Ficha de cada persona, su histórico de peso (gráfica con la media de 7 días, medias semanales y tabla) y de perímetros."]}, {"v": "v1.4", "f": "03/12/2026", "c": ["Editor de dieta del gestor: versiones con comparación, plantillas escaladas al objetivo, comidas guardadas, alternativas automáticas del mismo grupo, instrucciones con frases guardadas, avisos de lo que choca con la ficha (alergias, lo que no come, cocina), día alto, dietas programadas con fecha de inicio, PDF y lista de la compra semanal.", "En tu DIETA: botón «Alto» si tu dieta tiene día alto, y las instrucciones al final."]}, {"v": "v1.3.9", "f": "03/12/2026", "c": ["Editor de dieta: teclado (Tab, Enter para línea nueva, Supr en línea vacía, Ctrl+Z y Ctrl+Y) y botón «Copiar entreno → descanso».", "Editor de dieta: «Ajustar a X kcal» con vista previa. Por defecto no toca la proteína: el cambio lo absorben hidratos y grasa.", "Gestor, objetivo del día: escribes kcal, proteína y grasa y los hidratos se calculan solos; casillas en una fila con sus colores, referencias debajo de cada una y «Misma P y G que entreno» en descanso.", "Editor de dieta: versiones. Cada guardado queda con fecha y hora; se pueden comparar dos (totales y cambios por línea) y restaurar una antigua como versión nueva.", "Editor de dieta: plantillas (guardar y cargar, escalada al objetivo de la persona con vista previa) y comidas guardadas (insertar en cualquier dieta, escalada al objetivo de esa comida)."]}, {"v": "v1.3.8", "f": "03/12/2026", "c": ["Gestor: editor de dieta nuevo para los asesorados de la base. Alimento con autocompletar sobre el catálogo común, cantidad aparte, kcal y macros de cada línea a la derecha, total al pie de cada comida y del día arriba, frente al objetivo. Si un alimento no existe, se crea al momento.", "Gestor: la Ficha se ve en columnas, con el gasto y el cuestionario al lado.", "Gestor: objetivo por comida como % del día (P, HC y G). Se reparte solo al añadir comidas, las demás se reajustan al cambiar una, hay candado para fijarlas y reparto peri-entreno.", "Gestor: botón «Equivalente» en las alternativas: calcula la cantidad que iguala el macro principal de la línea original."]}, {"v": "v1.3.7", "f": "03/12/2026", "c": ["Colores de macros en toda la app y en el gestor: kcal morado, proteína naranja, hidratos azul y grasa amarillo.", "Gestor: calculadora de gasto en la Ficha (basal con Mifflin, Katch-McArdle y Cunningham, pasos, entreno, cardio y digestión) y objetivo de kcal y macros a mano, con sus referencias. Sale también arriba de su Dieta."]}, {"v": "v1.3.6", "f": "03/12/2026", "c": ["Quien entra por primera vez ve su cuestionario nada más entrar, y si aún no tiene rutina lo dice en vez de dar error.", "Gestor: en el Resumen y la Ficha de cada persona sale su cuestionario inicial, con su último peso.", "Gestor: a quien se da de alta sin hoja ya se le puede montar mesociclo y dieta con los editores; al activar el mesociclo, su rutina le llega a la app."]}, {"v": "v1.3.5", "f": "03/12/2026", "c": ["Enlace de alta fijo en «Añadir persona»: uno para todos. Quien lo abre entra con su Google y se le crea la cuenta, pendiente hasta que la actives. Se puede copiar, apagar o cambiar."]}, {"v": "v1.3.4", "f": "03/12/2026", "c": ["Gestor nuevo: primero eliges a quién gestionar, con una tarjeta por persona; al pulsarla tienes todo lo suyo en pestañas: Resumen, Entreno, Dieta, Progreso y Ficha.", "«Añadir persona» y «Panel de todos» tienen su propia pantalla; tras un alta o un cambio vuelves a la lista ya actualizada."]}, {"v": "v1.3.3", "f": "03/12/2026", "c": ["En el ordenador, al entrar sales a elegir: «Gestor» o «Tracker». Gestor te lleva directo a la gestión de personas; Tracker, a tus tres botones de siempre.", "En el móvil no cambia nada: sigues entrando en Dieta, Entreno y Check."]}, {"v": "v1.3.2", "f": "03/12/2026", "c": ["Asesorados: se les puede dar de alta sin hoja de cálculo, viven en la base de datos.", "Invitación por enlace: el gestor crea un enlace de un solo uso y quien lo abre se crea la cuenta al entrar con su Google.", "La primera vez que entra alguien nuevo, la app le pide sus datos en un cuestionario corto por pasos; si lo deja a medias, lo retoma donde iba.", "Novedades más cortas: ahora se agrupan por tema y las correcciones pequeñas llevan su propio número de versión (1.3.1, 1.3.2…)."]}, {"v": "v1.3.1", "f": "02/12/2026", "c": ["Pantalla de inicio con tres botones grandes: Dieta, Entreno y Check, que caben siempre en la pantalla.", "Check: apuntas el peso del día y queda guardado.", "Cardio: se guarda con un botón, después de marcar los que hayas hecho.", "El aviso de versión nueva se pone delante y se cierra con «Entendido»."]}, {"v": "v1.3", "f": "02/12/2026", "c": ["Tus datos viven ahora en una base de datos, más rápida. Tu hoja de Google se sigue poniendo al día sola cada 15 minutos y, si la base falla al leer, la app tira de la hoja.", "Historial de cada ejercicio: cada serie de cada microciclo con su fecha, desde la lista del día y desde dentro del ejercicio.", "Sugerencia de carga nueva: sale del 1RM de esa misma serie el microciclo pasado, corregida con cómo te está yendo hoy, redondeada al salto del ejercicio y explicada.", "Series por bloques (6+6+6), con pesos distintos por bloque si bajas, y parciales por bloques como en la rutina.", "Los vídeos se abren en la app de YouTube y ya no cortan la música; los pitidos del descanso solo la bajan un momento.", "Gestor: editor de mesociclos y de dieta, panel con todas las personas, gráficas de progreso, estancamiento y volumen, biblioteca de ejercicios, altas sin hoja e invitaciones por enlace.", "«ROLL» pasa a llamarse «Microciclo» en toda la app."]}, {"v": "v1.2", "f": "26/11/2026", "c": ["Pantalla inicial nueva: un botón por día de entrenamiento, agrupados en bloques por el descanso y con un tick en el que ya has hecho.", "La serie enseña peso, reps y RIR en la misma fila, con + y − en cada uno; el RIR también se escribe («RP» o «Fallo»).", "La lista del día enseña todas las series: las hechas, la actual resaltada y las que faltan.", "Si alguien toca la hoja mientras registras, la serie no se pierde ni se escribe en otro sitio: te avisa para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y tu gimnasio se guardan en el servidor, así que sirven en cualquier móvil.", "EJ alternativo: cambiar un ejercicio solo para hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios con alta, baja y ficha, servicio por persona (entreno, dieta o completo) y altas en pausa hasta comprobar su hoja."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás, y marcadas en la lista del día.", "Pantalla de progreso y récords por microciclo, con la evolución de cada ejercicio y comparación entre dos.", "La sugerencia propone peso y repeticiones, y dice si toca subir, mantener o bajar.", "Gimnasio de hoy: se elige al abrir la sesión y las comparaciones y los récords usan solo el habitual.", "Series de aproximación, calculadora de discos y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos, y botones grandes con «igual que la serie anterior».", "Lista de la compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Gestor: acceso a todas las personas, con su rutina en tabla y las gráficas de cada ejercicio."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con tu hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con la tabla de equivalencias y la suplementación.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
+<script src="./datos-supabase.js?r=15"></script>
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.1 beta';
-const BUILD=53;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=54;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -2796,13 +2808,86 @@ async function gestPersona(p,tab){
   gestP=p; gestPid=p.id; gestFicha=p.id;
   gestBarra();
   if(gestTab!=='entreno'&&gestTab!=='progreso') $('gDias').innerHTML='';
-  if(gestTab==='ficha'){ gestVista='persona'; pintaUsuarios2Ficha(); fichaRejilla(); pintaGasto(p); pintaCuestionario(p); return; }
+  if(gestTab==='ficha'){ gestVista='persona'; pintaUsuarios2Ficha(); fichaRejilla(); pintaGasto(p); pintaCuestionario(p); pintaHistorial(p); return; }
   if(gestTab==='dieta'){ const F=fichaDe(p.id); if(F){ dietaAbre(F); } else goDieta('gest',p); return; }
   if(gestTab==='resumen'){ pintaResumen(p); pintaCuestionario(p); return; }
   gestModo=(gestTab==='progreso')?(gestModo==='vol'?'vol':'graf'):'tabla';
   await gestCarga(p);
 }
 
+/* ============ PESO Y MEDIDAS: media de 7 días, medias semanales y gráfica ============
+   Compartido por el gestor (histórico en la Ficha) y CHECK. Las fechas son
+   'YYYY-MM-DD'. La media de 7 días de un día es la media de los pesos de ese
+   día y los 6 anteriores que existan (sin inventar los que faltan). */
+const PERIMETROS=[['cintura','Cintura',50,180],['abdomen','Abdomen (ombligo)',50,190],['cadera','Cadera',60,190],['pecho','Pecho',60,180],['brazo','Brazo',18,70],['muslo','Muslo',30,100],['gemelo','Gemelo',20,65]];
+const diaN=f=>Math.round(Date.UTC(+f.slice(0,4),+f.slice(5,7)-1,+f.slice(8,10))/86400000);
+const nDia=n=>new Date(n*86400000).toISOString().slice(0,10);
+function media7(lista){
+  const p=(lista||[]).filter(x=>x&&x.fecha&&+x.peso>0).map(x=>({n:diaN(String(x.fecha).slice(0,10)),kg:+x.peso})).sort((a,b)=>a.n-b.n);
+  return p.map((x,i)=>{ let s=0,c=0; for(let j=i;j>=0&&p[j].n>x.n-7;j--){ s+=p[j].kg; c++; } return {fecha:nDia(x.n),kg:x.kg,m7:s/c,n7:c}; });
+}
+/* Semana lunes-domingo: media del peso y cuántos días tiene */
+const lunes=n=>n-((new Date(n*86400000).getUTCDay()+6)%7);
+function semanasPeso(lista){
+  const g={}; (lista||[]).filter(x=>x&&+x.peso>0).forEach(x=>{ const l=lunes(diaN(String(x.fecha).slice(0,10))); (g[l]=g[l]||[]).push(+x.peso); });
+  return Object.keys(g).map(Number).sort((a,b)=>a-b).map(l=>({lunes:nDia(l),media:g[l].reduce((a,b)=>a+b,0)/g[l].length,dias:g[l].length}));
+}
+/* Gráfica SVG: puntos de cada día y línea de la media de 7 días */
+function svgPeso(serie,ancho){
+  const W=ancho||640, H=220, P={l:44,r:12,t:12,b:26};
+  if(!serie.length) return '<div class="gley">Sin pesos todavía.</div>';
+  const xs=serie.map(x=>diaN(x.fecha)), ys=serie.map(x=>x.kg).concat(serie.map(x=>x.m7));
+  let x0=Math.min(...xs), x1=Math.max(...xs); if(x1===x0){ x0-=1; x1+=1; }
+  let y0=Math.min(...ys), y1=Math.max(...ys); const pad=Math.max(0.3,(y1-y0)*0.12); y0-=pad; y1+=pad;
+  const X=n=>P.l+(n-x0)/(x1-x0)*(W-P.l-P.r), Y=v=>P.t+(y1-v)/(y1-y0)*(H-P.t-P.b);
+  let g=''; for(let i=0;i<=4;i++){ const v=y0+(y1-y0)*i/4; g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" stroke="#2a2f3a" stroke-width="1"/><text x="'+(P.l-6)+'" y="'+(Y(v)+4).toFixed(1)+'" text-anchor="end" font-size="11" fill="#8b92a1">'+v.toFixed(1).replace('.',',')+'</text>'; }
+  const fx=n=>{ const d=new Date(n*86400000); return d.getUTCDate()+'/'+(d.getUTCMonth()+1); };
+  g+='<text x="'+P.l+'" y="'+(H-6)+'" font-size="11" fill="#8b92a1">'+fx(x0)+'</text><text x="'+(W-P.r)+'" y="'+(H-6)+'" text-anchor="end" font-size="11" fill="#8b92a1">'+fx(x1)+'</text>';
+  const pts=serie.map(x=>'<circle cx="'+X(diaN(x.fecha)).toFixed(1)+'" cy="'+Y(x.kg).toFixed(1)+'" r="3" fill="#8b92a1"><title>'+x.fecha+': '+String(x.kg).replace('.',',')+' kg</title></circle>').join('');
+  const lin='<polyline fill="none" stroke="#d7ff3e" stroke-width="2.2" points="'+serie.map(x=>X(diaN(x.fecha)).toFixed(1)+','+Y(x.m7).toFixed(1)).join(' ')+'"/>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Peso y media de 7 días">'+g+pts+lin+'</svg>';
+}
+const filtraRango=(serie,r)=>{ if(r==='todo'||!serie.length) return serie; const ult=diaN(serie[serie.length-1].fecha), d=r==='3m'?91:28; return serie.filter(x=>diaN(x.fecha)>ult-d); };
+/* Tabla de perímetros: los últimos registros con la diferencia con el anterior */
+function tablaPerim(lista,max){
+  const filas=(lista||[]).filter(x=>x&&x.datos&&x.datos.perimetros&&Object.keys(x.datos.perimetros).length).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+  if(!filas.length) return '<div class="gley">Sin perímetros todavía.</div>';
+  const vis=filas.slice(0,max||8);
+  return '<div style="overflow-x:auto"><table class="gcq" style="width:100%;border-collapse:collapse"><tr><td><b>Fecha</b></td>'+PERIMETROS.map(p=>'<td><b>'+p[1]+'</b></td>').join('')+'</tr>'
+    +vis.map((f,i)=>{ const ant=filas[i+1]&&filas[i+1].datos.perimetros;
+      return '<tr><td>'+new Date(String(f.fecha).slice(0,10)).toLocaleDateString('es-ES')+'</td>'+PERIMETROS.map(p=>{ const v=f.datos.perimetros[p[0]]; if(v==null) return '<td>—</td>';
+        const a=ant&&ant[p[0]], d=a!=null?v-a:null;
+        return '<td>'+n1(v,1)+(d!=null&&Math.abs(d)>=0.05?' <small style="color:'+(d<0?'var(--acc)':'var(--warn)')+'">'+(d>0?'+':'')+n1(d,1)+'</small>':'')+'</td>'; }).join('')+'</tr>'; }).join('')+'</table></div>';
+}
+function bloquePeso(lista,rango,idR){
+  const serie=media7(lista), vis=filtraRango(serie,rango), sem=semanasPeso(lista);
+  const ult=sem[sem.length-1], ant=sem[sem.length-2], hoyL=lunes(diaN(nDia(Math.floor(Date.now()/86400000))));
+  const esta=ult&&diaN(ult.lunes)===hoyL?ult:null, pasada=esta?ant:ult;
+  return '<div class="dnajf" style="margin-bottom:6px">'+[['4s','4 semanas'],['3m','3 meses'],['todo','Todo']].map(x=>'<button data-'+idR+'="'+x[0]+'" class="'+(rango===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'
+    +svgPeso(vis)
+    +'<div class="gley" style="margin:6px 2px">Puntos: peso de cada día · línea: media de 7 días.</div>'
+    +'<div class="dztots" style="margin-top:6px"><div class="dztot"><small>Media de esta semana</small><div><b>'+(esta?n1(esta.media,1)+' kg':'—')+'</b> '+(esta?'<small>('+esta.dias+(esta.dias===1?' día':' días')+')</small>':'')+'</div></div>'
+    +'<div class="dztot"><small>Media de la semana anterior</small><div><b>'+(pasada?n1(pasada.media,1)+' kg':'—')+'</b> '+(pasada?'<small>('+pasada.dias+(pasada.dias===1?' día':' días')+')</small>':'')+'</div></div>'
+    +'<div class="dztot"><small>Diferencia</small><div><b>'+(esta&&pasada?(esta.media-pasada.media>0?'+':'')+n1(esta.media-pasada.media,2)+' kg':'—')+'</b></div></div></div>';
+}
+/* Histórico de peso y medidas debajo de la Ficha del gestor */
+async function pintaHistorial(p){
+  const F=fichaDe(p.id), T=window.TRACKER_SB; if(!F||!(F.correos||[]).length||!T||!T.gasto||!T.gasto.historial||!(T.activo&&T.activo())) return;
+  const id='gHist'; let caja=$(id);
+  if(!caja){ caja=document.createElement('div'); caja.className='card gcard'; caja.id=id; caja.style.marginTop='12px'; const g=$('gfGrid'); (g?g.parentNode:$('gBody')).insertBefore(caja,g?g.nextSibling:null); }
+  caja.innerHTML='<div class="lab">Histórico de peso y medidas</div><div class="msg" style="margin:0">Leyendo…</div>';
+  let lista=[]; try{ const pid=await T.dieta.pid(F.correos); lista=pid?await T.gasto.historial(pid):[]; }catch(e){ caja.innerHTML='<div class="lab">Histórico de peso y medidas</div><div class="msg bad" style="margin:0">No he podido leerlo: '+esc((e&&e.message)||e)+'</div>'; return; }
+  if(!$(id)) return;
+  let rango='4s';
+  const pinta=()=>{ const serie=media7(lista);
+    caja.innerHTML='<div class="lab">Histórico de peso y medidas</div>'
+      +(serie.length?bloquePeso(lista,rango,'hr'):'<div class="gley">Todavía no ha apuntado ningún peso en CHECK.</div>')
+      +(serie.length?'<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--dim)">Todos los pesos ('+serie.length+')</summary><table class="gcq" style="width:100%;border-collapse:collapse;margin-top:6px"><tr><td><b>Fecha</b></td><td><b>Peso</b></td><td><b>Media 7 días</b></td></tr>'
+        +serie.slice().reverse().map(x=>'<tr><td>'+new Date(x.fecha).toLocaleDateString('es-ES')+'</td><td>'+n1(x.kg,1)+' kg</td><td>'+n1(x.m7,2)+' kg <small>('+x.n7+')</small></td></tr>').join('')+'</table></details>':'')
+      +'<div class="lab" style="margin-top:14px">Perímetros (cm)</div>'+tablaPerim(lista,10);
+    caja.querySelectorAll('[data-hr]').forEach(b=>b.onclick=()=>{ rango=b.dataset.hr; pinta(); }); };
+  pinta();
+}
 /* ============ CALCULADORA DE GASTO (gestor) ============
    Solo estima el gasto. El objetivo (kcal y macros) lo pone el gestor a mano;
    aquí se enseña como referencia frente al gasto. */
@@ -3066,7 +3151,7 @@ let gestFicha='';
 function pintaUsuarios(){
   const V=gestVista, U=gestU||{perfiles:[]}, L=U.perfiles||[];
   const act=L.filter(p=>p.estado!=='baja'), baj=L.filter(p=>p.estado==='baja');
-  // Arriba los de casa (los usuarios fijos: Diego y Amara); debajo, los asesorados.
+  // Arriba los de casa (los usuarios fijos); debajo, los asesorados.
   const casa=act.filter(p=>p.fijo), ases=act.filter(p=>!p.fijo);
   // Nivel 1: a quién vamos a gestionar. Una tarjeta por persona, nada más.
   const tarjeta=p=>'<button class="pcard'+(p.estado!=='activo'?' off':'')+'" data-ges="'+esc(p.id)+'">'
@@ -5626,7 +5711,45 @@ function pesoNum(t){
   const n=parseFloat(x); return (n>20&&n<300)?Math.round(n*100)/100:null;
 }
 const kgTxt=n=>String(n).replace('.',',');
-let chkDe='';
+let chkDe='', chkHist=[], chkRango='4s';
+const perNum=(t,min,max)=>{ const x=String(t==null?'':t).trim().replace(',','.'); if(x==='') return undefined;
+  if(!/^\d{1,3}(\.\d{1,2})?$/.test(x)) return null; const n=parseFloat(x); return (n>=min&&n<=max)?Math.round(n*10)/10:null; };
+function pintaChkHist(){
+  const h=$('chHist'); if(!h) return;
+  const ok=sbPeso(); h.classList.toggle('hide',!ok); $('chPerBox').classList.toggle('hide',!ok); $('bChProg').classList.toggle('hide',!ok||typeof goProgreso!=='function');
+  if(!ok) return;
+  h.innerHTML='<div class="lab">Tu peso</div>'+(media7(chkHist).length?bloquePeso(chkHist,chkRango,'cr'):'<div class="gley">Cuando apuntes pesos, aquí verás la gráfica con la media de 7 días.</div>')
+    +'<div class="lab" style="margin-top:14px">Perímetros</div>'+tablaPerim(chkHist,6);
+  h.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{ chkRango=b.dataset.cr; pintaChkHist(); });
+  // casillas de perímetros, con el último valor y la diferencia
+  const hoy=hoyISO(), ult={};
+  chkHist.slice().sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))).forEach(x=>{ const pp=x.datos&&x.datos.perimetros; if(!pp) return;
+    Object.keys(pp).forEach(k=>{ if(String(x.fecha).slice(0,10)!==hoy) ult[k]={v:pp[k],f:String(x.fecha).slice(0,10)}; }); });
+  const hoyR=chkHist.find(x=>String(x.fecha).slice(0,10)===hoy), hoyP=(hoyR&&hoyR.datos&&hoyR.datos.perimetros)||{};
+  const box=$('chPer'); if(box.dataset.pintado==='1') return; box.dataset.pintado='1';
+  box.innerHTML='<div class="chper">'+PERIMETROS.map(p=>{ const u=ult[p[0]];
+    return '<label>'+p[1]+'<input class="inp" type="text" inputmode="decimal" data-per="'+p[0]+'" value="'+(hoyP[p[0]]!=null?String(hoyP[p[0]]).replace('.',','):'')+'" placeholder="cm">'
+      +'<small data-perd="'+p[0]+'">'+(u?'Último: '+String(u.v).replace('.',',')+' cm':'')+'</small></label>'; }).join('')+'</div>';
+  box.querySelectorAll('[data-per]').forEach(x=>x.oninput=()=>{ const k=x.dataset.per, u=ult[k], P0=PERIMETROS.find(p=>p[0]===k), v=perNum(x.value,P0[2],P0[3]), sm=box.querySelector('[data-perd="'+k+'"]');
+    if(!u){ sm.textContent=v===null?'Fuera de rango':''; return; }
+    sm.innerHTML='Último: '+String(u.v).replace('.',',')+' cm'+(v!=null&&v!==undefined?' · <b style="color:'+(v-u.v<0?'var(--acc)':'var(--warn)')+'">'+(v-u.v>0?'+':'')+String(Math.round((v-u.v)*10)/10).replace('.',',')+'</b>':v===null?' · fuera de rango':''); });
+}
+async function cargaChkHist(){
+  if(!sbPeso()||!P.id||!window.TRACKER_SB.peso.historial) return;
+  const pid=P.id; try{ const l=await window.TRACKER_SB.peso.historial(pid); if(chkDe===pid){ chkHist=l; $('chPer').dataset.pintado=''; pintaChkHist(); } }catch(e){}
+}
+async function guardaPer(){
+  if(!sbPeso()||!P.id) return;
+  const per={}, mal=[];
+  $('chPer').querySelectorAll('[data-per]').forEach(x=>{ const P0=PERIMETROS.find(p=>p[0]===x.dataset.per), v=perNum(x.value,P0[2],P0[3]); if(v===null) mal.push(P0[1]); else if(v!==undefined) per[P0[0]]=v; });
+  const m=$('chPerMsg');
+  if(mal.length){ m.className='msg bad'; m.textContent='Revisa: '+mal.join(', ')+' (en cm, con coma o punto).'; return; }
+  if(!Object.keys(per).length){ m.className='msg bad'; m.textContent='Escribe al menos un perímetro.'; return; }
+  $('bChPer').disabled=true; m.className='msg'; m.innerHTML='<span class="spin"></span> Guardando…';
+  try{ await window.TRACKER_SB.peso.perimetros(P.id,hoyISO(),per); m.textContent='Guardados.'; await cargaChkHist(); }
+  catch(e){ m.className='msg bad'; m.textContent='No he podido guardarlos: '+((e&&e.message)||e)+'.'; }
+  $('bChPer').disabled=false;
+}
 function goCheck(){
   ['vHome','vPick','vSess','vEx','vSum','vDiet','vProg','vGest','vAlta'].forEach(v=>{ const e=$(v); if(e) e.classList.add('hide'); });
   document.body.classList.remove('ancho');
@@ -5634,7 +5757,7 @@ function goCheck(){
   $('vCheck').classList.remove('hide'); $('back').classList.remove('hide');
   $('ttl').textContent='Check'; $('sub').textContent=P.name||'';
   sueltaWL(); window.scrollTo(0,0);
-  pintaCheck(); cargaPeso();
+  pintaCheck(); cargaPeso(); chkHist=[]; $('chPer').dataset.pintado=''; pintaChkHist(); cargaChkHist();
 }
 function pintaCheck(){
   const ok=sbPeso();
@@ -5671,7 +5794,7 @@ async function guardaPeso(){
   try{
     await window.TRACKER_SB.peso.pon(pid,hoyISO(),n);
     $('chPeso').value=kgTxt(n);
-    $('chMsg').className='msg'; $('chMsg').textContent='Guardado: '+kgTxt(n)+' kg.';
+    $('chMsg').className='msg'; $('chMsg').textContent='Guardado: '+kgTxt(n)+' kg.'; cargaChkHist();
   }catch(e){
     $('chMsg').className='msg bad';
     $('chMsg').textContent='No he podido guardarlo: '+((e&&e.message)||e)+'. Inténtalo otra vez.';
@@ -5686,6 +5809,7 @@ $('back').onclick=()=>{ if(!$('vCheck').classList.contains('hide')) goHome();
   else if(!$('vProg').classList.contains('hide')) salProg(); else goSess(); };
 $('bChHome').onclick=goHome;
 $('bChSave').onclick=guardaPeso;
+$('bChPer').onclick=guardaPer;
 $('chPeso').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); guardaPeso(); } });
 $('bProg').onclick=goProg;
 $('bGest').onclick=()=>goGest(); pintaBGest();
