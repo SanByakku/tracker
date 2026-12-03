@@ -340,6 +340,17 @@
   .dn .dnpctv{display:flex;gap:12px;align-items:baseline;font-size:12px;color:var(--dim2);font-weight:700}
   .dn .dnpctv b{font-weight:800}
   .dn .dnpctv .dnfij{color:var(--acc);font-size:10.5px;letter-spacing:.8px;text-transform:uppercase}
+  .dzobar{margin:0 2px 8px} .dzobar button{font-size:12px}
+  .dzobj{margin:0 2px 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0f1218}
+  .dzobj .dzo1+.dzo1{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+  .dzoh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+  .dzobj .dzof{display:grid;gap:8px} .dzobj .dzok{grid-template-columns:1fr;margin-bottom:8px}
+  .dzobj .dzom{grid-template-columns:repeat(3,1fr)}
+  .dzobj .dzof label{display:block;font-size:11px;letter-spacing:.4px;text-transform:uppercase;margin-bottom:3px}
+  .dzobj .dzof input{width:100%;box-sizing:border-box;min-height:38px;border-radius:10px;border:1px solid var(--line);background:#12151b;color:var(--txt);font-size:14.5px;padding:0 10px;color-scheme:dark}
+  .dzobj .ggcalc{min-height:38px;display:flex;align-items:center;padding:0 10px}
+  .dzoft{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+  .dzoft .dzosp{flex:1}
   .dn .dnpb{display:flex;gap:6px;justify-content:flex-end;padding:6px 4px 2px}
   .dn .dnpb button{font-size:11.5px;padding:3px 8px;white-space:nowrap}
   .dn .dnavp span{color:var(--warn)} .dn .dnavp b{color:var(--warn)}
@@ -1270,6 +1281,16 @@
  {
   "v": "v1.4.16 beta",
   "f": "03/12/2026",
+  "t": "Dieta · su objetivo del día, desde la propia dieta",
+  "l": [
+   "«Cambiar su objetivo» arriba de la dieta: kcal, proteína y grasa de entreno y descanso sin pasar por la Ficha; los hidratos salen solos y te dice cuánto se aleja de su gasto.",
+   "Al guardarlo, la dieta se recompara con el objetivo nuevo al momento.",
+   "Botón «Pautar lo que suma» en cada comida: el camino inverso: toca las cantidades y deja pautado lo que suman, fijando esa comida."
+  ]
+ },
+ {
+  "v": "v1.4.16 beta",
+  "f": "03/12/2026",
   "t": "Dieta · el contador, siempre a la vista",
   "l": [
    "El contador de kcal y macros del día sube al principio de la columna izquierda y se queda pegado arriba.",
@@ -1596,7 +1617,7 @@
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.16 beta';
-const BUILD=89;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=90;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -3723,12 +3744,60 @@ function gastoResumenHtml(r){
     +(o&&+o.kcal?'<div style="font-size:13px;margin-top:2px">Objetivo <b class="kc">'+n1(o.kcal)+' kcal</b> · '+macTxt([+o.hc||0,+o.prot||0,+o.grasa||0])+'</div>'
        :'<div class="nd">Sin objetivo: ponlo en su Ficha.</div>')+'</div>';
   return avisoPeso(r)+'<div class="dztots">'+caja('Día de entreno',g.E,r.objetivo.entreno)+caja('Día de descanso',g.D,r.objetivo.descanso)+'</div>'
-    +(g.falta?'<div class="gley" style="margin:0 2px 8px">Para el gasto falta: '+g.falta.join(', ')+'.</div>':'');
+    +(g.falta?'<div class="gley" style="margin:0 2px 8px">Para el gasto falta: '+g.falta.join(', ')+'.</div>':'')
+    +'<div class="dzobar"><button id="dzObjEd">Cambiar su objetivo</button></div>'
+    +'<div class="dzobj hide" id="dzObjF">'+objEditHtml(r,g)+'</div>';
+}
+/* El objetivo del día, editable desde la propia Dieta sin pasar por la Ficha.
+   Los hidratos salen solos de las kcal menos la proteína y la grasa. */
+function objEditHtml(r,g){
+  const dia=(t,nom,gk)=>{ const o=(r.objetivo||{})[t]||{};
+    const c=(k,et,cl)=>'<div><label class="'+cl+'">'+et+'</label><input data-dzo="'+t+'|'+k+'" inputmode="decimal" value="'+esc(o[k]==null?'':String(o[k]))+'"></div>';
+    return '<div class="dzo1"><div class="dzoh"><b>'+nom+'</b><span class="gley" style="margin:0">gasto '+(gk?n1(gk):'—')+' kcal</span></div>'
+      +'<div class="dzof dzok">'+c('kcal','kcal','kc')+'</div>'
+      +'<div class="dzof dzom">'+c('prot','Proteína (g)','mp')+c('grasa','Grasa (g)','mg')
+      +'<div><label class="mh">Hidratos (g) <span class="ggauto">auto</span></label><div class="ggcalc mh" id="dzoHc_'+t+'">—</div></div></div>'
+      +'<div class="ggr" id="dzoR_'+t+'"></div></div>'; };
+  return dia('entreno','Día de entreno',g.E)+dia('descanso','Día de descanso',g.D)
+    +'<div class="dzoft"><button id="dzObjMismo">Misma P y G que entreno</button><span class="dzosp"></span>'
+    +'<button class="go2" id="dzObjOk">Guardar objetivo</button><span class="msg" id="dzObjMsg"></span></div>';
 }
 async function pintaGastoDieta(F){
   const c=$('dzGasto'); if(!c) return;
   const r=await leeGasto({id:F.id}); if(!$('dzGasto')) return;
   c.innerHTML=r?gastoResumenHtml(r):'';
+  if(r) ataObjDieta(F,r);
+}
+/* Botones y campos del objetivo editable de la Dieta */
+function ataObjDieta(F,r){
+  const g=calcGasto(datosGasto(r)), num=x=>{ const n=parseFloat(String(x==null?'':x).replace(',','.')); return isNaN(n)?null:n; };
+  const lee=()=>{ const o={entreno:{},descanso:{}}; document.querySelectorAll('[data-dzo]').forEach(x=>{ const k=x.dataset.dzo.split('|'); o[k[0]][k[1]]=num(x.value); });
+    ['entreno','descanso'].forEach(t=>{ const a=hcAuto(o[t].kcal,o[t].prot,o[t].grasa); o[t].hc=a.hc; o[t].pasa=a.pasa; }); return o; };
+  const pinta=()=>{ const o=lee();
+    ['entreno','descanso'].forEach(t=>{ const h=$('dzoHc_'+t); if(!h) return;
+      h.textContent=o[t].hc==null?'—':o[t].hc+' g';
+      const rf=refObjetivo({kcal:o[t].kcal,prot:o[t].prot,hc:o[t].hc,grasa:o[t].grasa},g.falta?null:(t==='descanso'?g.D:g.E),g.kg), R=$('dzoR_'+t);
+      R.innerHTML=o[t].pasa?'<b style="color:var(--bad)">La proteína y la grasa ya pasan de las kcal: los hidratos quedan en 0.</b>'
+        :(rf&&rf.dif!=null?(rf.dif>0?'+':'')+n1(rf.dif)+' kcal ('+(rf.difPct>0?'+':'')+n1(rf.difPct,1)+' %) frente al gasto'
+           +(rf.gkg?' · P '+n1(rf.gkg.p,1)+' g/kg':''):''); }); };
+  const b=$('dzObjEd'); if(b) b.onclick=()=>{ const f=$('dzObjF'); f.classList.toggle('hide');
+    b.textContent=f.classList.contains('hide')?'Cambiar su objetivo':'Cerrar'; if(!f.classList.contains('hide')) pinta(); };
+  document.querySelectorAll('[data-dzo]').forEach(x=>{ x.oninput=pinta; });
+  if($('dzObjMismo')) $('dzObjMismo').onclick=()=>{ ['prot','grasa'].forEach(k=>{
+    const a=document.querySelector('[data-dzo="entreno|'+k+'"]'), z=document.querySelector('[data-dzo="descanso|'+k+'"]'); if(a&&z) z.value=a.value; }); pinta(); };
+  if($('dzObjOk')) $('dzObjOk').onclick=async()=>{
+    const bt=$('dzObjOk'), m=$('dzObjMsg'), o=lee(), T=window.TRACKER_SB;
+    if(!o.entreno.kcal){ m.textContent='Pon al menos las kcal del día de entreno.'; return; }
+    bt.disabled=true; m.textContent='Guardando…';
+    try{
+      for(const t of ['entreno','descanso']){ const x=o[t]; if(x.kcal==null) continue;
+        await T.gasto.objetivo(r.pid,t,{kcal:x.kcal,prot:x.prot,hc:x.hc,grasa:x.grasa}); }
+      delete GASTO[F.id];
+      const nr=await leeGasto({id:F.id},true);
+      if(window.DN&&DN.F&&DN.F.id===F.id&&nr){ DN.obj=nr.objetivo||{}; DN.msg=['ok','Objetivo guardado. La dieta ya se compara con él.']; pintaDN(); return; }
+      m.textContent='Guardado.'; pintaGastoDieta(F);
+    }catch(e){ m.textContent='No se ha podido guardar: '+((e&&e.message)||e); bt.disabled=false; }
+  };
 }
 /* La Ficha en columnas: ficha · gasto y objetivo · cuestionario, lado a lado.
    Debajo queda sitio a todo lo ancho para el histórico de pesos y medidas. */
@@ -4627,6 +4696,7 @@ function dnPieComida(c,ci){
       return '<span class="'+cl+'">'+(Math.abs(x)<(ex||1)?'±0':(x>0?'+':'−')+n1(Math.abs(x),dec))+'</span>'; };
     h+=fila('dif','Diferencia','<span class="dnm">'+d(t.k,ob.k,10,0)+d(t.p,ob.p,1,1)+d(t.hc,ob.hc,1,1)+d(t.g,ob.g,1,1)+'</span>')
       +'<div class="dnpb">'
+      +'<button data-dnpau="'+ci+'" title="Al revés: deja pautado lo que ahora mismo suman los alimentos de esta comida">Pautar lo que suma</button>'
       +'<button data-dnaju="'+ci+'" title="Cambia las cantidades de los alimentos hasta que la comida sume lo pautado">Ajustar a lo pautado</button>'
       +'<button data-dnred="'+ci+'" title="Deja las cantidades en números cómodos de pesar: de 5 en 5, y medias unidades">Redondear cantidades</button>'
       +'</div>';
@@ -5464,6 +5534,17 @@ function pintaDN(){
   /* Los botones y los campos del pie viven en un trozo que se repinta solo al
      teclear, así que hay que poder volver a atarlos cada vez. */
   DN.ataPie=()=>{
+    /* El camino inverso: lo que ahora suman los alimentos pasa a ser el pautado
+       de esa comida; queda fijada y las demás se reparten el resto del día. */
+    Q('[data-dnpau]').forEach(x=>x.onclick=()=>{
+      const ci=+x.dataset.dnpau, c=d.comidas[ci], t=dnTotComida(c,'entreno'), O=DN.obj.entreno||{};
+      const tot={p:+O.prot||0,hc:+O.hc||0,g:+O.grasa||0};
+      if(!(tot.p>0||tot.hc>0||tot.g>0)){ DN.msg=['bad','Falta el objetivo del día: ponlo aquí arriba, en «Cambiar su objetivo».']; pintaDN(); return; }
+      if(!(t.k>0)){ DN.msg=['bad','Esa comida no suma nada todavía.']; pintaDN(); return; }
+      DNM.forEach(m=>{ if(tot[m]>0) dnPctPon(d.comidas,ci,m,t[m]/tot[m]*100); });
+      c.bloq=true; DNM.forEach(m=>dnRellena(d.comidas,m,c)); toca();
+      DN.msg=['ok','«'+esc(c.nombre||('Comida '+(ci+1)))+'»: pautado lo que suma ('+n1(t.k)+' kcal · P '+n1(t.p,1)+' · HC '+n1(t.hc,1)+' · G '+n1(t.g,1)+') y queda fijada.'];
+      pintaDN(); });
     Q('[data-dnaju]').forEach(x=>x.onclick=()=>{ const c=d.comidas[+x.dataset.dnaju];
       if(!DN_DIAS().some(y=>dnObjComida(c,DN.obj[y[0]]))){ DN.msg=['bad','Esa comida no tiene pautado: pon el objetivo del día en su Ficha.']; pintaDN(); return; }
       const n=dnAjustaComida(c); toca();
