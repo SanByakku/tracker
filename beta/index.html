@@ -180,6 +180,7 @@
   /* Gestor · nivel 1: a quién gestionamos */
   .plist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
   .gprog{margin:4px 2px 10px}
+  .gcq td{padding:5px 2px;border-top:1px solid var(--line);vertical-align:top} .gcq td:first-child{color:var(--dim);width:42%}
   .pcard{display:flex;flex-direction:column;gap:5px;align-items:flex-start;text-align:left;
     padding:14px 15px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
   .pcard:active{transform:scale(.995)}
@@ -838,12 +839,12 @@
   <div class="bar"><i id="rBar"></i></div>
 </div>
 
-<script type="application/json" id="cambiosData">[{"v": "v1.3.5", "f": "03/12/2026", "c": ["Enlace de alta fijo en «Añadir persona»: uno para todos. Quien lo abre entra con su Google y se le crea la cuenta, pendiente hasta que la actives. Se puede copiar, apagar o cambiar."]}, {"v": "v1.3.4", "f": "03/12/2026", "c": ["Gestor nuevo: primero eliges a quién gestionar, con una tarjeta por persona; al pulsarla tienes todo lo suyo en pestañas: Resumen, Entreno, Dieta, Progreso y Ficha.", "«Añadir persona» y «Panel de todos» tienen su propia pantalla; tras un alta o un cambio vuelves a la lista ya actualizada."]}, {"v": "v1.3.3", "f": "03/12/2026", "c": ["En el ordenador, al entrar sales a elegir: «Gestor» o «Tracker». Gestor te lleva directo a la gestión de personas; Tracker, a tus tres botones de siempre.", "En el móvil no cambia nada: sigues entrando en Dieta, Entreno y Check."]}, {"v": "v1.3.2", "f": "03/12/2026", "c": ["Asesorados: se les puede dar de alta sin hoja de cálculo, viven en la base de datos.", "Invitación por enlace: el gestor crea un enlace de un solo uso y quien lo abre se crea la cuenta al entrar con su Google.", "La primera vez que entra alguien nuevo, la app le pide sus datos en un cuestionario corto por pasos; si lo deja a medias, lo retoma donde iba.", "Novedades más cortas: ahora se agrupan por tema y las correcciones pequeñas llevan su propio número de versión (1.3.1, 1.3.2…)."]}, {"v": "v1.3.1", "f": "02/12/2026", "c": ["Pantalla de inicio con tres botones grandes: Dieta, Entreno y Check, que caben siempre en la pantalla.", "Check: apuntas el peso del día y queda guardado.", "Cardio: se guarda con un botón, después de marcar los que hayas hecho.", "El aviso de versión nueva se pone delante y se cierra con «Entendido»."]}, {"v": "v1.3", "f": "02/12/2026", "c": ["Tus datos viven ahora en una base de datos, más rápida. Tu hoja de Google se sigue poniendo al día sola cada 15 minutos y, si la base falla al leer, la app tira de la hoja.", "Historial de cada ejercicio: cada serie de cada microciclo con su fecha, desde la lista del día y desde dentro del ejercicio.", "Sugerencia de carga nueva: sale del 1RM de esa misma serie el microciclo pasado, corregida con cómo te está yendo hoy, redondeada al salto del ejercicio y explicada.", "Series por bloques (6+6+6), con pesos distintos por bloque si bajas, y parciales por bloques como en la rutina.", "Los vídeos se abren en la app de YouTube y ya no cortan la música; los pitidos del descanso solo la bajan un momento.", "Gestor: editor de mesociclos y de dieta, panel con todas las personas, gráficas de progreso, estancamiento y volumen, biblioteca de ejercicios, altas sin hoja e invitaciones por enlace.", "«ROLL» pasa a llamarse «Microciclo» en toda la app."]}, {"v": "v1.2", "f": "26/11/2026", "c": ["Pantalla inicial nueva: un botón por día de entrenamiento, agrupados en bloques por el descanso y con un tick en el que ya has hecho.", "La serie enseña peso, reps y RIR en la misma fila, con + y − en cada uno; el RIR también se escribe («RP» o «Fallo»).", "La lista del día enseña todas las series: las hechas, la actual resaltada y las que faltan.", "Si alguien toca la hoja mientras registras, la serie no se pierde ni se escribe en otro sitio: te avisa para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y tu gimnasio se guardan en el servidor, así que sirven en cualquier móvil.", "EJ alternativo: cambiar un ejercicio solo para hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios con alta, baja y ficha, servicio por persona (entreno, dieta o completo) y altas en pausa hasta comprobar su hoja."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás, y marcadas en la lista del día.", "Pantalla de progreso y récords por microciclo, con la evolución de cada ejercicio y comparación entre dos.", "La sugerencia propone peso y repeticiones, y dice si toca subir, mantener o bajar.", "Gimnasio de hoy: se elige al abrir la sesión y las comparaciones y los récords usan solo el habitual.", "Series de aproximación, calculadora de discos y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos, y botones grandes con «igual que la serie anterior».", "Lista de la compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Gestor: acceso a todas las personas, con su rutina en tabla y las gráficas de cada ejercicio."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con tu hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con la tabla de equivalencias y la suplementación.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
-<script src="./datos-supabase.js?r=9"></script>
+<script type="application/json" id="cambiosData">[{"v": "v1.3.6", "f": "03/12/2026", "c": ["Quien entra por primera vez ve su cuestionario nada más entrar, y si aún no tiene rutina lo dice en vez de dar error.", "Gestor: en el Resumen y la Ficha de cada persona sale su cuestionario inicial, con su último peso."]}, {"v": "v1.3.5", "f": "03/12/2026", "c": ["Enlace de alta fijo en «Añadir persona»: uno para todos. Quien lo abre entra con su Google y se le crea la cuenta, pendiente hasta que la actives. Se puede copiar, apagar o cambiar."]}, {"v": "v1.3.4", "f": "03/12/2026", "c": ["Gestor nuevo: primero eliges a quién gestionar, con una tarjeta por persona; al pulsarla tienes todo lo suyo en pestañas: Resumen, Entreno, Dieta, Progreso y Ficha.", "«Añadir persona» y «Panel de todos» tienen su propia pantalla; tras un alta o un cambio vuelves a la lista ya actualizada."]}, {"v": "v1.3.3", "f": "03/12/2026", "c": ["En el ordenador, al entrar sales a elegir: «Gestor» o «Tracker». Gestor te lleva directo a la gestión de personas; Tracker, a tus tres botones de siempre.", "En el móvil no cambia nada: sigues entrando en Dieta, Entreno y Check."]}, {"v": "v1.3.2", "f": "03/12/2026", "c": ["Asesorados: se les puede dar de alta sin hoja de cálculo, viven en la base de datos.", "Invitación por enlace: el gestor crea un enlace de un solo uso y quien lo abre se crea la cuenta al entrar con su Google.", "La primera vez que entra alguien nuevo, la app le pide sus datos en un cuestionario corto por pasos; si lo deja a medias, lo retoma donde iba.", "Novedades más cortas: ahora se agrupan por tema y las correcciones pequeñas llevan su propio número de versión (1.3.1, 1.3.2…)."]}, {"v": "v1.3.1", "f": "02/12/2026", "c": ["Pantalla de inicio con tres botones grandes: Dieta, Entreno y Check, que caben siempre en la pantalla.", "Check: apuntas el peso del día y queda guardado.", "Cardio: se guarda con un botón, después de marcar los que hayas hecho.", "El aviso de versión nueva se pone delante y se cierra con «Entendido»."]}, {"v": "v1.3", "f": "02/12/2026", "c": ["Tus datos viven ahora en una base de datos, más rápida. Tu hoja de Google se sigue poniendo al día sola cada 15 minutos y, si la base falla al leer, la app tira de la hoja.", "Historial de cada ejercicio: cada serie de cada microciclo con su fecha, desde la lista del día y desde dentro del ejercicio.", "Sugerencia de carga nueva: sale del 1RM de esa misma serie el microciclo pasado, corregida con cómo te está yendo hoy, redondeada al salto del ejercicio y explicada.", "Series por bloques (6+6+6), con pesos distintos por bloque si bajas, y parciales por bloques como en la rutina.", "Los vídeos se abren en la app de YouTube y ya no cortan la música; los pitidos del descanso solo la bajan un momento.", "Gestor: editor de mesociclos y de dieta, panel con todas las personas, gráficas de progreso, estancamiento y volumen, biblioteca de ejercicios, altas sin hoja e invitaciones por enlace.", "«ROLL» pasa a llamarse «Microciclo» en toda la app."]}, {"v": "v1.2", "f": "26/11/2026", "c": ["Pantalla inicial nueva: un botón por día de entrenamiento, agrupados en bloques por el descanso y con un tick en el que ya has hecho.", "La serie enseña peso, reps y RIR en la misma fila, con + y − en cada uno; el RIR también se escribe («RP» o «Fallo»).", "La lista del día enseña todas las series: las hechas, la actual resaltada y las que faltan.", "Si alguien toca la hoja mientras registras, la serie no se pierde ni se escribe en otro sitio: te avisa para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y tu gimnasio se guardan en el servidor, así que sirven en cualquier móvil.", "EJ alternativo: cambiar un ejercicio solo para hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios con alta, baja y ficha, servicio por persona (entreno, dieta o completo) y altas en pausa hasta comprobar su hoja."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás, y marcadas en la lista del día.", "Pantalla de progreso y récords por microciclo, con la evolución de cada ejercicio y comparación entre dos.", "La sugerencia propone peso y repeticiones, y dice si toca subir, mantener o bajar.", "Gimnasio de hoy: se elige al abrir la sesión y las comparaciones y los récords usan solo el habitual.", "Series de aproximación, calculadora de discos y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos, y botones grandes con «igual que la serie anterior».", "Lista de la compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Gestor: acceso a todas las personas, con su rutina en tabla y las gráficas de cada ejercicio."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con tu hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con la tabla de equivalencias y la suplementación.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
+<script src="./datos-supabase.js?r=10"></script>
 <script>
 /* ============ PERFILES ============ */
-const VERSION='v1.3.5 beta';
-const BUILD=39;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const VERSION='v1.3.6 beta';
+const BUILD=40;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -880,7 +881,7 @@ function ponPerfiles(lista){
   PROFILES=(lista||[]).filter(x=>x&&x.id).map(x=>(
     {id:String(x.id), name:String(x.name||x.id), dias:(x.dias||[]).map(String),
      servicio:(['entreno','dieta'].indexOf(x.servicio)>=0?x.servicio:'completo'),
-     sexo:(x.sexo==='h'||x.sexo==='m')?x.sexo:''}));
+     sexo:(x.sexo==='h'||x.sexo==='m')?x.sexo:'', sinHoja:!!x.sinHoja}));
   try{ localStorage.setItem(PERFK,JSON.stringify(PROFILES)); }catch(e){}
   P=PROFILES.find(x=>x.id===P.id)||PROFILES[0]||NADIE;
 }
@@ -1308,7 +1309,8 @@ function renderPick(){
   const sd=ds.length?sugDia():-1;
   $('dayPick').innerHTML = ds.length
     ? botonesDias(ds)
-    : '<div class="msg">'+(CFG.url&&CFG.token?'Cargando pestañas…':'Pega tu código de acceso en el recuadro de arriba.')+'</div>';
+    : '<div class="msg">'+(sinRutina?'Todavía no tienes rutina: tu entrenador te la está preparando. Cuando esté lista aparecerán aquí tus días.'
+        :CFG.url&&CFG.token?'Cargando pestañas…':'Pega tu código de acceso en el recuadro de arriba.')+'</div>';
   [...$('dayPick').querySelectorAll('button')].forEach(b=>b.onclick=async()=>{
     pickDay=+b.dataset.d; pickRoll=null;
     if(modoMano()){ renderPick(); scanRolls(); return; }      // elección manual: solo se selecciona
@@ -1350,7 +1352,9 @@ function cargaMano(){
 }
 const key=()=>P.id+'|'+((days[P.id]||[])[pickDay]||'');
 
+var sinRutina=false;
 async function loadDays(){
+  sinRutina=false;
   if(!P.id){ renderPick(); return; }
   try{
     // Las pestañas de las dos hojas son conocidas: se usan de inmediato para
@@ -1370,6 +1374,7 @@ async function loadDays(){
   try{
     const all=await listSheets();
     const list=(all||[]).filter(t=>t&&!NODAY.test(t));
+    if(!list.length&&P.sinHoja){ days[P.id]=[]; sinRutina=true; setSyn('ok','listo'); renderPick(); return; }
     if(!list.length) throw new Error('la hoja no devolvió ninguna pestaña');
     days[P.id]=list; pickDay=sugDia(); setSyn('ok','ok'); renderPick(); scanRolls();
   }catch(e){
@@ -2699,11 +2704,32 @@ async function gestPersona(p,tab){
   gestVista='persona'; gestTab=tab||gestTab||'resumen'; gestUmsg=null;
   gestP=p; gestPid=p.id; gestFicha=p.id;
   gestBarra();
-  if(gestTab==='ficha'){ gestVista='persona'; pintaUsuarios2Ficha(); return; }
+  if(gestTab==='ficha'){ gestVista='persona'; pintaUsuarios2Ficha(); pintaCuestionario(p); return; }
   if(gestTab==='dieta'){ const F=fichaDe(p.id); if(F){ dietaAbre(F); } else goDieta('gest',p); return; }
-  if(gestTab==='resumen'){ pintaResumen(p); return; }
+  if(gestTab==='resumen'){ pintaResumen(p); pintaCuestionario(p); return; }
   gestModo=(gestTab==='progreso')?(gestModo==='vol'?'vol':'graf'):'tabla';
   await gestCarga(p);
+}
+/* Lo que contestó en su primer acceso (vive en la base). Se añade al final. */
+const CQ=[['sexo','Sexo',v=>v==='h'?'Hombre':v==='m'?'Mujer':v],['nacimiento','Nacimiento',v=>{ const d=new Date(v); const a=Math.floor((Date.now()-d)/31557600000); return new Date(v).toLocaleDateString('es-ES')+' ('+a+' años)'; }],
+  ['altura','Altura',v=>v+' cm'],['pasos','Pasos al día',v=>numfmt(v)],['fase','Fase',v=>v],['experiencia','Experiencia',v=>v],
+  ['dias_entreno','Días de entreno',v=>v+' a la semana'],['gimnasio','Gimnasio',v=>v],['comidas','Comidas al día',v=>v],
+  ['alergias','Alergias',v=>v],['no_come','No come',v=>v],['objetivo_3m','Objetivo a 3 meses',v=>v]];
+async function pintaCuestionario(p){
+  const F=fichaDe(p.id), T=window.TRACKER_SB;
+  if(!F||!(F.correos||[]).length||!T||!T.ficha||!T.ficha.dePersona||!(T.activo&&T.activo())) return;
+  const id='gCuest', caja=document.createElement('div');
+  caja.className='card gcard'; caja.id=id;
+  caja.innerHTML='<div class="lab">Cuestionario inicial</div><div class="msg" style="margin:0">Leyendo…</div>';
+  const ya=$(id); if(ya) ya.remove(); $('gBody').appendChild(caja);
+  let r=null; try{ r=await T.ficha.dePersona(F.correos); }catch(e){}
+  if(!$(id)||gestP!==p) return;
+  const f=r&&r.ficha;
+  if(!f){ caja.querySelector('.msg').textContent='Todavía no lo ha rellenado.'; return; }
+  const filas=CQ.filter(c=>f[c[0]]!=null&&f[c[0]]!=='').map(c=>'<tr><td>'+c[1]+'</td><td><b>'+esc(String(c[2](f[c[0]])))+'</b></td></tr>');
+  if(r.peso) filas.splice(3,0,'<tr><td>Peso</td><td><b>'+esc(String(r.peso.kg).replace('.',','))+' kg</b> <small>('+new Date(r.peso.fecha).toLocaleDateString('es-ES')+')</small></td></tr>');
+  caja.innerHTML='<div class="lab">Cuestionario inicial'+(f.completada_en?' · rellenado el '+new Date(f.completada_en).toLocaleDateString('es-ES'):' · a medias (paso '+f.paso+')')+'</div>'
+    +'<table class="gcq" style="width:100%;border-collapse:collapse">'+filas.join('')+'</table>';
 }
 const fichaDe=id=>((gestU&&gestU.perfiles)||[]).find(x=>x.id===id)||null;
 /* La ficha se pinta con el mismo molde de siempre, pero sola en su pestaña. */
@@ -5034,6 +5060,7 @@ async function traePerfiles(){
   ponPerfiles(j.profiles);
   ponGestor(!!j.gestor);
   BD_SB=j.sb===true;
+  if(enInicio()) setTimeout(miraFicha,0);   // al entrar por primera vez, el inicio se pinta antes de saber quién eres
   setTimeout(guiaAuto,400);
   return PROFILES;
 }
