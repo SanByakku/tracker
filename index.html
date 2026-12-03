@@ -1667,7 +1667,7 @@
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.16';
-const BUILD=92;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=93;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -2886,6 +2886,8 @@ function openEx(i){
   $('vSess').classList.add('hide'); $('vEx').classList.remove('hide'); $('back').classList.remove('hide');
   $('ttl').textContent=sustHoy(e)||e.name;
   $('sub').textContent=`${e.group||S.day} · Microciclo ${S.roll}`;
+  // #exSust vive dentro de #rxbar: se saca antes de repintar la barra para no borrarlo con ella
+  { const xs=$('exSust'), rb=$('rxbar'); if(xs&&rb&&xs.parentNode===rb) rb.after(xs); }
   pintaSust(e);
   $('rxbar').innerHTML=`<span class="rxc">${e.sets.length} series</span>
     <span class="rxc">Reps <b>${esc(e.sets.map(s=>s.reps).join('/'))}</b></span>
@@ -5227,7 +5229,7 @@ function dnResumen(){
       ?'<span class="dndsel">'+dias.map(x=>'<button data-dndia="'+x[0]+'"'+(x[0]===dia?' class="on"':'')+'>'+dnNomDia(x)+'</button>').join('')+'</span>'
       :'<span class="dndsel"><span class="uno">'+dnNomDia(dias[0])+'</span></span>')
     +'<span class="dnkc"><span class="n">'+n1(t.k)+'</span>'+(ok?'<span class="de">/ '+n1(+ob.kcal)+' kcal</span><span class="df '+(Math.abs(df)<30?'fok':df>0?'fpasa':'ffalta')+'">'+(df>0?'+':'−')+n1(Math.abs(df))+'</span>':'<span class="de">kcal</span>')+'</span>'
-    +nota+'<span class="dnmac">'+mac(t.p,+ob.prot||0,'mp','P')+mac(t.hc,+ob.hc||0,'mh','HC')+mac(t.g,+ob.grasa||0,'mg','G')+'</span>'
+    +nota+(t.f>0?'<span class="dnnota dnfib" title="'+(t.fn?'Hay alimentos sin dato de fibra':'Fibra del día')+'">fibra '+n1(t.f)+' g'+(t.fn?'*':'')+'</span>':'')+'<span class="dnmac">'+mac(t.p,+ob.prot||0,'mp','P')+mac(t.hc,+ob.hc||0,'mh','HC')+mac(t.g,+ob.grasa||0,'mg','G')+'</span>'
     +'<span class="dnpils">'
     +(todos.length?'<button class="dnpil av'+(DN.barAv?' on':'')+'" id="dnPilAv">⚠ '+todos.length+(todos.length===1?' aviso':' avisos')+' '+(DN.barAv?'▴':'▾')+'</button>':'')
     +'<button class="dnpil'+(DN.barObj?' on':'')+'" id="dnPilObj">Su objetivo '+(ok?'<b>'+n1(+ob.kcal)+'</b> ':'')+(DN.barObj?'▴':'▾')+'</button>'
