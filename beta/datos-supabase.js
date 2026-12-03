@@ -404,7 +404,7 @@
         return rp;
       }
       if (usaSB && ses && b.action === 'dieta') {
-        try { var fd = await dietaDeLaBase(b.perfil); if (fd) return json({ rows: fd, sb: true }); } catch (e) { console.warn('[sb] dieta:', e.message); }
+        try { var fd = await dietaDeLaBase(b.perfil); if (fd) return json({ rows: fd.rows, instrucciones: fd.instrucciones, sb: true }); } catch (e) { console.warn('[sb] dieta:', e.message); }
         return fetchRed(entrada, opciones);
       }
       if (usaSB && ses && SB_PERFILES[b.perfil] && /^(todo|load|write|cardio)$/.test(b.action)) {
@@ -481,7 +481,20 @@
   var POR = function (p) { p = String(p || '').toLowerCase().replace(/\s+/g, ''); return /unidad/.test(p) ? 'unidad' : /raci/.test(p) ? 'ración' : /ml/.test(p) ? '100 ml' : '100 g'; };
   var DIETA_PID = {};   // id de la app → perfil de la base (lo rellena el gestor al abrir a alguien)
   var SEL_DIETA = 'id,vigente_desde,creada_en,origen,notas,comidas(id,orden,nombre,hora,obj_kcal,obj_prot,obj_hc,obj_grasa,bloqueada,'
-                + 'items(id,grupo,orden,tipo_dia,cantidad,unidad,alimentos(id,nombre,alias,por,kcal,hc,prot,grasa)))';
+                + 'items(id,grupo,orden,tipo_dia,cantidad,unidad,alimentos(id,nombre,alias,por,kcal,hc,prot,grasa,grupo,etiquetas)))';
+  function aAlim(a) { return { id: a.id, nombre: a.nombre, alias: a.alias || [], por: POR(a.por), kcal: +a.kcal || 0, hc: +a.hc || 0, prot: +a.prot || 0, grasa: +a.grasa || 0, grupo: a.grupo || '', etiquetas: a.etiquetas || [] }; }
+  var hoyD = function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  /* La dieta que rige hoy (la más reciente con fecha de inicio <= hoy). Si la 022 no está, la activa. */
+  async function vigenteId(pid) {
+    try { var v = await rest('/rest/v1/rpc/dieta_vigente', { method: 'POST', body: { perfil: pid } }); if (v !== undefined) return v || null; } catch (e) {}
+    var l = await rest('/rest/v1/dietas?select=id&perfil_id=eq.' + pid + '&activa=is.true&origen=eq.gestor');
+    return l && l[0] ? l[0].id : null;
+  }
+  async function dietaPorId(id) {
+    if (!id) return null;
+    var l = await rest('/rest/v1/dietas?select=' + encodeURIComponent(SEL_DIETA) + '&id=eq.' + id);
+    return ordenaDieta(l && l[0]);
+  }
   function ordenaDieta(d) {
     if (!d) return null;
     d.comidas = (d.comidas || []).sort(function (a, b) { return a.orden - b.orden; });
@@ -490,7 +503,7 @@
       (c.items || []).sort(function (a, b) { return a.grupo - b.grupo || a.orden - b.orden; }).forEach(function (it) {
         var a = it.alimentos; if (!a) return;
         (g[it.grupo] = g[it.grupo] || { dia: it.tipo_dia || 'ambos', alts: [] }).alts.push({
-          alim: { id: a.id, nombre: a.nombre, alias: a.alias || [], por: POR(a.por), kcal: +a.kcal || 0, hc: +a.hc || 0, prot: +a.prot || 0, grasa: +a.grasa || 0 },
+          alim: aAlim(a),
           cant: it.cantidad == null ? '' : Number(it.cantidad) });
       });
       c.lineas = Object.keys(g).map(Number).sort(function (a, b) { return a - b; }).map(function (k) { return g[k]; });
@@ -530,26 +543,55 @@
     lee: async function (idApp, correos) {
       var pid = await dieta.pid(correos); if (!pid) return null;
       DIETA_PID[idApp] = pid;
-      var l = await rest('/rest/v1/dietas?select=' + encodeURIComponent(SEL_DIETA) + '&perfil_id=eq.' + pid + '&activa=is.true&origen=eq.gestor');
-      return { pid: pid, dieta: ordenaDieta(l && l[0]) };
+      var dv = await dietaPorId(await vigenteId(pid)), prog = null;
+      try { var pl = await rest('/rest/v1/dietas?select=' + encodeURIComponent(SEL_DIETA) + '&perfil_id=eq.' + pid + '&tipo=eq.dieta&origen=eq.gestor&vigente_desde=gt.' + hoyD() + '&order=creada_en.desc&limit=1');
+            prog = ordenaDieta(pl && pl[0]); } catch (e) {}
+      return { pid: pid, dieta: dv, programada: prog };
     },
     catalogo: async function () {
-      var l = await rest('/rest/v1/alimentos?select=id,nombre,alias,por,kcal,hc,prot,grasa&perfil_id=is.null&order=nombre.asc');
-      return (l || []).map(function (a) { return { id: a.id, nombre: a.nombre, alias: a.alias || [], por: POR(a.por), kcal: +a.kcal || 0, hc: +a.hc || 0, prot: +a.prot || 0, grasa: +a.grasa || 0 }; });
+      var l;
+      try { l = await rest('/rest/v1/alimentos?select=id,nombre,alias,por,kcal,hc,prot,grasa,grupo,etiquetas&perfil_id=is.null&order=nombre.asc'); }
+      catch (e) { l = await rest('/rest/v1/alimentos?select=id,nombre,alias,por,kcal,hc,prot,grasa&perfil_id=is.null&order=nombre.asc'); }
+      return (l || []).map(aAlim);
     },
     alimentoPon: async function (a) {
       var l = await rest('/rest/v1/alimentos', { method: 'POST', headers: { Prefer: 'return=representation' },
-        body: [{ perfil_id: null, nombre: a.nombre, por: a.por, kcal: a.kcal, hc: a.hc, prot: a.prot, grasa: a.grasa, fuente: 'gestor', confirmado: true }] });
+        body: [Object.assign({ perfil_id: null, nombre: a.nombre, por: a.por, kcal: a.kcal, hc: a.hc, prot: a.prot, grasa: a.grasa, fuente: 'gestor', confirmado: true },
+          a.grupo ? { grupo: a.grupo } : {}, (a.etiquetas && a.etiquetas.length) ? { etiquetas: a.etiquetas } : {})] });
       var x = l && l[0]; if (!x) throw new Error('no se pudo crear el alimento');
-      return { id: x.id, nombre: x.nombre, alias: [], por: POR(x.por), kcal: +x.kcal || 0, hc: +x.hc || 0, prot: +x.prot || 0, grasa: +x.grasa || 0 };
+      return aAlim(x);
+    },
+    alimentoCambia: async function (id, campos) {
+      await rest('/rest/v1/alimentos?id=eq.' + id, { method: 'PATCH', body: campos, headers: { Prefer: 'return=minimal' } });
+    },
+    frases: async function () { return (await rest('/rest/v1/frases?select=id,texto&order=orden.asc,creada_en.asc')) || []; },
+    frasePon: async function (t) { var l = await rest('/rest/v1/frases', { method: 'POST', body: [{ texto: t }], headers: { Prefer: 'return=representation' } }); return l && l[0]; },
+    fraseQuita: async function (id) { await rest('/rest/v1/frases?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); },
+    programadaQuita: async function (id) {
+      await rest('/rest/v1/dietas?id=eq.' + id + '&tipo=eq.dieta&vigente_desde=gt.' + hoyD(), { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+    },
+    versiones: async function (pid) {
+      var l = await rest('/rest/v1/dietas?select=' + encodeURIComponent(SEL_DIETA) + '&perfil_id=eq.' + pid + '&origen=eq.gestor&tipo=eq.dieta&order=creada_en.desc&limit=40');
+      return (l || []).map(function (d) { var x = ordenaDieta(d); x.activa = false; return x; });
+    },
+    vigente: function (pid) { return vigenteId(pid); },
+    plantillas: async function (tipo) {
+      var l = await rest('/rest/v1/dietas?select=' + encodeURIComponent('nombre,kcal_origen,' + SEL_DIETA) + '&tipo=eq.' + tipo + '&order=creada_en.desc&limit=100');
+      return (l || []).map(ordenaDieta);
+    },
+    plantillaPon: async function (tipo, nombre, j, kcal) {
+      return rest('/rest/v1/rpc/guarda_plantilla', { method: 'POST', body: { tipo_: tipo, nombre_: nombre, j: j, kcal: kcal || null } });
+    },
+    plantillaQuita: async function (id) {
+      await rest('/rest/v1/dietas?id=eq.' + id + '&tipo=neq.dieta', { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
     },
     guarda: async function (pid, j) { return rest('/rest/v1/rpc/guarda_dieta', { method: 'POST', body: { perfil: pid, j: j } }); }
   };
   /* Para la app diaria: si esa persona tiene dieta del gestor en la base, es la que se ve */
   async function dietaDeLaBase(idApp) {
     var pid = SB_PERFILES[idApp] || DIETA_PID[idApp]; if (!pid) return null;
-    var l = await rest('/rest/v1/dietas?select=' + encodeURIComponent(SEL_DIETA) + '&perfil_id=eq.' + pid + '&activa=is.true&origen=eq.gestor');
-    return l && l[0] ? dietaAFilas(ordenaDieta(l[0])) : null;
+    var d = await dietaPorId(await vigenteId(pid));
+    return d ? { rows: dietaAFilas(d), instrucciones: d.notas || '' } : null;
   }
   window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, cierraTodo: cierraTodo, peso: peso, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
