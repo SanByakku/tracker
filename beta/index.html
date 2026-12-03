@@ -321,7 +321,7 @@
   .dn .dncmp td,.dn .dncmp th{padding:6px 8px;vertical-align:top;border-bottom:1px solid var(--line);text-align:left;font-size:12.5px}
   .dn.ancho{display:grid;grid-template-columns:minmax(400px,460px) minmax(0,1fr);gap:16px;align-items:start}
   .dn.ancho .dnizq{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;padding-right:4px}
-  .dn.ancho .dnres{position:static} .dn.ancho .dnrd{flex-basis:100%}
+  .dn.ancho .dnrd{flex-basis:100%}
   .dn .dnhead{font-size:10px;letter-spacing:.9px;text-transform:uppercase;color:var(--dim2);font-weight:800;
     margin:8px 0 2px;padding-bottom:4px;border-bottom:1px solid var(--line)}
   /* Cómputo de la comida, bajo sus mismas columnas */
@@ -1270,6 +1270,15 @@
  {
   "v": "v1.4.16 beta",
   "f": "03/12/2026",
+  "t": "Dieta · el contador, siempre a la vista",
+  "l": [
+   "El contador de kcal y macros del día sube al principio de la columna izquierda y se queda pegado arriba.",
+   "Ya no se va hacia abajo al abrir la lista de la compra, las versiones o cualquier otro panel."
+  ]
+ },
+ {
+  "v": "v1.4.16 beta",
+  "f": "03/12/2026",
   "t": "Dieta · arreglado el pie de cada comida",
   "l": [
    "«Redondear cantidades» y «Ajustar a lo pautado» bajan al pie de la comida, en su propia fila, sin taparte los campos.",
@@ -1587,7 +1596,7 @@
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.16 beta';
-const BUILD=88;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=89;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -5308,8 +5317,8 @@ function pintaDN(){
     +(DN.frases?menu('fr','Añadir frase ▾',dnFrasesHtml(),'dnder dnfrm'):'')+'</div>'
     +'<textarea id="dnNotas" rows="5" maxlength="4000" placeholder="Lo que tiene que saber: horarios, cómo pesar, equivalencias…">'+esc(d.notas||'')+'</textarea></div>';
   const ancho=window.innerWidth>=1400; DN.ancho=ancho;
-  let h=(ancho?'<div class="mz dz dn ancho"><div class="dnizq">'+izq+res+instr+'</div><div class="dnderc">'+der+'</div></div>'
-    :'<div class="mz dz dn">'+izq+res+der+instr+'</div>')
+  let h=(ancho?'<div class="mz dz dn ancho"><div class="dnizq">'+res+izq+instr+'</div><div class="dnderc">'+der+'</div></div>'
+    :'<div class="mz dz dn">'+res+izq+der+instr+'</div>')
     +'<datalist id="dnCat">'+dnCatOrden().map(a=>'<option value="'+esc(a.nombre)+'">').join('')+'</datalist>';
   $('gBody').innerHTML=h;
   const B=$('gBody'), Q=x=>[...B.querySelectorAll(x)], K=x=>x.split('|').map(Number);
