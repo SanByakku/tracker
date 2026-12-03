@@ -751,6 +751,14 @@
       return (await rest('/rest/v1/consentimientos?select=version,aceptado_en&perfil_id=eq.' + pid + '&order=aceptado_en.desc')) || [];
     }
   };
-  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; },
+    /* Correo con el que se entró en la base (para enseñarlo en la app) */
+    correo: function () {
+      if (!ses) return '';
+      if (ses.user && ses.user.email) return String(ses.user.email);
+      try { var p = String(ses.access_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        return String((JSON.parse(decodeURIComponent(escape(atob(p)))) || {}).email || ''); } catch (e) { return ''; }
+    },
+    consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
