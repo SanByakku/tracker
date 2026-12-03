@@ -1,5 +1,8 @@
-/* Service worker: la app arranca sin conexión; las llamadas a la hoja nunca se cachean. */
-const CACHE = 'tracker-v3';
+/* Service worker: la app abre al instante con la copia guardada y se pone al día por detrás.
+   - Archivos de la app: copia primero; en paralelo se pide a la red y se guarda la nueva para la próxima vez.
+     El aviso de versión nueva de la app (que pide «?v=…» directo a la red) avisa cuando hay otra versión.
+   - Las llamadas a la hoja, a Google y a la base nunca pasan por aquí. */
+const CACHE = 'tracker-v4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
                 './icon-192.png', './icon-512.png', './icon-maskable-512.png',
                 './apple-touch-icon.png'];
@@ -16,15 +19,14 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  // Nunca interceptar Apps Script ni Google: los datos siempre en vivo
-  if (e.request.method !== 'GET' || /google|googleusercontent/i.test(url.hostname)) return;
+  if (e.request.method !== 'GET' || /google|googleusercontent|supabase/i.test(url.hostname)) return;
   if (url.origin !== location.origin) return;
   // Comprobación de versión y recarga tras actualizar («?v=…»): directo a la red, sin guardar copia
   if (url.searchParams.has('v')) return;
-  // La app: red primero, caché si no hay cobertura
-  e.respondWith(
-    fetch(e.request)
-      .then(r => { const c = r.clone(); caches.open(CACHE).then(k => k.put(e.request, c)); return r; })
-      .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
-  );
+  e.respondWith(caches.open(CACHE).then(async c => {
+    const guardada = await c.match(e.request) || (e.request.mode === 'navigate' ? await c.match('./index.html') : null);
+    const red = fetch(e.request).then(r => { if (r && r.ok) c.put(e.request, r.clone()); return r; });
+    if (guardada) { e.waitUntil(red.catch(() => {})); return guardada; }
+    return red.catch(() => caches.match('./index.html'));
+  }));
 });
