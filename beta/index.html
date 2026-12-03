@@ -228,6 +228,9 @@
   .dn .dnsug button,.dn .dnfr button{min-height:30px;padding:0 9px;border-radius:9px;border:1px solid var(--line);background:#1c2029;color:var(--txt);font-size:12.5px;cursor:pointer}
   .dn .dnchoca{margin:0 0 8px 112px;font-size:12.5px;color:var(--bad)} .dn .dnet{display:inline-flex;flex-wrap:wrap;gap:4px 8px;font-size:11.5px;color:var(--dim)}
   .dn input[type=date]{min-height:34px;background:#12151b;border:1px solid var(--line);border-radius:9px;color:var(--txt);padding:0 8px;color-scheme:dark}
+  .dn .dnobt{width:100%;border-collapse:collapse;font-size:12.5px} .dn .dnobt th,.dn .dnobt td{padding:3px 8px 3px 0;text-align:left;vertical-align:top;font-weight:400} .dn .dnobt tr:first-child th{color:var(--dim);font-size:11px;letter-spacing:.4px;text-transform:uppercase}
+  .dn .dnobt th{color:var(--dim);white-space:nowrap} .dn .dnfalta .fok{opacity:.55} .dn .dnfalta .fpasa{color:var(--bad)} .dn .dnfalta .fpasa b{color:var(--bad)}
+  .dn .dnl.auto .dno{color:var(--acc)} .dn .dnbajo{margin:2px 0 12px}
   .dn .dnpie{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;display:flex;flex-direction:column;gap:3px}
   .dn .dnpie small,.dztot small{color:var(--dim)}
   .dn .dnnew{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 8px 112px;padding:8px 10px;border:1px dashed var(--warn);border-radius:10px;font-size:12.5px}
@@ -1037,12 +1040,12 @@
   <div class="bar"><i id="rBar"></i></div>
 </div>
 
-<script type="application/json" id="cambiosData">[{"v": "v1.4.9", "f": "03/12/2026", "c": ["DIETA: al marcar una línea como hecha sale su cantidad del plan (por ejemplo 70 g) y la puedes cambiar por lo que comiste (60 g, 40 g…). Las kcal y los macros de esa línea, de la comida y del día se recalculan al momento. «Como el plan» lo deja como estaba.", "Para sumar otro alimento a una comida (por ejemplo 30 g de harina de avena), «+ Añadir algo fuera del plan» al final de cada comida."]}, {"v": "v1.4.8", "f": "03/12/2026", "c": ["La flecha ‹ de volver baja a la altura del título, para que no quede bajo la isla de arriba del iPhone."]}, {"v": "v1.4.7", "f": "03/12/2026", "c": ["Entreno: en la pantalla del día, la flecha ‹ de arriba vuelve a elegir día o microciclo. Ya no hace falta bajar hasta el final; ese botón de abajo desaparece."]}, {"v": "v1.4.6", "f": "03/12/2026", "c": ["Arranque más rápido: con la sesión de Google iniciada, la app ya no espera al servidor para saber quién eres; se pone al día por detrás.", "Si un móvil todavía apunta en la hoja, cada serie pasa a la base de datos al momento, sin volver a copiar la hoja entera."]}, {"v": "v1.4.5", "f": "03/12/2026", "c": ["Más rápida: la app abre desde la copia del móvil al momento y se pone al día por detrás; la rutina se carga de una vez en vez de en varios pasos; y la base de datos responde antes."]}, {"v": "v1.4.4", "f": "03/12/2026", "c": ["Modo PC y modo móvil: la app se adapta a dónde la abres y al tamaño de la ventana. En el ordenador, el inicio pone Dieta, Entreno y Check en una fila; la Dieta lleva la fecha, los totales y el tipo de día en una columna a la izquierda y las comidas en columnas; Check pone el peso a la izquierda y la gráfica, la tabla y el Progreso a la derecha; los días de entreno van en rejilla.", "Se puede forzar el modo para probar: «Pantalla: Auto · PC · Móvil» al final de la pantalla de entreno, o ?modo=pc / ?modo=movil en la dirección.", "DIETA: si tu móvil aún trabaja con la hoja, sale un aviso con «Entrar con Google» para activar el registro del día."]}, {"v": "v1.4.3", "f": "03/12/2026", "c": ["DIETA: «+ Añadir algo fuera del plan» en cada comida, con buscador (también por otros nombres) y kcal al momento según la cantidad. Si el alimento no está, lo creas ahí mismo. Suma al día y se puede quitar.", "DIETA: si tu entrenador te ha puesto objetivo, la barra de arriba compara con él; si no, con tu plan.", "Gestor, editor de mesociclos: plantillas de ejercicio (con sus series) y de día entero. «☆ Plantilla» guarda un ejercicio, «☆ Guardar día como plantilla» el día, y «+ Ejercicio de plantilla» / «+ Día de plantilla» los insertan como copia que puedes cambiar. Ya vienen los días y ejercicios de los entrenamientos de referencia.", "Gestor, editor de dieta: comidas guardadas sacadas de las dietas de referencia, para insertarlas escaladas al objetivo de cada comida y cambiar alimentos y cantidades.", "DIETA: las líneas de suplementación ya llevan la casilla alineada con las demás y su fondo azul no se sale de la tarjeta. «Hecha» de cada comida usa la misma casilla que las líneas (y no sale si la comida tiene una sola línea). La barra de totales se queda debajo de la cabecera al bajar."]}, {"v": "v1.4.2", "f": "03/12/2026", "c": ["DIETA: registro del día. Toca cada línea para marcarla hecha (otro toque: saltada) o pulsa «Hecha» en la comida. Arriba, fija, la fecha (con ‹ › para días anteriores) y lo que llevas de kcal, proteína, hidratos y grasa frente a tu plan. Se guarda en el móvil y se sube sola; sin cobertura, se sube luego.", "Progreso (desde DIETA o CHECK): medias semanales de lo registrado frente al plan, % del plan cumplido y peso frente a kcal en la misma gráfica.", "Gestor: «Editar mesociclo» (en Resumen y Ficha) para cambiar la rutina en curso sin empezar otra. Se edita una copia de su hoja y se aplica con «Aplicar cambios»: cada ejercicio que siga con el mismo nombre conserva sus series registradas, también las de después de abrir la edición; los nuevos empiezan vacíos. Se pueden añadir microciclos, no quitarlos."]}, {"v": "v1.4.1", "f": "03/12/2026", "c": ["Al entrar en el ordenador, «Gestor» y «Tracker» salen uno al lado del otro. El gestor es solo de ordenador: desde el móvil se entra directo al tracker.", "Gestor: en la lista, arriba los tuyos y debajo los asesorados.", "Gestor: el Resumen de cada persona en dos columnas, con sus datos a la izquierda y el cuestionario a la derecha, y los botones debajo de los dos.", "Gestor: la Ficha entra de una vez en la pantalla, con las tres columnas alineadas y el desglose del gasto debajo de la ficha.", "Gestor, objetivo del día: las kcal van en su propia fila y debajo proteína, grasa e hidratos; los tres días se reparten en columnas.", "Gestor: «Abrir su hoja» ya no ocupa toda la fila: va al lado de «Ficha».", "Gestor: debajo de la Ficha de cada persona, su histórico de peso (gráfica con la media de 7 días, medias semanales y tabla) y de perímetros."]}, {"v": "v1.4", "f": "03/12/2026", "c": ["Editor de dieta del gestor: versiones con comparación, plantillas escaladas al objetivo, comidas guardadas, alternativas automáticas del mismo grupo, instrucciones con frases guardadas, avisos de lo que choca con la ficha (alergias, lo que no come, cocina), día alto, dietas programadas con fecha de inicio, PDF y lista de la compra semanal.", "En tu DIETA: botón «Alto» si tu dieta tiene día alto, y las instrucciones al final."]}, {"v": "v1.3.9", "f": "03/12/2026", "c": ["Editor de dieta: teclado (Tab, Enter para línea nueva, Supr en línea vacía, Ctrl+Z y Ctrl+Y) y botón «Copiar entreno → descanso».", "Editor de dieta: «Ajustar a X kcal» con vista previa. Por defecto no toca la proteína: el cambio lo absorben hidratos y grasa.", "Gestor, objetivo del día: escribes kcal, proteína y grasa y los hidratos se calculan solos; casillas en una fila con sus colores, referencias debajo de cada una y «Misma P y G que entreno» en descanso.", "Editor de dieta: versiones. Cada guardado queda con fecha y hora; se pueden comparar dos (totales y cambios por línea) y restaurar una antigua como versión nueva.", "Editor de dieta: plantillas (guardar y cargar, escalada al objetivo de la persona con vista previa) y comidas guardadas (insertar en cualquier dieta, escalada al objetivo de esa comida)."]}, {"v": "v1.3.8", "f": "03/12/2026", "c": ["Gestor: editor de dieta nuevo para los asesorados de la base. Alimento con autocompletar sobre el catálogo común, cantidad aparte, kcal y macros de cada línea a la derecha, total al pie de cada comida y del día arriba, frente al objetivo. Si un alimento no existe, se crea al momento.", "Gestor: la Ficha se ve en columnas, con el gasto y el cuestionario al lado.", "Gestor: objetivo por comida como % del día (P, HC y G). Se reparte solo al añadir comidas, las demás se reajustan al cambiar una, hay candado para fijarlas y reparto peri-entreno.", "Gestor: botón «Equivalente» en las alternativas: calcula la cantidad que iguala el macro principal de la línea original."]}, {"v": "v1.3.7", "f": "03/12/2026", "c": ["Colores de macros en toda la app y en el gestor: kcal morado, proteína naranja, hidratos azul y grasa amarillo.", "Gestor: calculadora de gasto en la Ficha (basal con Mifflin, Katch-McArdle y Cunningham, pasos, entreno, cardio y digestión) y objetivo de kcal y macros a mano, con sus referencias. Sale también arriba de su Dieta."]}, {"v": "v1.3.6", "f": "03/12/2026", "c": ["Quien entra por primera vez ve su cuestionario nada más entrar, y si aún no tiene rutina lo dice en vez de dar error.", "Gestor: en el Resumen y la Ficha de cada persona sale su cuestionario inicial, con su último peso.", "Gestor: a quien se da de alta sin hoja ya se le puede montar mesociclo y dieta con los editores; al activar el mesociclo, su rutina le llega a la app."]}, {"v": "v1.3.5", "f": "03/12/2026", "c": ["Enlace de alta fijo en «Añadir persona»: uno para todos. Quien lo abre entra con su Google y se le crea la cuenta, pendiente hasta que la actives. Se puede copiar, apagar o cambiar."]}, {"v": "v1.3.4", "f": "03/12/2026", "c": ["Gestor nuevo: primero eliges a quién gestionar, con una tarjeta por persona; al pulsarla tienes todo lo suyo en pestañas: Resumen, Entreno, Dieta, Progreso y Ficha.", "«Añadir persona» y «Panel de todos» tienen su propia pantalla; tras un alta o un cambio vuelves a la lista ya actualizada."]}, {"v": "v1.3.3", "f": "03/12/2026", "c": ["En el ordenador, al entrar sales a elegir: «Gestor» o «Tracker». Gestor te lleva directo a la gestión de personas; Tracker, a tus tres botones de siempre.", "En el móvil no cambia nada: sigues entrando en Dieta, Entreno y Check."]}, {"v": "v1.3.2", "f": "03/12/2026", "c": ["Asesorados: se les puede dar de alta sin hoja de cálculo, viven en la base de datos.", "Invitación por enlace: el gestor crea un enlace de un solo uso y quien lo abre se crea la cuenta al entrar con su Google.", "La primera vez que entra alguien nuevo, la app le pide sus datos en un cuestionario corto por pasos; si lo deja a medias, lo retoma donde iba.", "Novedades más cortas: ahora se agrupan por tema y las correcciones pequeñas llevan su propio número de versión (1.3.1, 1.3.2…)."]}, {"v": "v1.3.1", "f": "02/12/2026", "c": ["Pantalla de inicio con tres botones grandes: Dieta, Entreno y Check, que caben siempre en la pantalla.", "Check: apuntas el peso del día y queda guardado.", "Cardio: se guarda con un botón, después de marcar los que hayas hecho.", "El aviso de versión nueva se pone delante y se cierra con «Entendido»."]}, {"v": "v1.3", "f": "02/12/2026", "c": ["Tus datos viven ahora en una base de datos, más rápida. Tu hoja de Google se sigue poniendo al día sola cada 15 minutos y, si la base falla al leer, la app tira de la hoja.", "Historial de cada ejercicio: cada serie de cada microciclo con su fecha, desde la lista del día y desde dentro del ejercicio.", "Sugerencia de carga nueva: sale del 1RM de esa misma serie el microciclo pasado, corregida con cómo te está yendo hoy, redondeada al salto del ejercicio y explicada.", "Series por bloques (6+6+6), con pesos distintos por bloque si bajas, y parciales por bloques como en la rutina.", "Los vídeos se abren en la app de YouTube y ya no cortan la música; los pitidos del descanso solo la bajan un momento.", "Gestor: editor de mesociclos y de dieta, panel con todas las personas, gráficas de progreso, estancamiento y volumen, biblioteca de ejercicios, altas sin hoja e invitaciones por enlace.", "«ROLL» pasa a llamarse «Microciclo» en toda la app."]}, {"v": "v1.2", "f": "26/11/2026", "c": ["Pantalla inicial nueva: un botón por día de entrenamiento, agrupados en bloques por el descanso y con un tick en el que ya has hecho.", "La serie enseña peso, reps y RIR en la misma fila, con + y − en cada uno; el RIR también se escribe («RP» o «Fallo»).", "La lista del día enseña todas las series: las hechas, la actual resaltada y las que faltan.", "Si alguien toca la hoja mientras registras, la serie no se pierde ni se escribe en otro sitio: te avisa para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y tu gimnasio se guardan en el servidor, así que sirven en cualquier móvil.", "EJ alternativo: cambiar un ejercicio solo para hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios con alta, baja y ficha, servicio por persona (entreno, dieta o completo) y altas en pausa hasta comprobar su hoja."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás, y marcadas en la lista del día.", "Pantalla de progreso y récords por microciclo, con la evolución de cada ejercicio y comparación entre dos.", "La sugerencia propone peso y repeticiones, y dice si toca subir, mantener o bajar.", "Gimnasio de hoy: se elige al abrir la sesión y las comparaciones y los récords usan solo el habitual.", "Series de aproximación, calculadora de discos y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos, y botones grandes con «igual que la serie anterior».", "Lista de la compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Gestor: acceso a todas las personas, con su rutina en tabla y las gráficas de cada ejercicio."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con tu hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con la tabla de equivalencias y la suplementación.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
-<script src="./datos-supabase.js?r=20"></script>
+<script type="application/json" id="cambiosData">[{"v": "v1.4.11", "f": "03/12/2026", "c": ["Gestor, editor de dieta: cada comida enseña arriba su objetivo según el reparto (kcal, P, HC y G), lo que llevas y lo que falta, en entreno y descanso. «Ajustar a su objetivo» cuadra las cantidades: la proteína con las líneas de proteína, los hidratos con las de hidratos y la grasa con las de grasa.", "Al poner un alimento, la cantidad sale sola para llenar lo que le falta a la comida de su macro principal, y se añaden las alternativas que sueles pautar con él (por ejemplo pollo → ternera, pescado), en la proporción de tus dietas. Si cambias la cantidad, las alternativas le siguen; si tocas una a mano, se queda como la dejes.", "Plantillas por comida: «Plantillas C1» (C2, C3…) en cada comida lista las tuyas de ese número y la rellena ajustada a su objetivo. «Guardar como plantilla C1» guarda la comida para reutilizarla.", "«+ Comida» y el reparto (partes iguales, peri-entreno) van justo debajo de la última comida."]}, {"v": "v1.4.10", "f": "03/12/2026", "c": ["Gestor: la lista de usuarios sale al momento con la última copia y se pone al día por detrás. Las dos lecturas (perfiles y fichas) van a la vez en vez de una detrás de otra."]}, {"v": "v1.4.9", "f": "03/12/2026", "c": ["DIETA: al marcar una línea como hecha sale su cantidad del plan (por ejemplo 70 g) y la puedes cambiar por lo que comiste (60 g, 40 g…). Las kcal y los macros de esa línea, de la comida y del día se recalculan al momento. «Como el plan» lo deja como estaba.", "Para sumar otro alimento a una comida (por ejemplo 30 g de harina de avena), «+ Añadir algo fuera del plan» al final de cada comida."]}, {"v": "v1.4.8", "f": "03/12/2026", "c": ["La flecha ‹ de volver baja a la altura del título, para que no quede bajo la isla de arriba del iPhone."]}, {"v": "v1.4.7", "f": "03/12/2026", "c": ["Entreno: en la pantalla del día, la flecha ‹ de arriba vuelve a elegir día o microciclo. Ya no hace falta bajar hasta el final; ese botón de abajo desaparece."]}, {"v": "v1.4.6", "f": "03/12/2026", "c": ["Arranque más rápido: con la sesión de Google iniciada, la app ya no espera al servidor para saber quién eres; se pone al día por detrás.", "Si un móvil todavía apunta en la hoja, cada serie pasa a la base de datos al momento, sin volver a copiar la hoja entera."]}, {"v": "v1.4.5", "f": "03/12/2026", "c": ["Más rápida: la app abre desde la copia del móvil al momento y se pone al día por detrás; la rutina se carga de una vez en vez de en varios pasos; y la base de datos responde antes."]}, {"v": "v1.4.4", "f": "03/12/2026", "c": ["Modo PC y modo móvil: la app se adapta a dónde la abres y al tamaño de la ventana. En el ordenador, el inicio pone Dieta, Entreno y Check en una fila; la Dieta lleva la fecha, los totales y el tipo de día en una columna a la izquierda y las comidas en columnas; Check pone el peso a la izquierda y la gráfica, la tabla y el Progreso a la derecha; los días de entreno van en rejilla.", "Se puede forzar el modo para probar: «Pantalla: Auto · PC · Móvil» al final de la pantalla de entreno, o ?modo=pc / ?modo=movil en la dirección.", "DIETA: si tu móvil aún trabaja con la hoja, sale un aviso con «Entrar con Google» para activar el registro del día."]}, {"v": "v1.4.3", "f": "03/12/2026", "c": ["DIETA: «+ Añadir algo fuera del plan» en cada comida, con buscador (también por otros nombres) y kcal al momento según la cantidad. Si el alimento no está, lo creas ahí mismo. Suma al día y se puede quitar.", "DIETA: si tu entrenador te ha puesto objetivo, la barra de arriba compara con él; si no, con tu plan.", "Gestor, editor de mesociclos: plantillas de ejercicio (con sus series) y de día entero. «☆ Plantilla» guarda un ejercicio, «☆ Guardar día como plantilla» el día, y «+ Ejercicio de plantilla» / «+ Día de plantilla» los insertan como copia que puedes cambiar. Ya vienen los días y ejercicios de los entrenamientos de referencia.", "Gestor, editor de dieta: comidas guardadas sacadas de las dietas de referencia, para insertarlas escaladas al objetivo de cada comida y cambiar alimentos y cantidades.", "DIETA: las líneas de suplementación ya llevan la casilla alineada con las demás y su fondo azul no se sale de la tarjeta. «Hecha» de cada comida usa la misma casilla que las líneas (y no sale si la comida tiene una sola línea). La barra de totales se queda debajo de la cabecera al bajar."]}, {"v": "v1.4.2", "f": "03/12/2026", "c": ["DIETA: registro del día. Toca cada línea para marcarla hecha (otro toque: saltada) o pulsa «Hecha» en la comida. Arriba, fija, la fecha (con ‹ › para días anteriores) y lo que llevas de kcal, proteína, hidratos y grasa frente a tu plan. Se guarda en el móvil y se sube sola; sin cobertura, se sube luego.", "Progreso (desde DIETA o CHECK): medias semanales de lo registrado frente al plan, % del plan cumplido y peso frente a kcal en la misma gráfica.", "Gestor: «Editar mesociclo» (en Resumen y Ficha) para cambiar la rutina en curso sin empezar otra. Se edita una copia de su hoja y se aplica con «Aplicar cambios»: cada ejercicio que siga con el mismo nombre conserva sus series registradas, también las de después de abrir la edición; los nuevos empiezan vacíos. Se pueden añadir microciclos, no quitarlos."]}, {"v": "v1.4.1", "f": "03/12/2026", "c": ["Al entrar en el ordenador, «Gestor» y «Tracker» salen uno al lado del otro. El gestor es solo de ordenador: desde el móvil se entra directo al tracker.", "Gestor: en la lista, arriba los tuyos y debajo los asesorados.", "Gestor: el Resumen de cada persona en dos columnas, con sus datos a la izquierda y el cuestionario a la derecha, y los botones debajo de los dos.", "Gestor: la Ficha entra de una vez en la pantalla, con las tres columnas alineadas y el desglose del gasto debajo de la ficha.", "Gestor, objetivo del día: las kcal van en su propia fila y debajo proteína, grasa e hidratos; los tres días se reparten en columnas.", "Gestor: «Abrir su hoja» ya no ocupa toda la fila: va al lado de «Ficha».", "Gestor: debajo de la Ficha de cada persona, su histórico de peso (gráfica con la media de 7 días, medias semanales y tabla) y de perímetros."]}, {"v": "v1.4", "f": "03/12/2026", "c": ["Editor de dieta del gestor: versiones con comparación, plantillas escaladas al objetivo, comidas guardadas, alternativas automáticas del mismo grupo, instrucciones con frases guardadas, avisos de lo que choca con la ficha (alergias, lo que no come, cocina), día alto, dietas programadas con fecha de inicio, PDF y lista de la compra semanal.", "En tu DIETA: botón «Alto» si tu dieta tiene día alto, y las instrucciones al final."]}, {"v": "v1.3.9", "f": "03/12/2026", "c": ["Editor de dieta: teclado (Tab, Enter para línea nueva, Supr en línea vacía, Ctrl+Z y Ctrl+Y) y botón «Copiar entreno → descanso».", "Editor de dieta: «Ajustar a X kcal» con vista previa. Por defecto no toca la proteína: el cambio lo absorben hidratos y grasa.", "Gestor, objetivo del día: escribes kcal, proteína y grasa y los hidratos se calculan solos; casillas en una fila con sus colores, referencias debajo de cada una y «Misma P y G que entreno» en descanso.", "Editor de dieta: versiones. Cada guardado queda con fecha y hora; se pueden comparar dos (totales y cambios por línea) y restaurar una antigua como versión nueva.", "Editor de dieta: plantillas (guardar y cargar, escalada al objetivo de la persona con vista previa) y comidas guardadas (insertar en cualquier dieta, escalada al objetivo de esa comida)."]}, {"v": "v1.3.8", "f": "03/12/2026", "c": ["Gestor: editor de dieta nuevo para los asesorados de la base. Alimento con autocompletar sobre el catálogo común, cantidad aparte, kcal y macros de cada línea a la derecha, total al pie de cada comida y del día arriba, frente al objetivo. Si un alimento no existe, se crea al momento.", "Gestor: la Ficha se ve en columnas, con el gasto y el cuestionario al lado.", "Gestor: objetivo por comida como % del día (P, HC y G). Se reparte solo al añadir comidas, las demás se reajustan al cambiar una, hay candado para fijarlas y reparto peri-entreno.", "Gestor: botón «Equivalente» en las alternativas: calcula la cantidad que iguala el macro principal de la línea original."]}, {"v": "v1.3.7", "f": "03/12/2026", "c": ["Colores de macros en toda la app y en el gestor: kcal morado, proteína naranja, hidratos azul y grasa amarillo.", "Gestor: calculadora de gasto en la Ficha (basal con Mifflin, Katch-McArdle y Cunningham, pasos, entreno, cardio y digestión) y objetivo de kcal y macros a mano, con sus referencias. Sale también arriba de su Dieta."]}, {"v": "v1.3.6", "f": "03/12/2026", "c": ["Quien entra por primera vez ve su cuestionario nada más entrar, y si aún no tiene rutina lo dice en vez de dar error.", "Gestor: en el Resumen y la Ficha de cada persona sale su cuestionario inicial, con su último peso.", "Gestor: a quien se da de alta sin hoja ya se le puede montar mesociclo y dieta con los editores; al activar el mesociclo, su rutina le llega a la app."]}, {"v": "v1.3.5", "f": "03/12/2026", "c": ["Enlace de alta fijo en «Añadir persona»: uno para todos. Quien lo abre entra con su Google y se le crea la cuenta, pendiente hasta que la actives. Se puede copiar, apagar o cambiar."]}, {"v": "v1.3.4", "f": "03/12/2026", "c": ["Gestor nuevo: primero eliges a quién gestionar, con una tarjeta por persona; al pulsarla tienes todo lo suyo en pestañas: Resumen, Entreno, Dieta, Progreso y Ficha.", "«Añadir persona» y «Panel de todos» tienen su propia pantalla; tras un alta o un cambio vuelves a la lista ya actualizada."]}, {"v": "v1.3.3", "f": "03/12/2026", "c": ["En el ordenador, al entrar sales a elegir: «Gestor» o «Tracker». Gestor te lleva directo a la gestión de personas; Tracker, a tus tres botones de siempre.", "En el móvil no cambia nada: sigues entrando en Dieta, Entreno y Check."]}, {"v": "v1.3.2", "f": "03/12/2026", "c": ["Asesorados: se les puede dar de alta sin hoja de cálculo, viven en la base de datos.", "Invitación por enlace: el gestor crea un enlace de un solo uso y quien lo abre se crea la cuenta al entrar con su Google.", "La primera vez que entra alguien nuevo, la app le pide sus datos en un cuestionario corto por pasos; si lo deja a medias, lo retoma donde iba.", "Novedades más cortas: ahora se agrupan por tema y las correcciones pequeñas llevan su propio número de versión (1.3.1, 1.3.2…)."]}, {"v": "v1.3.1", "f": "02/12/2026", "c": ["Pantalla de inicio con tres botones grandes: Dieta, Entreno y Check, que caben siempre en la pantalla.", "Check: apuntas el peso del día y queda guardado.", "Cardio: se guarda con un botón, después de marcar los que hayas hecho.", "El aviso de versión nueva se pone delante y se cierra con «Entendido»."]}, {"v": "v1.3", "f": "02/12/2026", "c": ["Tus datos viven ahora en una base de datos, más rápida. Tu hoja de Google se sigue poniendo al día sola cada 15 minutos y, si la base falla al leer, la app tira de la hoja.", "Historial de cada ejercicio: cada serie de cada microciclo con su fecha, desde la lista del día y desde dentro del ejercicio.", "Sugerencia de carga nueva: sale del 1RM de esa misma serie el microciclo pasado, corregida con cómo te está yendo hoy, redondeada al salto del ejercicio y explicada.", "Series por bloques (6+6+6), con pesos distintos por bloque si bajas, y parciales por bloques como en la rutina.", "Los vídeos se abren en la app de YouTube y ya no cortan la música; los pitidos del descanso solo la bajan un momento.", "Gestor: editor de mesociclos y de dieta, panel con todas las personas, gráficas de progreso, estancamiento y volumen, biblioteca de ejercicios, altas sin hoja e invitaciones por enlace.", "«ROLL» pasa a llamarse «Microciclo» en toda la app."]}, {"v": "v1.2", "f": "26/11/2026", "c": ["Pantalla inicial nueva: un botón por día de entrenamiento, agrupados en bloques por el descanso y con un tick en el que ya has hecho.", "La serie enseña peso, reps y RIR en la misma fila, con + y − en cada uno; el RIR también se escribe («RP» o «Fallo»).", "La lista del día enseña todas las series: las hechas, la actual resaltada y las que faltan.", "Si alguien toca la hoja mientras registras, la serie no se pierde ni se escribe en otro sitio: te avisa para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y tu gimnasio se guardan en el servidor, así que sirven en cualquier móvil.", "EJ alternativo: cambiar un ejercicio solo para hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios con alta, baja y ficha, servicio por persona (entreno, dieta o completo) y altas en pausa hasta comprobar su hoja."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás, y marcadas en la lista del día.", "Pantalla de progreso y récords por microciclo, con la evolución de cada ejercicio y comparación entre dos.", "La sugerencia propone peso y repeticiones, y dice si toca subir, mantener o bajar.", "Gimnasio de hoy: se elige al abrir la sesión y las comparaciones y los récords usan solo el habitual.", "Series de aproximación, calculadora de discos y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos, y botones grandes con «igual que la serie anterior».", "Lista de la compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Gestor: acceso a todas las personas, con su rutina en tabla y las gráficas de cada ejercicio."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con tu hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con la tabla de equivalencias y la suplementación.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
+<script src="./datos-supabase.js?r=21"></script>
 <script>
 /* ============ PERFILES ============ */
-const VERSION='v1.4.9 beta';
-const BUILD=64;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const VERSION='v1.4.11 beta';
+const BUILD=66;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -2814,6 +2817,12 @@ async function goGest(aUsuarios){
   gestVista='personas'; gestP=null;
   $('gProf').innerHTML=''; $('gModo').innerHTML=''; $('gDias').innerHTML='';
   $('gBody').innerHTML='<div class="msg">Leyendo los usuarios…</div>'; window.scrollTo(0,0);
+  // Rápido: se pinta al momento con la última lista guardada y las dos lecturas
+  // (perfiles y fichas) van a la vez; al llegar, se pone al día por detrás.
+  const pU=api({action:'g_usuarios'}).then(u=>({u}),e=>({e}));
+  let deCopia=false;
+  try{ const cl=JSON.parse(localStorage.getItem(GESTK+'.lista')||'[]')||[], cu=JSON.parse(localStorage.getItem(GESTK+'.usu')||'null');
+    if(cl.length&&cu&&cu.perfiles){ gestLista=cl; gestU=Object.assign(cu,{deCopia:true}); deCopia=true; gestUsuarios(false); } }catch(e){}
   // lista completa de perfiles: de la hoja si hay red; si no, la última guardada
   try{
     const j=await api({action:'perfiles',todos:true});
@@ -2827,8 +2836,18 @@ async function goGest(aUsuarios){
   if(!gestLista.length){ $('gBody').innerHTML='<div class="msg">No he podido leer la lista de usuarios. Si acabas de cambiar el script, comprueba que has creado una «Nueva versión» de la implementación.</div>'; return; }
   // Desde el inicio del ordenador se entra por la gestión de personas, que es
   // a lo que se viene; desde dentro, a lo último que estuvieras mirando.
-  gestUsuarios(true);
+  const ru=await pU;
+  if(ru.u){ const antes=deCopia?JSON.stringify(Object.assign({},gestU,{deCopia:undefined})):'';
+    gestU=ru.u; gestGuardaU();
+    if($('vGest').classList.contains('hide')) return;
+    // las notas privadas no se guardan en la copia: si la ficha está abierta, se ponen ahora
+    const nt=$('gfNot'), F=gestFicha&&fichaDe(gestFicha); if(nt&&F&&!nt.value) nt.value=F.notas||'';
+    if(!deCopia) gestUsuarios(false);
+    else if(gestVista==='personas'&&!gestFicha&&antes!==JSON.stringify(Object.assign({},gestU,{deCopia:undefined}))) pintaUsuarios();
+  } else if(!deCopia) gestUsuarios(true);
 }
+/* Copia de la lista de usuarios para abrir el gestor al momento (sin las notas privadas) */
+function gestGuardaU(){ try{ const c=JSON.parse(JSON.stringify(gestU)); (c.perfiles||[]).forEach(x=>{ delete x.notas; }); delete c.deCopia; localStorage.setItem(GESTK+'.usu',JSON.stringify(c)); }catch(e){} }
 const gestAbre=p=>gestPersona(p,'entreno');
 async function gestCarga(p){
   if(!p) return;
@@ -2885,7 +2904,7 @@ function gestIr(vista){
 /* Después de tocar algo (alta, ficha, activar, baja) hay que releer la lista
    del libro central antes de volver a pintar. */
 async function gestTrasCambio(vista){
-  try{ gestU=await api({action:'g_usuarios'}); }catch(e){}
+  try{ gestU=await api({action:'g_usuarios'}); gestGuardaU(); }catch(e){}
   if($('vGest').classList.contains('hide')) return;
   if(vista==='ficha'&&gestP){ gestVista='persona'; gestTab='ficha'; gestBarra(); pintaUsuarios2Ficha(); return; }
   gestIr('personas');
@@ -3234,7 +3253,7 @@ async function gestUsuarios(recarga){
   gestBarra();
   if(recarga!==false||!gestU){
     if(!gestU) $('gBody').innerHTML='<div class="msg">Leyendo los usuarios…</div>';
-    try{ gestU=await api({action:'g_usuarios'}); }
+    try{ gestU=await api({action:'g_usuarios'}); gestGuardaU(); }
     catch(e){ $('gBody').innerHTML='<div class="msg bad">No he podido leer los usuarios: '+esc((e&&e.message)||e)+'.</div>'; return; }
   }
   if($('vGest').classList.contains('hide')) return;
@@ -3335,6 +3354,7 @@ function pintaUsuarios(){
     api({action:'g_planes',id:F.id}).then(r=>{ const c=$('gfPlanes'); if(!c||gestFicha!==F.id) return;
       c.innerHTML=(r.planes||[]).length?'<b>Historial de planes</b><br>'+r.planes.slice().reverse().map(x=>esc(x.fecha)+' · '+esc(x.tipo)+' · '+esc(x.plan)+(x.comentario?' — '+esc(x.comentario):'')).join('<br>'):'Sin planes anotados todavía.'; }).catch(()=>{});
     $('gfOk').onclick=async()=>{
+      if(gestU&&gestU.deCopia){ $('gBody').querySelector('#gfOk').textContent='Un momento, poniendo al día…'; return; }
       const campos={ servicio:$('gfSrv').value, sexo:$('gfSex').value, inicio:$('gfIni').value.trim(), objetivo:$('gfObj').value.trim(), notas:$('gfNot').value };
       if(!F.fijo){
         campos.nombre=$('gfNom').value.trim(); campos.estado=$('gfEst').value;
@@ -3850,6 +3870,11 @@ function dnTotComida(c,dia){ const t={k:0,p:0,hc:0,g:0};
 function dnTotDia(d,dia){ const t={k:0,p:0,hc:0,g:0}; (d.comidas||[]).forEach(c=>dnSuma(t,dnTotComida(c,dia))); return t; }
 const dnBusca=(cat,txt)=>{ const q=sinTilde(String(txt||'')).trim(); if(!q) return null;
   return cat.find(a=>sinTilde(a.nombre)===q||(a.alias||[]).some(x=>sinTilde(x)===q))||null; };
+/* Al terminar de escribir: si no es un nombre exacto, el único alimento que lo contiene
+   («pollo» → «Pechuga de pollo o pavo»), o el que empieza así si hay varios */
+const dnBuscaLaxa=(cat,txt)=>{ const ex=dnBusca(cat,txt); if(ex) return ex; const q=sinTilde(String(txt||'')).trim(); if(q.length<3) return null;
+  const nm=a=>[a.nombre].concat(a.alias||[]).map(sinTilde), c=cat.filter(a=>nm(a).some(x=>x.indexOf(q)>=0));
+  if(c.length===1) return c[0]; const e=c.filter(a=>nm(a).some(x=>x.indexOf(q)===0)); return e.length===1?e[0]:null; };
 const dnMacHtml=m=>!m?'<span class="dnm"></span>'
   :'<span class="dnm"><b class="kc">'+n1(m.k)+'</b><span class="mp">'+n1(m.p,1)+'</span><span class="mh">'+n1(m.hc,1)+'</span><span class="mg">'+n1(m.g,1)+'</span></span>';
 const dnTotHtml=(t,o)=>'<b class="kc">'+n1(t.k)+' kcal</b> · <span class="mp"><b>P</b> '+n1(t.p)+'</span> · <span class="mh"><b>HC</b> '+n1(t.hc)+'</span> · <span class="mg"><b>G</b> '+n1(t.g)+'</span>'
@@ -4117,6 +4142,7 @@ async function dietaNuevaAbre(F,pre){
   try{ DN.cat=await window.TRACKER_SB.dieta.catalogo(); }catch(e){ DN.msg=['bad','No he podido leer el catálogo: '+esc((e&&e.message)||e)]; }
   const g=await leeGasto({id:F.id},true); if(g){ DN.obj=g.objetivo||{}; DN.ficha=g.ficha||{}; }
   try{ DN.frases=await window.TRACKER_SB.dieta.frases(); }catch(e){ DN.frases=null; }
+  try{ DN.paut=dnPautaMapa(await window.TRACKER_SB.dieta.pautadas()); }catch(e){ DN.paut={}; }
   if(!DN||DN.F.id!==F.id) return;
   pintaDN();
 }
@@ -4138,9 +4164,14 @@ const dnPie=c=>{ const e=dnTotComida(c,'entreno'), d=dnTotComida(c,'descanso'), 
   let h='<div>Entreno: '+dnTotHtml(e)+dnDif(e,oe)+'</div><div>Descanso: '+dnTotHtml(d)+dnDif(d,od)+'</div>';
   if(dnHayAlto()){ const a=dnTotComida(c,'alto'); h+='<div>Alto: '+dnTotHtml(a)+dnDif(a,dnObjComida(c,DN.obj.alto))+'</div>'; }
   return h; };
-const dnObjTxt=c=>{ const f=(nom,o)=>!o?'':'<span>'+nom+': '+dnTotHtml(o)+'</span>';
-  const t=f('Entreno',dnObjComida(c,DN.obj.entreno))+f('Descanso',dnObjComida(c,DN.obj.descanso))+(dnHayAlto()?f('Alto',dnObjComida(c,DN.obj.alto)):'');
-  return t||'<span style="color:var(--dim)">Pon el objetivo del día en su Ficha para ver aquí los gramos.</span>'; };
+const dnObjTxt=c=>{
+  const filas=DN_DIAS().map(x=>{ const o=dnObjComida(c,DN.obj[x[0]]); if(!o) return '';
+    const t=dnTotComida(c,x[0]), f={k:o.k-t.k,p:o.p-t.p,hc:o.hc-t.hc,g:o.g-t.g};
+    const fz=(v,cl,lb)=>'<span class="'+cl+(Math.abs(v)<(lb==='kcal'?25:2)?' fok':v<0?' fpasa':'')+'">'+(lb==='kcal'?'<b>'+(v>0?'':'+')+n1(Math.abs(v))+'</b> kcal':'<b>'+lb+'</b> '+(v>0?'':'+')+n1(Math.abs(v)))+'</span>';
+    return '<tr><th>'+x[1].replace('Día de ','').replace('Día ','')+'</th><td>'+dnTotHtml(o)+'</td><td>'+dnTotHtml(t)+'</td>'
+      +'<td class="dnfalta">'+fz(f.k,'kc','kcal')+' · '+fz(f.p,'mp','P')+' · '+fz(f.hc,'mh','HC')+' · '+fz(f.g,'mg','G')+'</td></tr>'; }).join('');
+  return filas?'<table class="dnobt"><tr><th></th><th>Objetivo</th><th>Llevas</th><th>Falta <small>(+ = te pasas)</small></th></tr>'+filas+'</table>'
+    :'<span style="color:var(--dim)">Pon el objetivo del día en su Ficha para ver aquí lo que tiene que llevar esta comida.</span>'; };
 function dnAjHtml(){
   const A=DN.aj; if(!A) return '';
   let h='<div class="dnaj"><div class="dnajf"><b>Ajustar</b><select id="ajDia"><option value="entreno"'+(A.dia==='entreno'?' selected':'')+'>Día de entreno</option><option value="descanso"'+(A.dia==='descanso'?' selected':'')+'>Día de descanso</option>'+(dnHayAlto()?'<option value="alto"'+(A.dia==='alto'?' selected':'')+'>Día alto</option>':'')+'</select>'
@@ -4173,6 +4204,83 @@ function dnCatHtml(){
       +'<td><select data-cag="'+i+'"><option value="">—</option>'+[['hc','HC'],['prot','Proteína'],['grasa','Grasa'],['otro','Otro']].map(x=>'<option value="'+x[0]+'"'+(a.grupo===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></td>'
       +'<td><input type="text" data-cae="'+i+'" value="'+esc((a.etiquetas||[]).join(', '))+'" placeholder="lácteo, gluten…" style="width:100%"></td></tr>').join('')+'</table></div>';
 }
+/* ---- Alternativas pautadas: lo que sueles poner como alternativa de cada alimento, y en
+   qué proporción, sacado de todas las dietas y plantillas. {id principal: [{id, r, n}]} ---- */
+function dnPautaMapa(items){
+  const g={}, out={};
+  (items||[]).forEach(x=>{ const k=x.comida_id+'|'+x.grupo; (g[k]=g[k]||[]).push(x); });
+  Object.values(g).forEach(L=>{ if(L.length<2) return; L.sort((a,b)=>a.orden-b.orden);
+    const p=L[0], q0=+p.cantidad; if(!(q0>0)) return;
+    L.slice(1).forEach(x=>{ if(!(+x.cantidad>0)||x.alimento_id===p.alimento_id) return;
+      const m=(out[p.alimento_id]=out[p.alimento_id]||{}); (m[x.alimento_id]=m[x.alimento_id]||[]).push(+x.cantidad/q0); }); });
+  const res={};
+  Object.keys(out).forEach(pid=>{ res[pid]=Object.keys(out[pid]).map(id=>{ const rs=out[pid][id].slice().sort((a,b)=>a-b);
+      return {id:id,n:rs.length,r:rs[Math.floor((rs.length-1)/2)]}; }).sort((a,b)=>b.n-a.n); });
+  return res;
+}
+function dnAltsPautadas(a0){
+  if(!a0||!a0.alim) return [];
+  return ((DN.paut||{})[a0.alim.id]||[]).map(x=>({alim:DN.cat.find(c=>c.id===x.id),r:x.r}))
+    .filter(x=>x.alim&&!dnChoca(x.alim,DN.ficha)).slice(0,4);
+}
+/* Al elegir el alimento principal de una línea: pone sus alternativas pautadas (las que no
+   has tocado a mano), con la cantidad en la proporción de siempre. */
+function dnPonPautadas(l){
+  const a0=l.alts[0]; if(!a0||!a0.alim) return 0;
+  if(l.alts.slice(1).some(a=>(a.alim||a.txt)&&!a.auto)) return 0;
+  const P=dnAltsPautadas(a0); if(!P.length){ l.alts=[a0]; return 0; }
+  const q0=dnNum(a0.cant);
+  l.alts=[a0].concat(P.map(x=>({alim:x.alim,txt:x.alim.nombre,cant:q0>0?dnRedondea(q0*x.r,x.alim):'',auto:true,r:x.r})));
+  return P.length;
+}
+/* Si cambia la cantidad del principal, las alternativas automáticas le siguen */
+function dnSiguePautadas(l){ const q0=dnNum(l.alts[0]&&l.alts[0].cant);
+  l.alts.slice(1).forEach(a=>{ if(a.auto&&a.r&&a.alim) a.cant=q0>0?dnRedondea(q0*a.r,a.alim):''; }); }
+/* Día de la línea a efectos de objetivo: «Siempre» cuenta como entreno */
+const dnDiaDe=l=>l.dia==='ambos'?'entreno':l.dia;
+/* Cantidad para llenar lo que le falta a la comida del macro principal de ese alimento */
+function dnCantAuto(c,li,alim){
+  if(!alim||alim.por==='ración') return null;
+  const l=c.lineas[li], dia=dnDiaDe(l), o=dnObjComida(c,DN.obj[dia]); if(!o) return null;
+  const t={k:0,p:0,hc:0,g:0}; c.lineas.forEach((x,i)=>{ if(i!==li&&(x.dia==='ambos'||x.dia===dia)) dnSuma(t,dnMac(x.alts[0])); });
+  const m=[['p',alim.prot*4],['hc',alim.hc*4],['g',alim.grasa*9]].sort((a,b)=>b[1]-a[1])[0][0];
+  const per=m==='p'?alim.prot:m==='hc'?alim.hc:alim.grasa; if(!(per>0)) return null;
+  const falta=o[m]-t[m]; if(!(falta>0)) return null;
+  return dnRedondea(alim.por==='unidad'?falta/per:falta/per*100,alim);
+}
+/* «Ajustar a su objetivo»: cada macro lo ajustan las líneas en las que es el principal
+   (proteína con las de proteína, HC con las de HC, grasa con las de grasa). Las
+   alternativas se escalan igual, así siguen siendo equivalentes. */
+function dnAjustaComida(c){
+  let n=0;
+  DN_DIAS().forEach(x=>{ const dia=x[0], o=dnObjComida(c,DN.obj[dia]); if(!o) return;
+    const lin=c.lineas.filter(l=>l.dia===dia||(l.dia==='ambos'&&dia==='entreno')); if(!lin.length) return;
+    const vale=l=>{ const a=l.alts[0]; return a&&a.alim&&a.alim.por!=='ración'&&dnNum(a.cant)>0; };
+    for(let it=0;it<5;it++) DNM.forEach(m=>{ const tot=dnTotComida(c,dia), mios=lin.filter(l=>vale(l)&&dnPrincipal(dnMac(l.alts[0]))===m);
+      const s=mios.reduce((t,l)=>t+dnMac(l.alts[0])[m],0); if(!(s>0)) return;
+      const f=Math.max(0.1,(o[m]-(tot[m]-s))/s);
+      mios.forEach(l=>l.alts.forEach(a=>{ if(a.alim&&a.alim.por!=='ración'&&dnNum(a.cant)>0) a.cant=dnNum(a.cant)*f; })); });
+    lin.forEach(l=>l.alts.forEach(a=>{ if(a.alim&&a.alim.por!=='ración'&&dnNum(a.cant)>0){ a.cant=dnRedondea(dnNum(a.cant),a.alim); n++; } })); });
+  return n;
+}
+/* Número de la comida (C1, C2…): el de su nombre («Comida 3», «C3») o su posición */
+const dnSlot=(c,i)=>{ const m=String(c.nombre||'').match(/(?:comida|\bc)\s*(\d+)/i); return m?+m[1]:i+1; };
+/* Plantillas de comida que valen para ese número: las que llevan «C3» (o «C1/C3») en el nombre */
+const dnSlotsDe=nom=>{ const out=[]; String(nom||'').replace(/\bC(\d+)/gi,(x,n)=>{ out.push(+n); return x; }); return out; };
+function dnCplHtml(ci){
+  const C=DN.cpl; if(!C||C.ci!==ci) return '';
+  if(C.cargando) return '<div class="dnaj">Leyendo plantillas…</div>';
+  const n=dnSlot(DN.d.comidas[ci],ci), suyas=C.lista.filter(v=>dnSlotsDe(v.nombre).indexOf(n)>=0), otras=C.lista.filter(v=>suyas.indexOf(v)<0);
+  const fila=v=>{ const i=C.lista.indexOf(v), e=dnTotDia(v,'entreno'), c0=v.comidas[0];
+    return '<tr><td><b>'+esc(v.nombre||'(sin nombre)')+'</b><br><small>'+(c0?c0.lineas.map(l=>l.alts[0]&&l.alts[0].alim?esc(l.alts[0].alim.nombre):'').filter(Boolean).join(' · '):'')+' · <span class="kc">'+n1(e.k)+'</span> kcal tal cual</small></td>'
+      +'<td style="text-align:right;white-space:nowrap"><button data-cplu="'+i+'">Usar</button> <button data-cplx="'+i+'" title="Borrar plantilla">✕</button></td></tr>'; };
+  let h='<div class="dnaj"><div class="dnajf"><b>Plantillas para C'+n+'</b><span style="color:var(--dim)">Se ajustan solas al objetivo de esta comida. Sustituyen lo que tenga.</span><button data-cplno="1">Cerrar</button></div>';
+  h+=suyas.length?'<table class="gcq" style="width:100%;border-collapse:collapse;margin-top:8px">'+suyas.map(fila).join('')+'</table>'
+    :'<div class="gley" style="margin:8px 2px 0">No hay plantillas de C'+n+' todavía. Monta la comida y pulsa «Guardar como plantilla C'+n+'».</div>';
+  if(otras.length) h+=C.todas?'<div class="gley" style="margin:10px 2px 2px">Otras comidas</div><table class="gcq" style="width:100%;border-collapse:collapse">'+otras.map(fila).join('')+'</table>'
+    :'<div class="mzbar" style="margin-top:6px"><button data-cpltodas="1">Ver las otras '+otras.length+'</button></div>';
+  return h+'</div>';
+}
 function pintaDN(){
   if(!DN) return;
   let d=DN.d; const F=DN.F;
@@ -4188,15 +4296,16 @@ function pintaDN(){
   d.comidas.forEach((c,ci)=>{
     h+='<div class="card dnc"><div class="dnch"><input type="text" data-dncn="'+ci+'" value="'+esc(c.nombre)+'" placeholder="Nombre de la comida" maxlength="60">'
       +'<input type="text" data-dnch="'+ci+'" value="'+esc(c.hora||'')+'" placeholder="Cuándo (opcional)" maxlength="60">'
-      +'<span class="mzac"><button data-dncg="'+ci+'" title="Guardar esta comida para usarla en otras dietas">Guardar comida</button><button data-dncu="'+ci+'" title="Subir">↑</button><button data-dncd="'+ci+'" title="Bajar">↓</button><button data-dncx="'+ci+'" title="Quitar comida">✕</button></span></div>'
+      +'<span class="mzac"><button data-dncpl="'+ci+'" title="Rellenar esta comida con una plantilla de C'+dnSlot(c,ci)+'">Plantillas C'+dnSlot(c,ci)+'</button><button data-dncg="'+ci+'" title="Guardar esta comida como plantilla de C'+dnSlot(c,ci)+'">Guardar como plantilla C'+dnSlot(c,ci)+'</button><button data-dncu="'+ci+'" title="Subir">↑</button><button data-dncd="'+ci+'" title="Bajar">↓</button><button data-dncx="'+ci+'" title="Quitar comida">✕</button></span></div>'
       +'<div class="dnobj"><span class="dnol">Objetivo de la comida (% del día)</span>'
       +[['p','P','mp'],['hc','HC','mh'],['g','G','mg']].map(x=>'<label class="'+x[2]+'">'+x[1]+' <input type="text" data-dnp="'+ci+'|'+x[0]+'" value="'+String(dnR1(c.pct[x[0]])).replace('.',',')+'" inputmode="decimal" maxlength="5"'+(c.bloq?' disabled':'')+'> %</label>').join('')
       +'<button data-dnlock="'+ci+'" class="'+(c.bloq?'on':'')+'" title="Con el candado, esta comida no se toca al reajustar las demás">'+(c.bloq?'🔒 Fijada':'🔓 Fijar')+'</button>'
-      +'<div class="dnog" id="dnOg'+ci+'">'+dnObjTxt(c)+'</div></div>'
+      +'<button data-dnaju="'+ci+'" title="Ajusta las cantidades para que la comida cuadre con su objetivo: cada macro con las líneas donde es el principal">Ajustar a su objetivo</button>'
+      +'<div class="dnog" id="dnOg'+ci+'">'+dnObjTxt(c)+'</div></div>'+dnCplHtml(ci)
       +'<div class="dnhead"><span></span><span>Alimento</span><span>Cantidad</span><span class="dnm"><b class="kc">kcal</b><span class="mp">P</span><span class="mh">HC</span><span class="mg">G</span></span><span></span></div>';
     c.lineas.forEach((l,li)=>{ l.alts.forEach((a,ai)=>{ const k=ci+'|'+li+'|'+ai, nuevo=a.txt&&!a.alim;
-      h+='<div class="dnl'+(ai?' alt':'')+'">'
-        +(ai?'<span class="dno">o bien</span>':'<select tabindex="-1" data-dnd="'+ci+'|'+li+'"><option value="ambos"'+(l.dia==='ambos'?' selected':'')+'>Siempre</option><option value="entreno"'+(l.dia==='entreno'?' selected':'')+'>Entreno</option><option value="descanso"'+(l.dia==='descanso'?' selected':'')+'>Descanso</option><option value="alto"'+(l.dia==='alto'?' selected':'')+'>Día alto</option></select>')
+      h+='<div class="dnl'+(ai?' alt':'')+(a.auto?' auto':'')+'">'
+        +(ai?'<span class="dno"'+(a.auto?' title="Alternativa que sueles pautar con este alimento, en la misma proporción">o bien ·</span>':'>o bien</span>'):'<select tabindex="-1" data-dnd="'+ci+'|'+li+'"><option value="ambos"'+(l.dia==='ambos'?' selected':'')+'>Siempre</option><option value="entreno"'+(l.dia==='entreno'?' selected':'')+'>Entreno</option><option value="descanso"'+(l.dia==='descanso'?' selected':'')+'>Descanso</option><option value="alto"'+(l.dia==='alto'?' selected':'')+'>Día alto</option></select>')
         +'<input type="text" list="dnCat" data-dna="'+k+'" value="'+esc(a.txt||'')+'" placeholder="Alimento" autocomplete="off"'+(nuevo?' style="border-color:var(--warn)"':(dnChoca(a.alim,DN.ficha)?' style="border-color:var(--bad);color:var(--bad)" title="Choca con su ficha: '+esc(dnChoca(a.alim,DN.ficha))+'"':''))+'>'
         +'<span class="dnq"><input type="text" data-dnq="'+k+'" value="'+esc(a.cant===''||a.cant==null?'':String(a.cant).replace('.',','))+'" inputmode="decimal" maxlength="7"><small data-dnu="'+k+'">'+dnUd(a.alim)+'</small></span>'
         +dnMacHtml(dnMac(a)).replace('class="dnm"','class="dnm" data-dnm="'+k+'"')
@@ -4213,13 +4322,15 @@ function pintaDN(){
       if(ch.length) h+='<div class="dnchoca">Choca con su ficha: '+esc(ch.join(', '))+'</div>'; });
     h+='<div class="mzbar" style="margin-top:8px"><button data-dnadd="'+ci+'">+ Línea</button></div><div class="dnpie" id="dnPie'+ci+'">'+dnPie(c)+'</div></div>';
   });
+  const opC=sel=>d.comidas.map((c,i)=>'<option value="'+i+'"'+(i===sel?' selected':'')+'>'+esc(c.nombre||('Comida '+(i+1)))+'</option>').join('');
+  // «+ Comida» y el reparto, justo debajo de la última comida
+  h+='<div class="mzbar dnbajo"><button id="dnAddC">+ Comida</button>'
+    +(d.comidas.length>1?'<button id="dnIgual">Repartir a partes iguales</button><span class="dnperi">Peri-entreno: antes <select id="dnPre">'+opC(DN.pre??0)+'</select> después <select id="dnPost">'+opC(DN.post??Math.min(1,d.comidas.length-1))+'</select><button id="dnPeri">Más hidratos en esas dos</button></span>':'')
+    +'</div>';
   h+='<div class="card"><div class="lab">Instrucciones de la dieta</div><textarea id="dnNotas" rows="4" maxlength="4000" placeholder="Lo que tiene que saber: horarios, cómo pesar, equivalencias…" style="width:100%;box-sizing:border-box;background:#12151b;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:10px;font-size:14px">'+esc(d.notas||'')+'</textarea>'
     +(DN.frases?'<div class="dnfr"><span>Frases guardadas:</span>'+DN.frases.map((f,i)=>'<span class="dnfc"><button data-frp="'+i+'" title="Añadir a las instrucciones">'+esc(f.texto.length>60?f.texto.slice(0,57)+'…':f.texto)+'</button><button data-frx="'+i+'" title="Borrar de la biblioteca">✕</button></span>').join('')
       +'<input type="text" id="dnFrNueva" placeholder="Frase nueva para la biblioteca" maxlength="400"><button id="dnFrOk">Guardar frase</button></div>':'')+'</div>';
-  const opC=sel=>d.comidas.map((c,i)=>'<option value="'+i+'"'+(i===sel?' selected':'')+'>'+esc(c.nombre||('Comida '+(i+1)))+'</option>').join('');
-  h+='<div class="mzbar"><button id="dnAddC">+ Comida</button>'
-    +(d.comidas.length>1?'<button id="dnIgual">Repartir a partes iguales</button><span class="dnperi">Peri-entreno: antes <select id="dnPre">'+opC(DN.pre??0)+'</select> después <select id="dnPost">'+opC(DN.post??Math.min(1,d.comidas.length-1))+'</select><button id="dnPeri">Más hidratos en esas dos</button></span>':'')
-    +'</div>'+mzVolverBtn()+'</div>';
+  h+=mzVolverBtn()+'</div>';
   $('gBody').innerHTML=h;
   const B=$('gBody'), Q=x=>[...B.querySelectorAll(x)], K=x=>x.split('|').map(Number);
   const toca=()=>{ DN.sucio=true; DN.msg=null; dnAnota(); }, re=()=>{ toca(); pintaDN(); };
@@ -4231,11 +4342,22 @@ function pintaDN(){
   Q('[data-dncd]').forEach(x=>x.onclick=()=>{ const i=+x.dataset.dncd; if(i<d.comidas.length-1){ d.comidas.splice(i+1,0,d.comidas.splice(i,1)[0]); re(); } });
   Q('[data-dncx]').forEach(x=>x.onclick=()=>{ if(x.dataset.ok!=='1'){ x.dataset.ok='1'; x.textContent='¿Quitar?'; return; } d.comidas.splice(+x.dataset.dncx,1); if(d.comidas.length) dnPctQuita(d.comidas); re(); });
   Q('[data-dnd]').forEach(x=>x.onchange=()=>{ const p=K(x.dataset.dnd); d.comidas[p[0]].lineas[p[1]].dia=x.value; toca(); dnRefresca(); });
-  Q('[data-dna]').forEach(x=>{ const fija=()=>{ const a=alt(x.dataset.dna), antes=a.alim, era=a.txt; a.txt=x.value.trim(); a.alim=dnBusca(DN.cat,a.txt);
+  Q('[data-dna]').forEach(x=>{ const fija=fin=>{ const a=alt(x.dataset.dna), antes=a.alim, era=a.txt; a.txt=x.value.trim(); a.alim=fin?dnBuscaLaxa(DN.cat,a.txt):dnBusca(DN.cat,a.txt); if(a.alim&&fin) a.txt=a.alim.nombre;
       if(a.alim&&(a.cant===''||a.cant==null)&&a.alim.por==='ración') a.cant=1;
-      toca(); if(a.alim!==antes||(!a.alim&&a.txt!==era)){ const k=x.dataset.dna, pk=K(k); if(a.alim&&pk[2]===0) DN.sugK=pk[0]+'|'+pk[1]; pintaDN(); const q=document.querySelector('[data-dn'+(a.alim?'q':'a')+'="'+k+'"]'); if(q&&a.alim) q.focus(); } };
-    x.onchange=fija; x.oninput=()=>{ if(dnBusca(DN.cat,x.value)) fija(); }; });
-  Q('[data-dnq]').forEach(x=>x.oninput=()=>{ alt(x.dataset.dnq).cant=x.value; toca(); dnRefresca(); });
+      if(a.alim&&a.alim!==antes){ const pk=K(x.dataset.dna), c=d.comidas[pk[0]], l=c.lineas[pk[1]];
+        a.auto=false;
+        if(pk[2]===0){
+          // cantidad que llena lo que le falta a la comida de su macro principal, y sus alternativas de siempre
+          if(a.cant===''||a.cant==null||a.cantAuto){ const q=dnCantAuto(c,pk[1],a.alim); if(q){ a.cant=q; a.cantAuto=true; } }
+          if(dnPonPautadas(l)) DN.sugK=null;
+        } else if((a.cant===''||a.cant==null)&&l.alts[0].alim){ const eq=dnEquiv(l.alts[0],a.alim); if(eq) a.cant=eq.cant; } }
+      toca(); if(a.alim!==antes||(!a.alim&&a.txt!==era)){ const k=x.dataset.dna, pk=K(k); if(a.alim&&pk[2]===0&&!d.comidas[pk[0]].lineas[pk[1]].alts.some(z=>z.auto)) DN.sugK=pk[0]+'|'+pk[1]; pintaDN(); const q=document.querySelector('[data-dn'+(a.alim?'q':'a')+'="'+k+'"]'); if(q&&a.alim) q.focus(); } };
+    x.onchange=()=>fija(true); x.oninput=()=>{ if(dnBusca(DN.cat,x.value)) fija(false); }; });
+  Q('[data-dnq]').forEach(x=>x.oninput=()=>{ const a=alt(x.dataset.dnq), pk=K(x.dataset.dnq); a.cant=x.value; a.cantAuto=false;
+    if(pk[2]===0){ const l=d.comidas[pk[0]].lineas[pk[1]]; dnSiguePautadas(l);
+      l.alts.forEach((z,zi)=>{ if(zi&&z.auto){ const el=document.querySelector('[data-dnq="'+pk[0]+'|'+pk[1]+'|'+zi+'"]'); if(el) el.value=String(z.cant).replace('.',','); } }); }
+    else a.auto=false;
+    toca(); dnRefresca(); });
   Q('[data-dnalt]').forEach(x=>x.onclick=()=>{ const p=K(x.dataset.dnalt); d.comidas[p[0]].lineas[p[1]].alts.push({alim:null,txt:'',cant:''}); re(); });
   Q('.dnk button').forEach(x=>{ x.tabIndex=-1; });
   const foco=sel=>{ const e=document.querySelector(sel); if(e){ e.focus(); if(e.select) e.select(); } };
@@ -4257,7 +4379,8 @@ function pintaDN(){
   Q('[data-dncg]').forEach(x=>x.onclick=async()=>{ const c=d.comidas[+x.dataset.dncg];
     if(!c.lineas.some(l=>l.alts.some(a=>a.alim))){ DN.msg=['bad','Esa comida está vacía.']; pintaDN(); return; }
     x.disabled=true; x.textContent='Guardando…';
-    try{ await window.TRACKER_SB.dieta.plantillaPon('comida',c.nombre||'Comida',dnAJson({comidas:[c]}),null); DN.msg=['ok','Comida «'+esc(c.nombre)+'» guardada.']; if(DN.pl&&DN.pl.tipo==='comida') DN.pl=null; }
+    const ci0=+x.dataset.dncg, nomPl='C'+dnSlot(c,ci0)+' · '+c.lineas.map(l=>l.alts[0]&&l.alts[0].alim?l.alts[0].alim.nombre:'').filter(Boolean).slice(0,3).join(', ');
+    try{ await window.TRACKER_SB.dieta.plantillaPon('comida',nomPl,dnAJson({comidas:[c]}),null); DN.msg=['ok','Guardada como plantilla «'+esc(nomPl)+'».']; if(DN.pl&&DN.pl.tipo==='comida') DN.pl=null; DN.cgs=null; if(DN.cpl) DN.cpl=null; }
     catch(e){ DN.msg=['bad','No se ha podido guardar la comida: '+esc((e&&e.message)||e)]; }
     pintaDN(); });
   if(DN.pl&&$('plNo')){ const P=DN.pl;
@@ -4342,6 +4465,24 @@ function pintaDN(){
       DN.cat.push(n); DN.cat.sort((p,q)=>p.nombre.localeCompare(q.nombre,'es'));
       d.comidas.forEach(c=>c.lineas.forEach(l=>l.alts.forEach(z=>{ if(!z.alim&&z.txt&&dnBusca([n],z.txt)) z.alim=n; })));
       re(); }catch(e){ DN.msg=['bad','No se ha podido crear el alimento: '+esc((e&&e.message)||e)]; pintaDN(); } });
+  Q('[data-dnaju]').forEach(x=>x.onclick=()=>{ const c=d.comidas[+x.dataset.dnaju];
+    if(!DN_DIAS().some(y=>dnObjComida(c,DN.obj[y[0]]))){ DN.msg=['bad','Esa comida no tiene objetivo: pon el del día en su Ficha y su % arriba.']; pintaDN(); return; }
+    const n=dnAjustaComida(c); DN.msg=n?['ok','«'+esc(c.nombre)+'» ajustada a su objetivo. Ctrl+Z para deshacer.']:['bad','No hay cantidades que ajustar en esa comida.']; re(); });
+  const abreCpl=async ci=>{ if(DN.cpl&&DN.cpl.ci===ci){ DN.cpl=null; pintaDN(); return; }
+    DN.cpl={ci,cargando:true}; pintaDN();
+    try{ if(!DN.cgs) DN.cgs=(await window.TRACKER_SB.dieta.plantillas('comida')).map(dnPrepara); DN.cpl={ci,lista:DN.cgs,todas:false}; }
+    catch(e){ DN.cpl=null; DN.msg=['bad','No he podido leer las plantillas: '+esc((e&&e.message)||e)]; }
+    pintaDN(); };
+  Q('[data-dncpl]').forEach(x=>x.onclick=()=>abreCpl(+x.dataset.dncpl));
+  Q('[data-cplno]').forEach(x=>x.onclick=()=>{ DN.cpl=null; pintaDN(); });
+  Q('[data-cpltodas]').forEach(x=>x.onclick=()=>{ DN.cpl.todas=true; pintaDN(); });
+  Q('[data-cplu]').forEach(x=>x.onclick=()=>{ const v=DN.cpl.lista[+x.dataset.cplu], c0=v&&v.comidas[0], c=d.comidas[DN.cpl.ci]; if(!c0||!c) return;
+    c.lineas=dnCopia(c0.lineas); c.lineas.forEach(l=>l.alts.forEach(a=>{ a.txt=a.alim?a.alim.nombre:''; }));
+    const aj=dnAjustaComida(c); DN.cpl=null; re();
+    DN.msg=['ok','«'+esc(c.nombre)+'» rellenada con «'+esc(v.nombre)+'»'+(aj?' y ajustada a su objetivo':' (sin objetivo: tal cual)')+'. Ctrl+Z para deshacer.']; pintaDN(); });
+  Q('[data-cplx]').forEach(x=>x.onclick=async()=>{ if(x.dataset.ok!=='1'){ x.dataset.ok='1'; x.textContent='¿Borrar?'; return; }
+    try{ await window.TRACKER_SB.dieta.plantillaQuita(DN.cpl.lista[+x.dataset.cplx].id); }catch(e){}
+    const ci=DN.cpl.ci; DN.cgs=null; DN.cpl=null; abreCpl(ci); });
   $('dnAddC').onclick=()=>{ const nv={nombre:'Comida '+(d.comidas.length+1),hora:'',bloq:false,pct:{p:0,hc:0,g:0},lineas:[{dia:'ambos',alts:[{alim:null,txt:'',cant:''}]}]};
     d.comidas.push(nv); dnPctNueva(d.comidas,nv); re(); };
   Q('[data-dnp]').forEach(x=>x.onchange=()=>{ const k=x.dataset.dnp.split('|'); dnPctPon(d.comidas,+k[0],k[1],dnNum(x.value)); toca(); x.blur(); dnRefresca(); });
