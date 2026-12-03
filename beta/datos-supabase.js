@@ -26,7 +26,7 @@
      perfil de la base (mi_perfil) al pedir los perfiles. Sin correos ni IDs aquí. */
   var SB_PERFILES = {};               // id del perfil en la app → id en la base
   var PRE = /\/beta\//.test(location.pathname) ? 'trackerb.' : 'tracker.';   // app y beta comparten origen
-  var SESK = PRE + 'sb.sesion.v2', MODO = PRE + 'sb.modo.v2', MAPK = PRE + 'sb.perfiles.v2';
+  var SESK = PRE + 'sb.sesion.v2', MODO = PRE + 'sb.modo.v2', MAPK = PRE + 'sb.perfiles.v2', PERFK = PRE + 'sb.perfresp.v1';
   try { SB_PERFILES = JSON.parse(localStorage.getItem(MAPK) || '{}') || {}; } catch (e) {}
 
   /* ---------- utilidades puras (también las usan las pruebas) ---------- */
@@ -385,13 +385,13 @@
       if (b.action === 'google' && b.id_token) {
         // La sesión del script sigue haciendo falta para todo lo que no está en la base
         var rs = await fetchRed(entrada, opciones);
-        try { await entraGoogle(b.id_token); SB_PERFILES = {}; cache = {};
+        try { await entraGoogle(b.id_token); SB_PERFILES = {}; cache = {}; try { localStorage.removeItem(PERFK); } catch (e) {}
           ponModo(!!(await DB.yo())); }
         catch (e) { ponModo(false); console.warn('[sb]', e.message); }
         return rs;
       }
       if (b.action === 'salir') { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {};
-        try { localStorage.removeItem(MAPK); } catch (e) {} return fetchRed(entrada, opciones); }
+        try { localStorage.removeItem(MAPK); localStorage.removeItem(PERFK); } catch (e) {} return fetchRed(entrada, opciones); }
       if (b.action === 'perfiles' && !(usaSB && ses)) {
         // La base está encendida en el script pero este móvil no tiene sesión en ella: avisar para volver a entrar con Google
         var rq = await fetchRed(entrada, opciones), jq = await rq.clone().json().catch(function () { return null; });
@@ -399,25 +399,37 @@
         return rq;
       }
       if (b.action === 'perfiles' && usaSB && ses) {
-        var rp = await fetchRed(entrada, opciones), jp = await rp.clone().json().catch(function () { return null; });
-        // El interruptor está en el script (SB_APP): si la base está apagada, todo va a la hoja
-        if (jp && !jp.error) {
-          if (jp.sb === true) {
-            await casaPerfiles(jp);
-            // Sin hoja, sus días salen de la rutina de la base (si ya tiene una)
-            var cambia = false;
-            for (var i = 0; i < (jp.profiles || []).length; i++) {
-              var pf = jp.profiles[i];
-              if (!pf || !SB_PERFILES[pf.id]) continue;
-              // En la base, los días son los de su rutina de la base, no los de su hoja
-              try { pf.dias = (await datos(pf.id, true)).dias.map(function (d) { return d.nombre; }); cambia = true; }
-              catch (e) { if (pf.sinHoja || SIN_RUTINA.test(e.message)) { pf.dias = []; cambia = true; } }
+        // Con sesión en la base, el arranque no espera al script: sale la última lista buena
+        // al momento y se pone al día por detrás (para la próxima vez). El gestor (todos) va siempre al script.
+        var pideScript = async function () {
+          var rp = await fetchRed(entrada, opciones), jp = await rp.clone().json().catch(function () { return null; });
+          // El interruptor está en el script (SB_APP): si la base está apagada, todo va a la hoja
+          if (jp && !jp.error) {
+            if (jp.sb === true) {
+              await casaPerfiles(jp);
+              // Sin hoja, sus días salen de la rutina de la base (si ya tiene una)
+              var cambia = false;
+              for (var i = 0; i < (jp.profiles || []).length; i++) {
+                var pf = jp.profiles[i];
+                if (!pf || !SB_PERFILES[pf.id]) continue;
+                // En la base, los días son los de su rutina de la base, no los de su hoja
+                try { pf.dias = (await datos(pf.id, true)).dias.map(function (d) { return d.nombre; }); cambia = true; }
+                catch (e) { if (pf.sinHoja || SIN_RUTINA.test(e.message)) { pf.dias = []; cambia = true; } }
+              }
+              if (!b.todos) try { localStorage.setItem(PERFK, JSON.stringify(jp)); } catch (e) {}
+              if (cambia) return json(jp);
             }
-            if (cambia) return json(jp);
+            else { SB_PERFILES = {}; cache = {}; try { localStorage.removeItem(MAPK); localStorage.removeItem(PERFK); } catch (e) {} }
           }
-          else { SB_PERFILES = {}; cache = {}; try { localStorage.removeItem(MAPK); } catch (e) {} }
+          return rp;
+        };
+        var guardada = null;
+        if (!b.todos) try { guardada = JSON.parse(localStorage.getItem(PERFK) || 'null'); } catch (e) {}
+        if (guardada && guardada.sb === true && Array.isArray(guardada.profiles) && guardada.profiles.length) {
+          pideScript().catch(function (e) { console.warn('[sb] perfiles:', e.message); });
+          return json(guardada);
         }
-        return rp;
+        return pideScript();
       }
       if (usaSB && ses && b.action === 'dieta') {
         try { var fd = await dietaDeLaBase(b.perfil); if (fd) return json({ rows: fd.rows, instrucciones: fd.instrucciones, sb: true }); } catch (e) { console.warn('[sb] dieta:', e.message); }
@@ -442,7 +454,7 @@
   /* Cerrar la sesión de la base en todos los dispositivos (scope=global) */
   async function cierraTodo() {
     try { if (ses) await rest('/auth/v1/logout?scope=global', { method: 'POST', body: {} }); }
-    finally { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {}; try { localStorage.removeItem(MAPK); } catch (e) {} }
+    finally { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {}; try { localStorage.removeItem(MAPK); localStorage.removeItem(PERFK); } catch (e) {} }
   }
   /* El perfil que la app llama «id» es el del script; en la base tiene otro */
   var peso = {
