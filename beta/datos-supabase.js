@@ -445,6 +445,33 @@
         headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
     }
   };
+  /* Registro de la dieta del día (DIETA). Un dia_dieta por perfil y fecha; el
+     estado completo de las líneas va en dia_dieta.notas (JSON) y cada línea
+     tocada también como fila de «consumo». */
+  var registro = {
+    lee: async function (idApp, fecha) {
+      var l = await rest('/rest/v1/dia_dieta?select=id,tipo_dia,notas&perfil_id=eq.' + (await pidDe(idApp)) + '&fecha=eq.' + fecha);
+      if (!l || !l[0]) return null;
+      var st = null; try { st = l[0].notas ? JSON.parse(l[0].notas) : null; } catch (e) {}
+      return { tipo: l[0].tipo_dia, estado: st };
+    },
+    guarda: async function (idApp, fecha, tipo, estado) {
+      var pid = await pidDe(idApp);
+      var d = await rest('/rest/v1/dia_dieta?on_conflict=perfil_id,fecha', { method: 'POST',
+        body: [{ perfil_id: pid, fecha: fecha, tipo_dia: tipo, notas: JSON.stringify(estado) }],
+        headers: { Prefer: 'resolution=merge-duplicates,return=representation' } });
+      var id = d && d[0] && d[0].id; if (!id) throw new Error('no se ha guardado el día');
+      await rest('/rest/v1/consumo?dia_id=eq.' + id, { method: 'DELETE' });
+      var filas = Object.keys(estado.l || {}).map(function (k, i) { var x = estado.l[k];
+        return { dia_id: id, perfil_id: pid, texto: String(x.t || '').slice(0, 300), unidad: 'linea', estado: x.e === 's' ? 'saltado' : x.c ? 'cambiado' : 'hecho', extra: false, orden: i }; });
+      if (filas.length) await rest('/rest/v1/consumo', { method: 'POST', body: filas, headers: { Prefer: 'return=minimal' } });
+      return id;
+    },
+    dias: async function (idApp) {
+      var l = await rest('/rest/v1/dia_dieta?select=fecha,tipo_dia,notas&perfil_id=eq.' + (await pidDe(idApp)) + '&order=fecha.asc&limit=1000') || [];
+      return l.map(function (x) { var st = null; try { st = x.notas ? JSON.parse(x.notas) : null; } catch (e) {} return { fecha: x.fecha, tipo: x.tipo_dia, estado: st }; });
+    }
+  };
   var ficha = {
     lee: async function (idApp) { return DB.fichaLee(await pidDe(idApp)); },
     pon: async function (idApp, campos) { return DB.fichaPon(await pidDe(idApp), campos); },
@@ -608,6 +635,6 @@
     var d = await dietaPorId(await vigenteId(pid));
     return d ? { rows: dietaAFilas(d), instrucciones: d.notas || '' } : null;
   }
-  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, cierraTodo: cierraTodo, peso: peso, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, cierraTodo: cierraTodo, peso: peso, registro: registro, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
