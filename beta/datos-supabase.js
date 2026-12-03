@@ -362,7 +362,7 @@
 
   /* ---------- enganche con la red ---------- */
   var ES_SCRIPT = /^https:\/\/script\.google\.com\/macros\//;
-  var usaSB = false;
+  var usaSB = false, faltaSesion = false;
   try { usaSB = localStorage.getItem(MODO) === '1'; } catch (e) {}
   function ponModo(x) { usaSB = !!x; try { if (x) localStorage.setItem(MODO, '1'); else localStorage.removeItem(MODO); } catch (e) {} }
   var json = function (o) { return new Response(JSON.stringify(o), { status: 200, headers: { 'Content-Type': 'application/json' } }); };
@@ -382,6 +382,12 @@
       }
       if (b.action === 'salir') { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {};
         try { localStorage.removeItem(MAPK); } catch (e) {} return fetchRed(entrada, opciones); }
+      if (b.action === 'perfiles' && !(usaSB && ses)) {
+        // La base está encendida en el script pero este móvil no tiene sesión en ella: avisar para volver a entrar con Google
+        var rq = await fetchRed(entrada, opciones), jq = await rq.clone().json().catch(function () { return null; });
+        faltaSesion = !!(jq && !jq.error && jq.sb === true);
+        return rq;
+      }
       if (b.action === 'perfiles' && usaSB && ses) {
         var rp = await fetchRed(entrada, opciones), jp = await rp.clone().json().catch(function () { return null; });
         // El interruptor está en el script (SB_APP): si la base está apagada, todo va a la hoja
@@ -665,6 +671,6 @@
     var d = await dietaPorId(await vigenteId(pid));
     return d ? { rows: dietaAFilas(d), instrucciones: d.notas || '' } : null;
   }
-  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, cierraTodo: cierraTodo, peso: peso, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
