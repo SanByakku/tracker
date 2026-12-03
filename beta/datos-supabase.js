@@ -386,7 +386,18 @@
         var rp = await fetchRed(entrada, opciones), jp = await rp.clone().json().catch(function () { return null; });
         // El interruptor está en el script (SB_APP): si la base está apagada, todo va a la hoja
         if (jp && !jp.error) {
-          if (jp.sb === true) await casaPerfiles(jp);
+          if (jp.sb === true) {
+            await casaPerfiles(jp);
+            // Sin hoja, sus días salen de la rutina de la base (si ya tiene una)
+            var cambia = false;
+            for (var i = 0; i < (jp.profiles || []).length; i++) {
+              var pf = jp.profiles[i];
+              if (!pf || !pf.sinHoja || !SB_PERFILES[pf.id]) continue;
+              try { pf.dias = diasDe(await datos(pf.id, true)).map(function (d) { return d.nombre; }); cambia = true; }
+              catch (e) { pf.dias = []; }
+            }
+            if (cambia) return json(jp);
+          }
           else { SB_PERFILES = {}; cache = {}; try { localStorage.removeItem(MAPK); } catch (e) {} }
         }
         return rp;
@@ -417,7 +428,18 @@
   };
   var ficha = {
     lee: async function (idApp) { return DB.fichaLee(await pidDe(idApp)); },
-    pon: async function (idApp, campos) { return DB.fichaPon(await pidDe(idApp), campos); }
+    pon: async function (idApp, campos) { return DB.fichaPon(await pidDe(idApp), campos); },
+    /* Para el gestor: el cuestionario de otra persona, por su correo, con su último peso */
+    dePersona: async function (correos) {
+      for (var i = 0; i < (correos || []).length; i++) {
+        var l = await rest('/rest/v1/perfiles?select=id&correo=eq.' + encodeURIComponent(String(correos[i]).toLowerCase()));
+        if (!l || !l.length) continue;
+        var f = await DB.fichaLee(l[0].id);
+        var m = await rest('/rest/v1/medidas?select=fecha,peso&perfil_id=eq.' + l[0].id + '&peso=not.is.null&order=fecha.desc&limit=1');
+        return { ficha: f, peso: m && m[0] ? { fecha: m[0].fecha, kg: Number(m[0].peso) } : null };
+      }
+      return null;
+    }
   };
   window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, cierraTodo: cierraTodo, peso: peso, ficha: ficha, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
