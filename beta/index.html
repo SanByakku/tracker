@@ -195,13 +195,26 @@
   .dn .dnobj .dnol{color:var(--dim);font-size:11px;letter-spacing:.5px;text-transform:uppercase} .dn .dnobj input{width:58px;text-align:right;min-height:32px}
   .dn .dnobj button{min-height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:#1c2029;color:var(--txt);font-size:12.5px;cursor:pointer} .dn .dnobj button.on{border-color:var(--acc);color:var(--acc)}
   .dn .dnog{flex:1 1 100%;display:flex;flex-direction:column;gap:2px;font-size:12.5px} .dn .dnperi{font-size:13px;color:var(--dim);display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .dn .dnaj{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#12151b;font-size:13px}
+  .dn .dnajf{display:flex;flex-wrap:wrap;gap:8px;align-items:center} .dn .dnajf input[type=text]{width:110px} .dn .dnajf button{min-height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:#1c2029;color:var(--txt);cursor:pointer}
+  .dn .dnsug,.dn .dnfr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 8px 112px;font-size:12.5px;color:var(--dim)}
+  .dn .dnfr{margin:8px 0 0} .dn .dnfc{display:inline-flex} .dn .dnfc button:first-child{border-radius:9px 0 0 9px} .dn .dnfc button:last-child{border-radius:0 9px 9px 0;border-left:0}
+  .dn .dnsug button,.dn .dnfr button{min-height:30px;padding:0 9px;border-radius:9px;border:1px solid var(--line);background:#1c2029;color:var(--txt);font-size:12.5px;cursor:pointer}
+  .dn .dnchoca{margin:0 0 8px 112px;font-size:12.5px;color:var(--bad)} .dn .dnet{display:inline-flex;flex-wrap:wrap;gap:4px 8px;font-size:11.5px;color:var(--dim)}
+  .dn input[type=date]{min-height:34px;background:#12151b;border:1px solid var(--line);border-radius:9px;color:var(--txt);padding:0 8px;color-scheme:dark}
   .dn .dnpie{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;display:flex;flex-direction:column;gap:3px}
   .dn .dnpie small,.dztot small{color:var(--dim)}
   .dn .dnnew{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 8px 112px;padding:8px 10px;border:1px dashed var(--warn);border-radius:10px;font-size:12.5px}
   .dn .dnnew input{width:64px} .dn .dnnew b{color:var(--warn)}
   .dn input[type=text],.dn .dnnew input,.dn select{min-height:36px;background:#12151b;border:1px solid var(--line);border-radius:9px;color:var(--txt);padding:0 9px;font-size:14px}
   .gprog{margin:4px 2px 10px}
-  .ggo{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)} .ggo>b{font-size:13px}
+  .ggo{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)} .ggoh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px} .ggoh b{font-size:13px}
+  .ggoh button{min-height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:#1c2029;color:var(--txt);font-size:12.5px;cursor:pointer}
+  .gform.ggo4,.gfgrid .gform.ggo4{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px;align-items:start}
+  .ggo4 label.kc,.ggo4 label.mp,.ggo4 label.mh,.ggo4 label.mg{font-weight:700} .ggauto{font-size:9.5px;border:1px solid var(--mh);border-radius:6px;padding:0 4px;margin-left:3px;letter-spacing:.3px}
+  .ggcalc{min-height:42px;border-radius:10px;border:1px dashed var(--mh);background:#101722;display:flex;align-items:center;padding:0 12px;font-size:15px;font-weight:700;box-sizing:border-box}
+  .ggr{font-size:11.5px;color:var(--dim);margin-top:4px;line-height:1.35} .ggaviso{font-size:12.5px;margin-top:6px}
+  .gform input:not([type=checkbox]):not([type=radio]),.gform select{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--line);background:#12151b;color:var(--txt);font-size:15px;padding:0 12px;box-sizing:border-box;color-scheme:dark}
   .gcq td{text-align:left;padding:5px 2px;border-top:1px solid var(--line);vertical-align:top} .gcq td:first-child{color:var(--dim);width:42%}
   .pcard{display:flex;flex-direction:column;gap:5px;align-items:flex-start;text-align:left;
     padding:14px 15px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
@@ -865,12 +878,12 @@
   <div class="bar"><i id="rBar"></i></div>
 </div>
 
-<script type="application/json" id="cambiosData">[{"v": "v1.3.9", "f": "03/12/2026", "c": ["Editor de dieta: teclado (Tab, Enter para línea nueva, Supr en línea vacía, Ctrl+Z y Ctrl+Y) y botón «Copiar entreno → descanso»."]}, {"v": "v1.3.8", "f": "03/12/2026", "c": ["Gestor: editor de dieta nuevo para los asesorados de la base. Alimento con autocompletar sobre el catálogo común, cantidad aparte, kcal y macros de cada línea a la derecha, total al pie de cada comida y del día arriba, frente al objetivo. Si un alimento no existe, se crea al momento.", "Gestor: la Ficha se ve en columnas, con el gasto y el cuestionario al lado.", "Gestor: objetivo por comida como % del día (P, HC y G). Se reparte solo al añadir comidas, las demás se reajustan al cambiar una, hay candado para fijarlas y reparto peri-entreno.", "Gestor: botón «Equivalente» en las alternativas: calcula la cantidad que iguala el macro principal de la línea original."]}, {"v": "v1.3.7", "f": "03/12/2026", "c": ["Colores de macros en toda la app y en el gestor: kcal morado, proteína naranja, hidratos azul y grasa amarillo.", "Gestor: calculadora de gasto en la Ficha (basal con Mifflin, Katch-McArdle y Cunningham, pasos, entreno, cardio y digestión) y objetivo de kcal y macros a mano, con sus referencias. Sale también arriba de su Dieta."]}, {"v": "v1.3.6", "f": "03/12/2026", "c": ["Quien entra por primera vez ve su cuestionario nada más entrar, y si aún no tiene rutina lo dice en vez de dar error.", "Gestor: en el Resumen y la Ficha de cada persona sale su cuestionario inicial, con su último peso.", "Gestor: a quien se da de alta sin hoja ya se le puede montar mesociclo y dieta con los editores; al activar el mesociclo, su rutina le llega a la app."]}, {"v": "v1.3.5", "f": "03/12/2026", "c": ["Enlace de alta fijo en «Añadir persona»: uno para todos. Quien lo abre entra con su Google y se le crea la cuenta, pendiente hasta que la actives. Se puede copiar, apagar o cambiar."]}, {"v": "v1.3.4", "f": "03/12/2026", "c": ["Gestor nuevo: primero eliges a quién gestionar, con una tarjeta por persona; al pulsarla tienes todo lo suyo en pestañas: Resumen, Entreno, Dieta, Progreso y Ficha.", "«Añadir persona» y «Panel de todos» tienen su propia pantalla; tras un alta o un cambio vuelves a la lista ya actualizada."]}, {"v": "v1.3.3", "f": "03/12/2026", "c": ["En el ordenador, al entrar sales a elegir: «Gestor» o «Tracker». Gestor te lleva directo a la gestión de personas; Tracker, a tus tres botones de siempre.", "En el móvil no cambia nada: sigues entrando en Dieta, Entreno y Check."]}, {"v": "v1.3.2", "f": "03/12/2026", "c": ["Asesorados: se les puede dar de alta sin hoja de cálculo, viven en la base de datos.", "Invitación por enlace: el gestor crea un enlace de un solo uso y quien lo abre se crea la cuenta al entrar con su Google.", "La primera vez que entra alguien nuevo, la app le pide sus datos en un cuestionario corto por pasos; si lo deja a medias, lo retoma donde iba.", "Novedades más cortas: ahora se agrupan por tema y las correcciones pequeñas llevan su propio número de versión (1.3.1, 1.3.2…)."]}, {"v": "v1.3.1", "f": "02/12/2026", "c": ["Pantalla de inicio con tres botones grandes: Dieta, Entreno y Check, que caben siempre en la pantalla.", "Check: apuntas el peso del día y queda guardado.", "Cardio: se guarda con un botón, después de marcar los que hayas hecho.", "El aviso de versión nueva se pone delante y se cierra con «Entendido»."]}, {"v": "v1.3", "f": "02/12/2026", "c": ["Tus datos viven ahora en una base de datos, más rápida. Tu hoja de Google se sigue poniendo al día sola cada 15 minutos y, si la base falla al leer, la app tira de la hoja.", "Historial de cada ejercicio: cada serie de cada microciclo con su fecha, desde la lista del día y desde dentro del ejercicio.", "Sugerencia de carga nueva: sale del 1RM de esa misma serie el microciclo pasado, corregida con cómo te está yendo hoy, redondeada al salto del ejercicio y explicada.", "Series por bloques (6+6+6), con pesos distintos por bloque si bajas, y parciales por bloques como en la rutina.", "Los vídeos se abren en la app de YouTube y ya no cortan la música; los pitidos del descanso solo la bajan un momento.", "Gestor: editor de mesociclos y de dieta, panel con todas las personas, gráficas de progreso, estancamiento y volumen, biblioteca de ejercicios, altas sin hoja e invitaciones por enlace.", "«ROLL» pasa a llamarse «Microciclo» en toda la app."]}, {"v": "v1.2", "f": "26/11/2026", "c": ["Pantalla inicial nueva: un botón por día de entrenamiento, agrupados en bloques por el descanso y con un tick en el que ya has hecho.", "La serie enseña peso, reps y RIR en la misma fila, con + y − en cada uno; el RIR también se escribe («RP» o «Fallo»).", "La lista del día enseña todas las series: las hechas, la actual resaltada y las que faltan.", "Si alguien toca la hoja mientras registras, la serie no se pierde ni se escribe en otro sitio: te avisa para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y tu gimnasio se guardan en el servidor, así que sirven en cualquier móvil.", "EJ alternativo: cambiar un ejercicio solo para hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios con alta, baja y ficha, servicio por persona (entreno, dieta o completo) y altas en pausa hasta comprobar su hoja."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás, y marcadas en la lista del día.", "Pantalla de progreso y récords por microciclo, con la evolución de cada ejercicio y comparación entre dos.", "La sugerencia propone peso y repeticiones, y dice si toca subir, mantener o bajar.", "Gimnasio de hoy: se elige al abrir la sesión y las comparaciones y los récords usan solo el habitual.", "Series de aproximación, calculadora de discos y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos, y botones grandes con «igual que la serie anterior».", "Lista de la compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Gestor: acceso a todas las personas, con su rutina en tabla y las gráficas de cada ejercicio."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con tu hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con la tabla de equivalencias y la suplementación.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
-<script src="./datos-supabase.js?r=13"></script>
+<script type="application/json" id="cambiosData">[{"v": "v1.4", "f": "03/12/2026", "c": ["Editor de dieta del gestor: versiones con comparación, plantillas escaladas al objetivo, comidas guardadas, alternativas automáticas del mismo grupo, instrucciones con frases guardadas, avisos de lo que choca con la ficha (alergias, lo que no come, cocina), día alto, dietas programadas con fecha de inicio, PDF y lista de la compra semanal.", "En tu DIETA: botón «Alto» si tu dieta tiene día alto, y las instrucciones al final."]}, {"v": "v1.3.9", "f": "03/12/2026", "c": ["Editor de dieta: teclado (Tab, Enter para línea nueva, Supr en línea vacía, Ctrl+Z y Ctrl+Y) y botón «Copiar entreno → descanso».", "Editor de dieta: «Ajustar a X kcal» con vista previa. Por defecto no toca la proteína: el cambio lo absorben hidratos y grasa.", "Gestor, objetivo del día: escribes kcal, proteína y grasa y los hidratos se calculan solos; casillas en una fila con sus colores, referencias debajo de cada una y «Misma P y G que entreno» en descanso.", "Editor de dieta: versiones. Cada guardado queda con fecha y hora; se pueden comparar dos (totales y cambios por línea) y restaurar una antigua como versión nueva.", "Editor de dieta: plantillas (guardar y cargar, escalada al objetivo de la persona con vista previa) y comidas guardadas (insertar en cualquier dieta, escalada al objetivo de esa comida)."]}, {"v": "v1.3.8", "f": "03/12/2026", "c": ["Gestor: editor de dieta nuevo para los asesorados de la base. Alimento con autocompletar sobre el catálogo común, cantidad aparte, kcal y macros de cada línea a la derecha, total al pie de cada comida y del día arriba, frente al objetivo. Si un alimento no existe, se crea al momento.", "Gestor: la Ficha se ve en columnas, con el gasto y el cuestionario al lado.", "Gestor: objetivo por comida como % del día (P, HC y G). Se reparte solo al añadir comidas, las demás se reajustan al cambiar una, hay candado para fijarlas y reparto peri-entreno.", "Gestor: botón «Equivalente» en las alternativas: calcula la cantidad que iguala el macro principal de la línea original."]}, {"v": "v1.3.7", "f": "03/12/2026", "c": ["Colores de macros en toda la app y en el gestor: kcal morado, proteína naranja, hidratos azul y grasa amarillo.", "Gestor: calculadora de gasto en la Ficha (basal con Mifflin, Katch-McArdle y Cunningham, pasos, entreno, cardio y digestión) y objetivo de kcal y macros a mano, con sus referencias. Sale también arriba de su Dieta."]}, {"v": "v1.3.6", "f": "03/12/2026", "c": ["Quien entra por primera vez ve su cuestionario nada más entrar, y si aún no tiene rutina lo dice en vez de dar error.", "Gestor: en el Resumen y la Ficha de cada persona sale su cuestionario inicial, con su último peso.", "Gestor: a quien se da de alta sin hoja ya se le puede montar mesociclo y dieta con los editores; al activar el mesociclo, su rutina le llega a la app."]}, {"v": "v1.3.5", "f": "03/12/2026", "c": ["Enlace de alta fijo en «Añadir persona»: uno para todos. Quien lo abre entra con su Google y se le crea la cuenta, pendiente hasta que la actives. Se puede copiar, apagar o cambiar."]}, {"v": "v1.3.4", "f": "03/12/2026", "c": ["Gestor nuevo: primero eliges a quién gestionar, con una tarjeta por persona; al pulsarla tienes todo lo suyo en pestañas: Resumen, Entreno, Dieta, Progreso y Ficha.", "«Añadir persona» y «Panel de todos» tienen su propia pantalla; tras un alta o un cambio vuelves a la lista ya actualizada."]}, {"v": "v1.3.3", "f": "03/12/2026", "c": ["En el ordenador, al entrar sales a elegir: «Gestor» o «Tracker». Gestor te lleva directo a la gestión de personas; Tracker, a tus tres botones de siempre.", "En el móvil no cambia nada: sigues entrando en Dieta, Entreno y Check."]}, {"v": "v1.3.2", "f": "03/12/2026", "c": ["Asesorados: se les puede dar de alta sin hoja de cálculo, viven en la base de datos.", "Invitación por enlace: el gestor crea un enlace de un solo uso y quien lo abre se crea la cuenta al entrar con su Google.", "La primera vez que entra alguien nuevo, la app le pide sus datos en un cuestionario corto por pasos; si lo deja a medias, lo retoma donde iba.", "Novedades más cortas: ahora se agrupan por tema y las correcciones pequeñas llevan su propio número de versión (1.3.1, 1.3.2…)."]}, {"v": "v1.3.1", "f": "02/12/2026", "c": ["Pantalla de inicio con tres botones grandes: Dieta, Entreno y Check, que caben siempre en la pantalla.", "Check: apuntas el peso del día y queda guardado.", "Cardio: se guarda con un botón, después de marcar los que hayas hecho.", "El aviso de versión nueva se pone delante y se cierra con «Entendido»."]}, {"v": "v1.3", "f": "02/12/2026", "c": ["Tus datos viven ahora en una base de datos, más rápida. Tu hoja de Google se sigue poniendo al día sola cada 15 minutos y, si la base falla al leer, la app tira de la hoja.", "Historial de cada ejercicio: cada serie de cada microciclo con su fecha, desde la lista del día y desde dentro del ejercicio.", "Sugerencia de carga nueva: sale del 1RM de esa misma serie el microciclo pasado, corregida con cómo te está yendo hoy, redondeada al salto del ejercicio y explicada.", "Series por bloques (6+6+6), con pesos distintos por bloque si bajas, y parciales por bloques como en la rutina.", "Los vídeos se abren en la app de YouTube y ya no cortan la música; los pitidos del descanso solo la bajan un momento.", "Gestor: editor de mesociclos y de dieta, panel con todas las personas, gráficas de progreso, estancamiento y volumen, biblioteca de ejercicios, altas sin hoja e invitaciones por enlace.", "«ROLL» pasa a llamarse «Microciclo» en toda la app."]}, {"v": "v1.2", "f": "26/11/2026", "c": ["Pantalla inicial nueva: un botón por día de entrenamiento, agrupados en bloques por el descanso y con un tick en el que ya has hecho.", "La serie enseña peso, reps y RIR en la misma fila, con + y − en cada uno; el RIR también se escribe («RP» o «Fallo»).", "La lista del día enseña todas las series: las hechas, la actual resaltada y las que faltan.", "Si alguien toca la hoja mientras registras, la serie no se pierde ni se escribe en otro sitio: te avisa para ver, sobrescribir o descartar.", "El salto de carga de cada ejercicio y tu gimnasio se guardan en el servidor, así que sirven en cualquier móvil.", "EJ alternativo: cambiar un ejercicio solo para hoy, sin tocar la rutina.", "Gestor: pantalla de usuarios con alta, baja y ficha, servicio por persona (entreno, dieta o completo) y altas en pausa hasta comprobar su hoja."]}, {"v": "v1.1", "f": "25/11/2026", "c": ["Técnicas (rest pause, drop set, mini series, parciales, EMOM, cadencia) con su explicación, su registro y su cuenta atrás, y marcadas en la lista del día.", "Pantalla de progreso y récords por microciclo, con la evolución de cada ejercicio y comparación entre dos.", "La sugerencia propone peso y repeticiones, y dice si toca subir, mantener o bajar.", "Gimnasio de hoy: se elige al abrir la sesión y las comparaciones y los récords usan solo el habitual.", "Series de aproximación, calculadora de discos y saltos de 2,5 kg con mancuernas.", "Aviso de fin de descanso con preaviso a 10 segundos, y botones grandes con «igual que la serie anterior».", "Lista de la compra semanal y pedido de suplementación para 15 días, 1 o 2 meses.", "Gestor: acceso a todas las personas, con su rutina en tabla y las gráficas de cada ejercicio."]}, {"v": "v1.0", "f": "24/11/2026", "c": ["App instalable, con copia en el móvil y sincronización con tu hoja.", "Entrada con Google.", "Dieta con alternativas por comida y día de entreno o descanso.", "Calorías y macros por línea, por comida y del día, con la tabla de equivalencias y la suplementación.", "El cardio aparece al final de cada día de entrenamiento."]}]</script>
+<script src="./datos-supabase.js?r=14"></script>
 <script>
 /* ============ PERFILES ============ */
-const VERSION='v1.3.9 beta';
-const BUILD=46;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const VERSION='v1.4 beta';
+const BUILD=51;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -2760,6 +2773,11 @@ function calcGasto(d){
   return { edad, kg, mif, katch, cunn, basal, soloMifflin:!conGrasa, pasos, entreno, cardio,
            tefE:E-(basal+pasos+cardio+entreno), tefD:D-(basal+pasos+cardio), E, D, media:(dias*E+(7-dias)*D)/7, dias };
 }
+/* Hidratos automáticos: lo que queda de las kcal tras la proteína y la grasa */
+function hcAuto(kcal,p,g){
+  const k=+kcal||0, r=(k-(+p||0)*4-(+g||0)*9)/4;
+  return {hc:k?Math.max(0,Math.round(r)):null, pasa:!!k&&r<0};
+}
 /* Referencias del objetivo frente al gasto: diferencia, g/kg, % de kcal y si cuadra */
 function refObjetivo(o,gasto,kg){
   const k=+o.kcal||0, p=+o.prot||0, hc=+o.hc||0, g=+o.grasa||0;
@@ -2835,16 +2853,26 @@ async function pintaGasto(p){
     +inp('min_sesion','Minutos por sesión',d.min_sesion)
     +inp('cardio_min','Cardio (min / semana)',d.cardio_min)
     +'<div><label>Tipo de cardio</label><select data-gg="cardio_tipo"><option value="">—</option>'+Object.keys(CARDIO_MET).map(k=>op(k,d.cardio_tipo)).join('')+'</select></div>'
-    +'</div><div id="ggRes"></div>'
+    +'</div><div class="lab" style="margin-top:14px">Preferencias y restricciones</div><div class="gform">'
+    +'<div><label>Alergias e intolerancias</label><input data-gg="alergias" value="'+esc((r.ficha||{}).alergias||'')+'"></div>'
+    +'<div><label>No come</label><input data-gg="no_come" value="'+esc((r.ficha||{}).no_come||'')+'"></div>'
+    +'<div><label>Cocina disponible</label><input data-gg="cocina" value="'+esc((r.ficha||{}).cocina||'')+'" placeholder="p. ej. solo microondas"></div>'
+    +'<div><label>Otras restricciones / notas</label><input data-gg="restricciones" value="'+esc((r.ficha||{}).restricciones||'')+'"></div>'
+    +'</div><div class="gley" style="margin:6px 2px 0">El editor de dieta avisa en rojo de los alimentos que chocan con esto y no los propone como alternativa.</div><div id="ggRes"></div>'
     +'<div class="lab" style="margin-top:14px">Objetivo (lo decides tú)</div>'
-    +['entreno','descanso'].map(t=>{ const o=r.objetivo[t]||{};
-      return '<div class="ggo"><b>'+(t==='entreno'?'Día de entreno':'Día de descanso')+'</b><div class="gform">'
-        +[['kcal','kcal','kc'],['prot','Proteína (g)','mp'],['hc','Hidratos (g)','mh'],['grasa','Grasa (g)','mg']].map(x=>'<div><label class="'+x[2]+'">'+x[1]+'</label><input data-go="'+t+'|'+x[0]+'" value="'+esc(o[x[0]]==null?'':String(o[x[0]]))+'" inputmode="decimal"></div>').join('')
-        +'</div><div class="ggref" id="ggRef_'+t+'"></div></div>'; }).join('')
-    +'<div style="margin-top:10px"><button class="go2" id="ggOk">Guardar datos y objetivo</button> <span id="ggMsg" class="msg"></span></div>';
+    +['entreno','descanso','alto'].map(t=>{ const o=r.objetivo[t]||{};
+      return '<div class="ggo"><div class="ggoh"><b>'+(t==='entreno'?'Día de entreno':t==='descanso'?'Día de descanso':'Día alto / refeed <small style="color:var(--dim);font-weight:400">(opcional · su gasto es el de entreno)</small>')+'</b>'
+        +(t==='descanso'?'<button type="button" id="ggMismo">Misma P y G que entreno</button>':'')+'</div><div class="gform ggo4">'
+        +[['kcal','kcal','kc'],['prot','Proteína (g)','mp'],['grasa','Grasa (g)','mg'],['hc','Hidratos (g)','mh']].map(x=>'<div><label class="'+x[2]+'">'+x[1]+(x[0]==='hc'?' <span class="ggauto">auto</span>':'')+'</label>'
+          +(x[0]==='hc'?'<div class="ggcalc mh" id="ggHc_'+t+'">—</div>'
+            :'<input data-go="'+t+'|'+x[0]+'" value="'+esc(o[x[0]]==null?'':String(o[x[0]]))+'" inputmode="decimal">')
+          +'<div class="ggr" id="ggR_'+t+'_'+x[0]+'"></div></div>').join('')
+        +'</div><div class="ggaviso" id="ggAv_'+t+'"></div></div>'; }).join('')
+    +'<div class="gform" style="margin-top:12px"><div><button class="go2" id="ggOk">Guardar datos y objetivo</button></div><div><span id="ggMsg" class="msg"></span></div></div>';
   caja.innerHTML=h;
   const lee=()=>{ const v={}; caja.querySelectorAll('[data-gg]').forEach(x=>{ v[x.dataset.gg]=x.value; }); return v; };
-  const objs=()=>{ const o={entreno:{},descanso:{}}; caja.querySelectorAll('[data-go]').forEach(x=>{ const k=x.dataset.go.split('|'); o[k[0]][k[1]]=x.value.replace(',','.'); }); return o; };
+  const objs=()=>{ const o={entreno:{},descanso:{},alto:{}}; caja.querySelectorAll('[data-go]').forEach(x=>{ const k=x.dataset.go.split('|'); o[k[0]][k[1]]=x.value.replace(',','.'); });
+    ['entreno','descanso','alto'].forEach(t=>{ const a=hcAuto(o[t].kcal,o[t].prot,o[t].grasa); o[t].hc=a.hc==null?'':String(a.hc); o[t].pasa=a.pasa; }); return o; };
   const num=x=>{ const n=parseFloat(String(x==null?'':x).replace(',','.')); return isNaN(n)?null:n; };
   const recalc=()=>{
     const v=lee(), dd=Object.assign({},d,{sexo:v.sexo,nacimiento:v.nacimiento,altura:num(v.altura),grasa:num(v.grasa_pct),pasos:num(v.pasos),
@@ -2864,30 +2892,34 @@ async function pintaGasto(p){
       +'<tr><td><b>Gasto día de descanso</b></td><td><b class="kc">'+n1(g.D)+' kcal</b></td></tr>'
       +'<tr><td>Media semanal ('+g.dias+' días de entreno)</td><td><span class="kc">'+n1(g.media)+' kcal</span></td></tr></table>';
     const o=objs();
-    ['entreno','descanso'].forEach(t=>{ const el=$('ggRef_'+t); if(!el) return;
-      const rf=refObjetivo(o[t],g.falta?null:(t==='entreno'?g.E:g.D),g.kg||dd.kg);
-      el.innerHTML=!rf?'':'<div class="gley" style="margin:6px 2px 0">'
-        +(rf.dif!=null?'Frente al gasto: <b>'+(rf.dif>0?'+':'')+n1(rf.dif)+' kcal</b> ('+(rf.difPct>0?'+':'')+n1(rf.difPct,1)+' %). ':'')
-        +(rf.gkg?'<span class="mp">P '+n1(rf.gkg.p,1)+' g/kg</span> · <span class="mh">HC '+n1(rf.gkg.hc,1)+' g/kg</span> · <span class="mg">G '+n1(rf.gkg.g,1)+' g/kg</span>. ':'')
-        +'<span class="mp">P '+n1(rf.pct.p)+' %</span> · <span class="mh">HC '+n1(rf.pct.hc)+' %</span> · <span class="mg">G '+n1(rf.pct.g)+' %</span> de las kcal.'
-        +(rf.cuadra?'':' <b style="color:var(--bad)">No cuadra: los macros suman '+n1(rf.sum)+' kcal.</b>')+'</div>'; });
+    ['entreno','descanso','alto'].forEach(t=>{ const hc=$('ggHc_'+t); if(!hc) return;
+      hc.textContent=o[t].hc===''?'—':o[t].hc+' g';
+      const rf=refObjetivo(o[t],g.falta?null:(t==='descanso'?g.D:g.E),g.kg||dd.kg), R=k=>$('ggR_'+t+'_'+k);
+      R('kcal').innerHTML=rf&&rf.dif!=null?(rf.dif>0?'+':'')+n1(rf.dif)+' kcal ('+(rf.difPct>0?'+':'')+n1(rf.difPct,1)+' %) frente al gasto':'';
+      [['prot','p'],['grasa','g'],['hc','hc']].forEach(x=>{ R(x[0]).innerHTML=!rf?'':(rf.gkg?n1(rf.gkg[x[1]],1)+' g/kg · ':'')+n1(rf.pct[x[1]])+' % de las kcal'; });
+      $('ggAv_'+t).innerHTML=o[t].pasa?'<b style="color:var(--bad)">La proteína y la grasa ya pasan de las kcal: los hidratos quedan en 0.</b>':''; });
     return {dd,g,o};
   };
   caja.querySelectorAll('input,select').forEach(x=>{ x.oninput=recalc; x.onchange=recalc; });
+  $('ggMismo').onclick=()=>{ ['prot','grasa'].forEach(k=>{ caja.querySelector('[data-go="descanso|'+k+'"]').value=caja.querySelector('[data-go="entreno|'+k+'"]').value; }); recalc(); };
   recalc();
   $('ggOk').onclick=async()=>{
     const b=$('ggOk'), m=$('ggMsg'), x=recalc(), v=lee(), T=window.TRACKER_SB;
     b.disabled=true; m.textContent='Guardando…';
     try{
       const campos={sexo:v.sexo||null,nacimiento:v.nacimiento||null,altura:num(v.altura),grasa_pct:num(v.grasa_pct),pasos:num(v.pasos),
-        dias_entreno:num(v.dias_entreno),min_sesion:num(v.min_sesion),cardio_min:num(v.cardio_min),cardio_tipo:v.cardio_tipo||null};
+        dias_entreno:num(v.dias_entreno),min_sesion:num(v.min_sesion),cardio_min:num(v.cardio_min),cardio_tipo:v.cardio_tipo||null,
+        alergias:v.alergias||null,no_come:v.no_come||null};
       if(!pesoCheck) campos.peso_manual=num(v.peso_manual);
+      if((v.cocina||'').trim()||(v.restricciones||'').trim()||((r.ficha||{}).cocina!=null)) { campos.cocina=v.cocina||null; campos.restricciones=v.restricciones||null; }
       await T.gasto.ficha(r.pid,campos);
       let hay=false;
-      for(const t of ['entreno','descanso']){ const o=x.o[t]; if(num(o.kcal)===null) continue; hay=true;
-        await T.gasto.objetivo(r.pid,t,{kcal:num(o.kcal),prot:num(o.prot),hc:num(o.hc),grasa:num(o.grasa)}); }
+      let avisoAlto='';
+      for(const t of ['entreno','descanso','alto']){ const o=x.o[t]; if(num(o.kcal)===null) continue; hay=true;
+        try{ await T.gasto.objetivo(r.pid,t,{kcal:num(o.kcal),prot:num(o.prot),hc:num(o.hc),grasa:num(o.grasa)}); }
+        catch(e){ if(t!=='alto') throw e; avisoAlto=' El objetivo del día alto no se ha guardado: falta un cambio en la base (022c).'; } }
       if(hay&&!x.g.falta) await T.gasto.foto(r.pid,{peso:x.g.kg,datos:x.dd,gasto:{basal:x.g.basal,E:x.g.E,D:x.g.D,media:x.g.media,soloMifflin:x.g.soloMifflin},objetivo:x.o});
-      m.textContent='Guardado.'; delete GASTO[p.id];
+      m.textContent='Guardado.'+avisoAlto; delete GASTO[p.id];
     }catch(e){ m.textContent='No se ha podido guardar: '+((e&&e.message)||e); }
     b.disabled=false;
   };
@@ -3562,6 +3594,169 @@ function dnEquiv(orig,alim){
   const r=ud?Math.max(0.5,Math.round(q*2)/2):Math.max(5,Math.round(q/5)*5);
   return {cant:r,macro:c[0]};
 }
+/* «Ajustar a X kcal»: escala las líneas cuyo macro principal es uno de los que
+   absorben el cambio (por defecto hidratos y grasa; la proteína no se toca).
+   Todas con el mismo factor, así cada macro absorbe en proporción a lo que
+   aporta. Las alternativas se escalan igual para seguir siendo equivalentes.
+   «texto» es un objetivo («2400») o una diferencia («-150», «+200»).
+   Devuelve el plan para la vista previa; no cambia nada hasta dnAjusteAplica. */
+const dnPrincipal=m=>!m?null:[['p',m.p*4],['hc',m.hc*4],['g',m.g*9]].sort((a,b)=>b[1]-a[1])[0][0];
+const dnRedondea=(q,alim)=>(alim.por==='unidad')?Math.max(0.5,Math.round(q*2)/2):Math.max(5,Math.round(q/5)*5);
+function dnAjustePlan(d,dia,texto,macros){
+  const t=String(texto||'').trim().replace(',','.'), n=parseFloat(t);
+  if(isNaN(n)) return {error:'Escribe unas kcal (2400) o una diferencia (-150).'};
+  const antes=dnTotDia(d,dia), obj=/^[+-]/.test(t)?antes.k+n:n, delta=obj-antes.k;
+  macros=(macros&&macros.length)?macros:['hc','g'];
+  const cand=[]; let kc=0, otros=false;
+  d.comidas.forEach((c,ci)=>c.lineas.forEach((l,li)=>{ if(l.dia!=='ambos'&&l.dia!==dia) return;
+    const a0=l.alts[0], m=dnMac(a0); if(!m||!a0.alim||a0.alim.por==='ración'||!(m.k>0)) return;
+    if(macros.indexOf(dnPrincipal(m))<0) return;
+    cand.push({ci,li,l}); kc+=m.k; if(l.dia==='ambos') otros=true; }));
+  if(!cand.length||!(kc>0)) return {error:'No hay líneas que puedan absorber el cambio con esos macros.'};
+  const f=(kc+delta)/kc;
+  if(!(f>0.1)) return {error:'El cambio es demasiado grande para esas líneas: habría que dejarlas casi a cero.'};
+  const lineas=[]; cand.forEach(x=>x.l.alts.forEach((a,ai)=>{ if(!a.alim||a.alim.por==='ración'||!(dnNum(a.cant)>0)) return;
+    const des=dnRedondea(dnNum(a.cant)*f,a.alim);
+    lineas.push({ci:x.ci,li:x.li,ai:ai,comida:d.comidas[x.ci].nombre,nombre:a.alim.nombre,ud:dnUd(a.alim),antes:dnNum(a.cant),despues:des}); }));
+  const copia=JSON.parse(JSON.stringify(d)); lineas.forEach(x=>{ copia.comidas[x.ci].lineas[x.li].alts[x.ai].cant=x.despues; });
+  return {dia,objetivo:obj,factor:f,lineas,antes,despues:dnTotDia(copia,dia),tocaElOtro:otros};
+}
+function dnAjusteAplica(d,plan){ plan.lineas.forEach(x=>{ d.comidas[x.ci].lineas[x.li].alts[x.ai].cant=x.despues; }); }
+/* ---- Versiones: cada guardado es una dieta nueva en la base; la vigente es la activa.
+   Comparar dos: totales por tipo de día y cambios por línea. ---- */
+function dnLineasClave(d){
+  const out={};
+  (d.comidas||[]).forEach(c=>(c.lineas||[]).forEach(l=>{ const a0=l.alts[0]; if(!a0||!a0.alim) return;
+    const k=(c.nombre||'').trim().toLowerCase()+'|'+l.dia+'|'+a0.alim.id;
+    out[k]={comida:c.nombre,dia:l.dia,nombre:a0.alim.nombre,cant:dnNum(a0.cant),ud:dnUd(a0.alim),
+      alts:l.alts.slice(1).filter(a=>a.alim).map(a=>a.alim.nombre+' '+n1(dnNum(a.cant),1)+' '+dnUd(a.alim)).join(' · ')}; }));
+  return out;
+}
+function dnCompara(A,B){
+  const a=dnLineasClave(A), b=dnLineasClave(B), cam=[];
+  Object.keys(b).forEach(k=>{ const x=a[k], y=b[k];
+    if(!x) cam.push({tipo:'añadida',l:y});
+    else{ if(Math.abs(x.cant-y.cant)>1e-9) cam.push({tipo:'cantidad',l:y,de:x.cant});
+      if(x.alts!==y.alts) cam.push({tipo:'alternativas',l:y,de:x.alts}); } });
+  Object.keys(a).forEach(k=>{ if(!b[k]) cam.push({tipo:'quitada',l:a[k]}); });
+  return { tot:{entreno:[dnTotDia(A,'entreno'),dnTotDia(B,'entreno')],descanso:[dnTotDia(A,'descanso'),dnTotDia(B,'descanso')]}, cambios:cam };
+}
+const dnFecha=v=>{ const d=new Date(v.creada_en||v.vigente_desde); return d.toLocaleDateString('es-ES')+' '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}); };
+function dnVersHtml(){
+  const V=DN.vers; if(!V) return '';
+  if(V.cargando) return '<div class="dnaj">Leyendo versiones…</div>';
+  if(!V.lista.length) return '<div class="dnaj">Todavía no hay versiones guardadas. <button id="vNo">Cerrar</button></div>';
+  const op=sel=>V.lista.map((v,i)=>'<option value="'+i+'"'+(i===sel?' selected':'')+'>'+dnFecha(v)+(v.id===V.vig?' (vigente)':'')+'</option>').join('');
+  let h='<div class="dnaj"><div class="dnajf"><b>Versiones</b><span style="color:var(--dim)">'+V.lista.length+' guardadas</span><button id="vNo">Cerrar</button></div>'
+    +'<table class="gcq" style="width:100%;border-collapse:collapse;margin-top:8px">'
+    +V.lista.map((v,i)=>{ const e=dnTotDia(v,'entreno'), d=dnTotDia(v,'descanso');
+      return '<tr><td>'+dnFecha(v)+(v.id===V.vig?' <b style="color:var(--acc)">· vigente</b>':'')+'<br><small>'+v.comidas.length+' comidas · entreno <span class="kc">'+n1(e.k)+'</span> · descanso <span class="kc">'+n1(d.k)+'</span> kcal</small></td>'
+        +'<td style="text-align:right">'+(v.id===V.vig?'':'<button data-vres="'+i+'">Restaurar</button>')+'</td></tr>'; }).join('')+'</table>';
+  if(V.lista.length>1){
+    h+='<div class="dnajf" style="margin-top:10px"><b>Comparar</b><select id="vA">'+op(V.a)+'</select> con <select id="vB">'+op(V.b)+'</select></div>';
+    const A=V.lista[V.a], B=V.lista[V.b];
+    if(A&&B&&V.a!==V.b){ const c=dnCompara(A,B), T=(t,x)=>'<tr><td>'+(t==='entreno'?'Día de entreno':'Día de descanso')+'</td><td>'+dnTotHtml(x[0])+'<br>→ '+dnTotHtml(x[1])+'</td></tr>';
+      h+='<table class="gcq" style="width:100%;border-collapse:collapse;margin-top:6px">'+T('entreno',c.tot.entreno)+T('descanso',c.tot.descanso)
+        +(c.cambios.length?c.cambios.map(x=>'<tr><td>'+esc(x.l.comida)+' · '+esc(x.l.nombre)+(x.l.dia!=='ambos'?' <small>('+x.l.dia+')</small>':'')+'</td><td>'
+          +(x.tipo==='añadida'?'<b style="color:var(--acc)">añadida</b> · '+n1(x.l.cant,1)+' '+x.l.ud
+           :x.tipo==='quitada'?'<b style="color:var(--bad)">quitada</b>'
+           :x.tipo==='cantidad'?n1(x.de,1)+' → <b>'+n1(x.l.cant,1)+' '+x.l.ud+'</b>'
+           :'alternativas: '+esc(x.de||'ninguna')+' → <b>'+esc(x.l.alts||'ninguna')+'</b>')+'</td></tr>').join('')
+         :'<tr><td colspan="2">Las líneas son iguales.</td></tr>')+'</table>'; }
+  }
+  return h+'</div>';
+}
+/* ---- Plantillas de dieta y comidas guardadas ----
+   Viven en la base como dietas de tipo 'plantilla' o 'comida' (del gestor).
+   Cargar una plantilla la escala al objetivo de la persona con el motor de
+   «Ajustar a X kcal» (la proteína no se toca). */
+const dnCopia=x=>JSON.parse(JSON.stringify(x));
+function dnPrepara(v){ v.comidas.forEach(c=>{ c.lineas.forEach(l=>l.alts.forEach(a=>{ a.txt=a.alim?a.alim.nombre:''; })); c.bloq=!!c.bloqueada;
+  c.pct=(c.obj_prot!=null&&c.obj_hc!=null&&c.obj_grasa!=null)?{p:+c.obj_prot,hc:+c.obj_hc,g:+c.obj_grasa}:null; });
+  if(v.comidas.length) dnPctIni(v.comidas); return v; }
+/* Escala una dieta (copia) a los objetivos de entreno y descanso. Devuelve la copia y lo que cambió. */
+function dnEscala(dieta,obj){
+  const out=dnCopia(dieta), res={};
+  ['entreno','descanso'].forEach(dia=>{ const o=obj&&obj[dia], antes=dnTotDia(out,dia);
+    if(!o||!(+o.kcal>0)||!(antes.k>0)){ res[dia]={antes,despues:antes,sin:true}; return; }
+    const pl=dnAjustePlan(out,dia,String(+o.kcal));
+    if(pl.error){ res[dia]={antes,despues:antes,error:pl.error}; return; }
+    dnAjusteAplica(out,pl); res[dia]={antes,despues:dnTotDia(out,dia)}; });
+  return {dieta:out,res};
+}
+/* Una comida escalada a sus kcal de objetivo en día de entreno */
+function dnEscalaComida(c,kcal){
+  const tmp={comidas:[dnCopia(c)]}; if(!(kcal>0)) return tmp.comidas[0];
+  const pl=dnAjustePlan(tmp,'entreno',String(kcal)); if(!pl.error) dnAjusteAplica(tmp,pl); return tmp.comidas[0];
+}
+function dnPlHtml(){
+  const P=DN.pl; if(!P) return '';
+  const esP=P.tipo==='plantilla';
+  if(P.cargando) return '<div class="dnaj">Leyendo…</div>';
+  let h='<div class="dnaj"><div class="dnajf"><b>'+(esP?'Plantillas de dieta':'Comidas guardadas')+'</b>'
+    +(esP?'<input type="text" id="plNom" placeholder="Nombre para guardar esta dieta" maxlength="60" style="width:240px"><button id="plGuarda">Guardar como plantilla</button>':'')
+    +'<button id="plNo">Cerrar</button></div>';
+  if(P.prev){ const r=P.prev.res, fila=(t,x)=>'<tr><td>'+(t==='entreno'?'Día de entreno':'Día de descanso')+'</td><td>'+dnTotHtml(x.antes)+'<br>→ '+(x.sin?'sin objetivo en su Ficha: se queda igual':x.error?'<span style="color:var(--bad)">'+esc(x.error)+'</span>':dnTotHtml(x.despues,DN.obj[t]))+'</td></tr>';
+    h+='<div style="margin-top:8px"><b>«'+esc(P.prev.nombre)+'» escalada a su objetivo</b><table class="gcq" style="width:100%;border-collapse:collapse;margin-top:4px">'+fila('entreno',r.entreno)+fila('descanso',r.descanso)+'</table>'
+      +'<div class="gley" style="margin:4px 2px">Sustituye la dieta que hay ahora en el editor (puedes deshacer con Ctrl+Z, y nada se guarda hasta que pulses «Guardar dieta»).</div>'
+      +'<div class="mzbar"><button class="mzgo" id="plAplica">Aplicar</button><button id="plCancela">Cancelar</button></div></div>'; }
+  else if(!P.lista.length) h+='<div class="gley" style="margin:8px 2px 0">Todavía no hay '+(esP?'plantillas. Guarda una con el nombre de arriba.':'comidas guardadas. Usa «Guardar comida» en cualquier comida.')+'</div>';
+  else h+='<table class="gcq" style="width:100%;border-collapse:collapse;margin-top:8px">'+P.lista.map((v,i)=>{ const e=dnTotDia(v,'entreno'), d2=dnTotDia(v,'descanso');
+      return '<tr><td><b>'+esc(v.nombre||'(sin nombre)')+'</b><br><small>'+(esP?v.comidas.length+' comidas · entreno <span class="kc">'+n1(e.k)+'</span> · descanso <span class="kc">'+n1(d2.k)+'</span> kcal'
+        :(v.comidas[0]?v.comidas[0].lineas.length:0)+' líneas · <span class="kc">'+n1(e.k)+'</span> kcal en entreno')+'</small></td>'
+        +'<td style="text-align:right;white-space:nowrap">'+(esP?'<button data-plc="'+i+'">Cargar</button>'
+          :'<label style="font-size:12px;color:var(--dim)"><input type="checkbox" data-pesc="'+i+'" checked> escalar a su objetivo</label> <button data-pli="'+i+'">Insertar</button>')
+        +' <button data-plx="'+i+'" title="Borrar">✕</button></td></tr>'; }).join('')+'</table>';
+  return h+'</div>';
+}
+/* ---- Día alto: tercer tipo de día; sale si la dieta tiene líneas «Alto» o hay objetivo de alto ---- */
+const dnHayAlto=()=>!!(DN&&((DN.obj&&DN.obj.alto&&+DN.obj.alto.kcal)||DN.d.comidas.some(c=>c.lineas.some(l=>l.dia==='alto'))));
+const DN_DIAS=()=>[['entreno','Día de entreno'],['descanso','Día de descanso']].concat(dnHayAlto()?[['alto','Día alto']]:[]);
+/* ---- Restricciones: un alimento choca si alguna de sus etiquetas (o su nombre) sale en
+   las alergias, lo que no come o las restricciones de la ficha, o si necesita cocina y
+   la persona no tiene. Devuelve el motivo o ''. ---- */
+const ETIQUETAS=['lácteo','lactosa','gluten','huevo','pescado','marisco','frutos secos','cacahuete','soja','cerdo','carne roja','necesita cocina'];
+function dnChoca(alim,f){
+  if(!alim||!f) return '';
+  const txt=sinTilde([f.alergias,f.no_come,f.restricciones].filter(Boolean).join(' · '));
+  for(const e of (alim.etiquetas||[])){ const t=sinTilde(e);
+    if(t==='necesita cocina'){ const c=sinTilde(f.cocina||''); if(/microondas|sin cocina|no tiene cocina|ninguna/.test(c)) return 'necesita cocina'; continue; }
+    if(t&&txt.indexOf(t)>=0) return e; }
+  const n=sinTilde(alim.nombre).split(/\s+/)[0]; if(n.length>3&&sinTilde(f.no_come||'').split(/[,;.\n]/).some(x=>x.trim()&&n.indexOf(x.trim().split(/\s+/)[0])===0)) return 'no lo come';
+  return '';
+}
+/* ---- Alternativas automáticas: 3–4 del mismo grupo, compatibles, con su cantidad equivalente ---- */
+function dnSugeridas(l,cat,f){
+  const a0=l.alts[0]; if(!a0||!a0.alim||!a0.alim.grupo||a0.alim.grupo==='otro'||!(dnNum(a0.cant)>0)) return [];
+  const ya=l.alts.map(a=>a.alim&&a.alim.id);
+  return cat.filter(x=>x.grupo===a0.alim.grupo&&ya.indexOf(x.id)<0&&!dnChoca(x,f))
+    .map(x=>({alim:x,eq:dnEquiv(a0,x)})).filter(x=>x.eq).slice(0,4);
+}
+/* ---- Lista de la compra semanal: suma por alimento con la primera alternativa ---- */
+function dnCompra(d,dias){
+  const tot={};
+  ['entreno','descanso','alto'].forEach(t=>{ const n=+dias[t]||0; if(!n) return;
+    d.comidas.forEach(c=>c.lineas.forEach(l=>{ if(l.dia!=='ambos'&&l.dia!==t) return; const a=l.alts[0]; if(!a||!a.alim) return;
+      const k=a.alim.id; (tot[k]=tot[k]||{nombre:a.alim.nombre,ud:dnUd(a.alim),q:0}).q+=dnNum(a.cant)*n; })); });
+  return Object.values(tot).sort((x,y)=>x.nombre.localeCompare(y.nombre,'es'));
+}
+const dnCompraTxt=l=>l.map(x=>'· '+x.nombre+': '+(x.ud==='ud'||x.ud==='ración'?n1(x.q,1)+' '+(x.ud==='ud'?'ud':'raciones'):(x.q>=1000?n1(x.q/1000,2)+(x.ud==='ml'?' l':' kg'):n1(x.q)+' '+x.ud))).join('\n');
+/* ---- PDF de la dieta: vista imprimible; «Guardar como PDF» del navegador ---- */
+function dnPdfHtml(nombre,d,obj,desde){
+  const dias=[['entreno','Día de entreno'],['descanso','Día de descanso']].concat(d.comidas.some(c=>c.lineas.some(l=>l.dia==='alto'))||(obj.alto&&+obj.alto.kcal)?[['alto','Día alto']]:[]);
+  const mac=t=>'<b style="color:#7a4fd6">'+n1(t.k)+' kcal</b> · <span style="color:#b0652b">P '+n1(t.p)+' g</span> · <span style="color:#2a78c9">HC '+n1(t.hc)+' g</span> · <span style="color:#a4810f">G '+n1(t.g)+' g</span>';
+  const cant=a=>a.alim.por==='ración'?'':(String(a.cant).replace('.',',')+' '+dnUd(a.alim)+' ');
+  let h='<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Dieta · '+esc(nombre)+'</title><style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:28px;font-size:13px}h1{font-size:20px;margin:0}h2{font-size:15px;margin:18px 0 6px;border-bottom:1px solid #ccc;padding-bottom:3px}table{border-collapse:collapse;width:100%}td{padding:4px 6px;border-bottom:1px solid #eee;vertical-align:top}.d{color:#666;font-size:11px}.o{color:#555}@media print{body{margin:12mm}}</style></head><body>'
+    +'<h1>Dieta de '+esc(nombre)+'</h1><div class="d">Rige desde el '+new Date(desde||Date.now()).toLocaleDateString('es-ES')+'</div>';
+  h+='<h2>Objetivo</h2><table>'+dias.map(x=>'<tr><td>'+x[1]+'</td><td>'+(obj[x[0]]&&+obj[x[0]].kcal?mac({k:+obj[x[0]].kcal,p:+obj[x[0]].prot||0,hc:+obj[x[0]].hc||0,g:+obj[x[0]].grasa||0}):'—')+'</td></tr>').join('')+'</table>';
+  d.comidas.forEach(c=>{ h+='<h2>'+esc(c.nombre)+(c.hora?' <span class="d">· '+esc(c.hora)+'</span>':'')+'</h2><table>';
+    c.lineas.forEach(l=>{ const v=l.alts.filter(a=>a.alim); if(!v.length) return;
+      h+='<tr><td>'+v.map(a=>cant(a)+esc(a.alim.nombre)).join(' <span class="o">o</span> ')+'</td><td class="d" style="width:90px">'+(l.dia==='ambos'?'':l.dia==='entreno'?'Entreno':l.dia==='descanso'?'Descanso':'Día alto')+'</td></tr>'; });
+    h+='</table>'; });
+  h+='<h2>Totales</h2><table>'+dias.map(x=>'<tr><td>'+x[1]+'</td><td>'+mac(dnTotDia(d,x[0]))+'</td></tr>').join('')+'</table>';
+  if((d.notas||'').trim()) h+='<h2>Instrucciones</h2><div>'+esc(d.notas).replace(/\n/g,'<br>')+'</div>';
+  return h+'</body></html>';
+}
 /* Copiar entreno → descanso: las líneas de entreno se duplican como descanso.
    Si ya había de descanso, se sustituyen (el aviso lo da la pantalla). */
 const dnHayDescanso=d=>d.comidas.some(c=>c.lineas.some(l=>l.dia==='descanso'));
@@ -3587,7 +3782,7 @@ function dnDeshace(re){
   a.push(JSON.stringify(DN.d)); H.ult=de.pop(); H.t=0; DN.d=JSON.parse(H.ult); DN.sucio=true; return true;
 }
 function dnAJson(d){
-  return { comidas:d.comidas.map((c,i)=>({ orden:i+1, nombre:c.nombre.trim(), hora:(c.hora||'').trim(),
+  return { notas:(d.notas||'').trim(), desde:d.desde||'', comidas:d.comidas.map((c,i)=>({ orden:i+1, nombre:c.nombre.trim(), hora:(c.hora||'').trim(),
     obj_kcal:null, obj_prot:c.pct?dnR1(c.pct.p):null, obj_hc:c.pct?dnR1(c.pct.hc):null, obj_grasa:c.pct?dnR1(c.pct.g):null, bloqueada:!!c.bloq,
     items:[].concat(...c.lineas.map((l,li)=>l.alts.filter(a=>a.alim).map((a,ai)=>({grupo:li+1,orden:ai,tipo_dia:l.dia,alimento_id:a.alim.id,cantidad:dnNum(a.cant),unidad:dnUd(a.alim)})))) })) };
 }
@@ -3600,20 +3795,22 @@ function dnErrores(d){
   return er;
 }
 async function dietaNuevaAbre(F,pre){
-  DN={F:F,pid:pre.pid,cat:[],d:pre.dieta||{comidas:[]},sucio:false,msg:null,obj:{}};
+  DN={F:F,pid:pre.pid,cat:[],d:pre.dieta||{comidas:[]},sucio:false,msg:null,obj:{},prog:pre.programada||null,ficha:{},frases:null};
+  DN.d.notas=DN.d.notas||''; DN.d.desde='';
   DN.d.comidas.forEach(c=>{ c.lineas.forEach(l=>l.alts.forEach(a=>{ a.txt=a.alim?a.alim.nombre:''; }));
     c.bloq=!!c.bloqueada; c.pct=(c.obj_prot!=null&&c.obj_hc!=null&&c.obj_grasa!=null)?{p:+c.obj_prot,hc:+c.obj_hc,g:+c.obj_grasa}:null; });
   if(DN.d.comidas.length) dnPctIni(DN.d.comidas);
   $('sub').textContent='Dieta · '+F.nombre;
   $('gBody').innerHTML='<div class="msg">Leyendo el catálogo de alimentos…</div>';
   try{ DN.cat=await window.TRACKER_SB.dieta.catalogo(); }catch(e){ DN.msg=['bad','No he podido leer el catálogo: '+esc((e&&e.message)||e)]; }
-  const g=await leeGasto({id:F.id}); if(g) DN.obj=g.objetivo||{};
+  const g=await leeGasto({id:F.id},true); if(g){ DN.obj=g.objetivo||{}; DN.ficha=g.ficha||{}; }
+  try{ DN.frases=await window.TRACKER_SB.dieta.frases(); }catch(e){ DN.frases=null; }
   if(!DN||DN.F.id!==F.id) return;
   pintaDN();
 }
 function dnCabecera(){
   const caja=(nom,dia)=>'<div class="dztot"><div class="k1"><span style="margin:0">'+nom+'</span></div><div style="font-size:13.5px;margin-top:4px">'+dnTotHtml(dnTotDia(DN.d,dia),DN.obj[dia])+'</div></div>';
-  return caja('Día de entreno','entreno')+caja('Día de descanso','descanso');
+  return DN_DIAS().map(x=>caja(x[1],x[0])).join('');
 }
 function dnRefresca(){
   const t=$('dnTot'); if(t) t.innerHTML=dnCabecera();
@@ -3626,23 +3823,60 @@ function dnRefresca(){
 }
 const dnDif=(t,o)=>!o?'':' <small>· frente a su objetivo: <b class="kc">'+(t.k-o.k>0?'+':'')+n1(t.k-o.k)+' kcal</b>, <span class="mp">P '+(t.p-o.p>0?'+':'')+n1(t.p-o.p)+'</span>, <span class="mh">HC '+(t.hc-o.hc>0?'+':'')+n1(t.hc-o.hc)+'</span>, <span class="mg">G '+(t.g-o.g>0?'+':'')+n1(t.g-o.g)+'</span></small>';
 const dnPie=c=>{ const e=dnTotComida(c,'entreno'), d=dnTotComida(c,'descanso'), oe=dnObjComida(c,DN.obj.entreno), od=dnObjComida(c,DN.obj.descanso);
-  return '<div>Entreno: '+dnTotHtml(e)+dnDif(e,oe)+'</div><div>Descanso: '+dnTotHtml(d)+dnDif(d,od)+'</div>'; };
+  let h='<div>Entreno: '+dnTotHtml(e)+dnDif(e,oe)+'</div><div>Descanso: '+dnTotHtml(d)+dnDif(d,od)+'</div>';
+  if(dnHayAlto()){ const a=dnTotComida(c,'alto'); h+='<div>Alto: '+dnTotHtml(a)+dnDif(a,dnObjComida(c,DN.obj.alto))+'</div>'; }
+  return h; };
 const dnObjTxt=c=>{ const f=(nom,o)=>!o?'':'<span>'+nom+': '+dnTotHtml(o)+'</span>';
-  const t=f('Entreno',dnObjComida(c,DN.obj.entreno))+f('Descanso',dnObjComida(c,DN.obj.descanso));
+  const t=f('Entreno',dnObjComida(c,DN.obj.entreno))+f('Descanso',dnObjComida(c,DN.obj.descanso))+(dnHayAlto()?f('Alto',dnObjComida(c,DN.obj.alto)):'');
   return t||'<span style="color:var(--dim)">Pon el objetivo del día en su Ficha para ver aquí los gramos.</span>'; };
+function dnAjHtml(){
+  const A=DN.aj; if(!A) return '';
+  let h='<div class="dnaj"><div class="dnajf"><b>Ajustar</b><select id="ajDia"><option value="entreno"'+(A.dia==='entreno'?' selected':'')+'>Día de entreno</option><option value="descanso"'+(A.dia==='descanso'?' selected':'')+'>Día de descanso</option>'+(dnHayAlto()?'<option value="alto"'+(A.dia==='alto'?' selected':'')+'>Día alto</option>':'')+'</select>'
+    +'a <input type="text" id="ajK" value="'+esc(A.txt||'')+'" placeholder="2400 o -150" maxlength="8"> kcal · lo absorben '
+    +[['p','P','mp'],['hc','HC','mh'],['g','G','mg']].map(x=>'<label class="'+x[2]+'"><input type="checkbox" data-ajm="'+x[0]+'"'+(A.m.indexOf(x[0])>=0?' checked':'')+'> '+x[1]+'</label>').join(' ')
+    +'<button id="ajVer">Ver el cambio</button><button id="ajNo">Cerrar</button></div>';
+  const P=A.plan;
+  if(P&&P.error) h+='<div class="gmsg bad" style="margin:8px 0 0">'+esc(P.error)+'</div>';
+  else if(P) h+='<table class="gcq" style="width:100%;border-collapse:collapse;margin-top:8px">'
+      +P.lineas.map(x=>'<tr><td>'+esc(x.comida)+' · '+esc(x.nombre)+'</td><td>'+n1(x.antes,1)+' → <b>'+n1(x.despues,1)+' '+x.ud+'</b></td></tr>').join('')
+      +'<tr><td><b>Total del día</b></td><td>'+dnTotHtml(P.antes)+'<br>→ '+dnTotHtml(P.despues)+'</td></tr></table>'
+      +(P.tocaElOtro?'<div class="gley" style="margin:6px 2px">Ojo: hay líneas marcadas «Siempre», así que el otro tipo de día también cambia.</div>':'')
+      +'<div class="mzbar" style="margin-top:8px"><button class="mzgo" id="ajOk">Aplicar</button></div>';
+  return h+'</div>';
+}
+const hoyIsoL=()=>{ const x=new Date(); return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2); };
+function dnCompHtml(){
+  const C=DN.comp; if(!C) return '';
+  const l=dnCompra(DN.d,C.dias);
+  return '<div class="dnaj"><div class="dnajf"><b>Lista de la compra semanal</b>'
+    +[['entreno','Entreno'],['descanso','Descanso'],['alto','Alto']].map(x=>'<label>'+x[1]+' <input type="text" data-cpd="'+x[0]+'" value="'+(C.dias[x[0]]||0)+'" inputmode="numeric" style="width:44px"> días</label>').join('')
+    +'<button id="cpCopia">Copiar como texto</button><button id="cpPdf">PDF</button><button id="cpNo">Cerrar</button></div>'
+    +(l.length?'<table class="gcq" style="width:100%;border-collapse:collapse;margin-top:8px">'+dnCompraTxt(l).split('\n').map(x=>'<tr><td>'+esc(x.slice(2))+'</td></tr>').join('')+'</table>':'<div class="gley" style="margin:8px 2px 0">Nada que comprar todavía.</div>')
+    +'<div class="gley" style="margin:6px 2px 0">Con la primera alternativa de cada línea. La app de la persona tiene su propia lista, con lo que tenga elegido.</div></div>';
+}
+function dnCatHtml(){
+  if(!DN.catOn) return '';
+  return '<div class="dnaj"><div class="dnajf"><b>Catálogo común</b><span style="color:var(--dim)">'+DN.cat.length+' alimentos · el grupo sirve para las alternativas automáticas y las etiquetas para los avisos de la ficha</span><button id="caNo">Cerrar</button></div>'
+    +'<table class="gcq" style="width:100%;border-collapse:collapse;margin-top:8px">'+DN.cat.map((a,i)=>'<tr><td>'+esc(a.nombre)+' <small>· '+esc(a.por)+' · <span class="kc">'+n1(a.kcal)+'</span> <span class="mp">P '+n1(a.prot,1)+'</span> <span class="mh">HC '+n1(a.hc,1)+'</span> <span class="mg">G '+n1(a.grasa,1)+'</span></small></td>'
+      +'<td><select data-cag="'+i+'"><option value="">—</option>'+[['hc','HC'],['prot','Proteína'],['grasa','Grasa'],['otro','Otro']].map(x=>'<option value="'+x[0]+'"'+(a.grupo===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></td>'
+      +'<td><input type="text" data-cae="'+i+'" value="'+esc((a.etiquetas||[]).join(', '))+'" placeholder="lácteo, gluten…" style="width:100%"></td></tr>').join('')+'</table></div>';
+}
 function pintaDN(){
   if(!DN) return;
-  const d=DN.d, F=DN.F;
+  let d=DN.d; const F=DN.F;
   let h='<div class="mz dz dn"><div id="dzGasto"></div><div class="card"><div class="lab">Dieta de '+esc(F.nombre)+'</div>'
     +'<div class="dztots" id="dnTot">'+dnCabecera()+'</div>'
     +(DN.msg?'<div class="gmsg '+DN.msg[0]+'">'+DN.msg[1]+'</div>':'')
-    +'<div class="mzbar"><button class="mzgo" id="dnSave">'+(DN.sucio?'Guardar dieta':'Guardada')+'</button><button id="dnVer">Ver como la ve</button><button id="dnED">Copiar entreno → descanso</button></div>'
+    +'<div class="mzbar"><button class="mzgo" id="dnSave">'+(DN.sucio?'Guardar dieta':'Guardada')+'</button><button id="dnVer">Ver como la ve</button><button id="dnED">Copiar entreno → descanso</button><button id="dnAjB">Ajustar a X kcal</button><button id="dnVerB">Versiones</button><button id="dnPlB">Plantillas</button><button id="dnCgB">Comidas guardadas</button><button id="dnCompB">Lista de la compra</button><button id="dnPdf">Descargar PDF</button><button id="dnCatB">Catálogo</button></div>'
+    +'<div class="dnajf" style="margin-top:8px"><label style="font-size:12.5px;color:var(--dim)">Rige desde <input type="date" id="dnDesde" value="'+esc(d.desde||'')+'" min="'+hoyIsoL()+'"></label><span class="gley" style="margin:0">Vacío = desde hoy. Con una fecha futura, la dieta queda programada y la de ahora sigue hasta ese día.</span></div>'
+    +(DN.prog?'<div class="gmsg ok" style="margin:8px 0 0">Próxima dieta: desde el <b>'+new Date(DN.prog.vigente_desde).toLocaleDateString('es-ES')+'</b>. <button id="dnProgVer">Verla y editarla</button> <button id="dnProgNo">Cancelarla</button></div>':'')
+    +dnAjHtml()+dnVersHtml()+dnPlHtml()+dnCompHtml()+dnCatHtml()
     +'<div class="gley" style="margin:6px 2px 0">Teclado: Tab pasa de alimento a cantidad y a la línea siguiente · Enter en la cantidad crea una línea · Supr en una línea vacía la borra · Ctrl+Z deshace y Ctrl+Y rehace.<br>Los totales cuentan la primera alternativa de cada línea. La dieta se guarda en la base y le llega a su app al guardar.</div></div>'
     +'<datalist id="dnCat">'+DN.cat.map(a=>'<option value="'+esc(a.nombre)+'">').join('')+'</datalist>';
   d.comidas.forEach((c,ci)=>{
     h+='<div class="card dnc"><div class="dnch"><input type="text" data-dncn="'+ci+'" value="'+esc(c.nombre)+'" placeholder="Nombre de la comida" maxlength="60">'
       +'<input type="text" data-dnch="'+ci+'" value="'+esc(c.hora||'')+'" placeholder="Cuándo (opcional)" maxlength="60">'
-      +'<span class="mzac"><button data-dncu="'+ci+'" title="Subir">↑</button><button data-dncd="'+ci+'" title="Bajar">↓</button><button data-dncx="'+ci+'" title="Quitar comida">✕</button></span></div>'
+      +'<span class="mzac"><button data-dncg="'+ci+'" title="Guardar esta comida para usarla en otras dietas">Guardar comida</button><button data-dncu="'+ci+'" title="Subir">↑</button><button data-dncd="'+ci+'" title="Bajar">↓</button><button data-dncx="'+ci+'" title="Quitar comida">✕</button></span></div>'
       +'<div class="dnobj"><span class="dnol">Objetivo de la comida (% del día)</span>'
       +[['p','P','mp'],['hc','HC','mh'],['g','G','mg']].map(x=>'<label class="'+x[2]+'">'+x[1]+' <input type="text" data-dnp="'+ci+'|'+x[0]+'" value="'+String(dnR1(c.pct[x[0]])).replace('.',',')+'" inputmode="decimal" maxlength="5"'+(c.bloq?' disabled':'')+'> %</label>').join('')
       +'<button data-dnlock="'+ci+'" class="'+(c.bloq?'on':'')+'" title="Con el candado, esta comida no se toca al reajustar las demás">'+(c.bloq?'🔒 Fijada':'🔓 Fijar')+'</button>'
@@ -3650,17 +3884,26 @@ function pintaDN(){
       +'<div class="dnhead"><span></span><span>Alimento</span><span>Cantidad</span><span class="dnm"><b class="kc">kcal</b><span class="mp">P</span><span class="mh">HC</span><span class="mg">G</span></span><span></span></div>';
     c.lineas.forEach((l,li)=>{ l.alts.forEach((a,ai)=>{ const k=ci+'|'+li+'|'+ai, nuevo=a.txt&&!a.alim;
       h+='<div class="dnl'+(ai?' alt':'')+'">'
-        +(ai?'<span class="dno">o bien</span>':'<select tabindex="-1" data-dnd="'+ci+'|'+li+'"><option value="ambos"'+(l.dia==='ambos'?' selected':'')+'>Siempre</option><option value="entreno"'+(l.dia==='entreno'?' selected':'')+'>Entreno</option><option value="descanso"'+(l.dia==='descanso'?' selected':'')+'>Descanso</option></select>')
-        +'<input type="text" list="dnCat" data-dna="'+k+'" value="'+esc(a.txt||'')+'" placeholder="Alimento" autocomplete="off"'+(nuevo?' style="border-color:var(--warn)"':'')+'>'
+        +(ai?'<span class="dno">o bien</span>':'<select tabindex="-1" data-dnd="'+ci+'|'+li+'"><option value="ambos"'+(l.dia==='ambos'?' selected':'')+'>Siempre</option><option value="entreno"'+(l.dia==='entreno'?' selected':'')+'>Entreno</option><option value="descanso"'+(l.dia==='descanso'?' selected':'')+'>Descanso</option><option value="alto"'+(l.dia==='alto'?' selected':'')+'>Día alto</option></select>')
+        +'<input type="text" list="dnCat" data-dna="'+k+'" value="'+esc(a.txt||'')+'" placeholder="Alimento" autocomplete="off"'+(nuevo?' style="border-color:var(--warn)"':(dnChoca(a.alim,DN.ficha)?' style="border-color:var(--bad);color:var(--bad)" title="Choca con su ficha: '+esc(dnChoca(a.alim,DN.ficha))+'"':''))+'>'
         +'<span class="dnq"><input type="text" data-dnq="'+k+'" value="'+esc(a.cant===''||a.cant==null?'':String(a.cant).replace('.',','))+'" inputmode="decimal" maxlength="7"><small data-dnu="'+k+'">'+dnUd(a.alim)+'</small></span>'
         +dnMacHtml(dnMac(a)).replace('class="dnm"','class="dnm" data-dnm="'+k+'"')
         +'<span class="mzac dnk">'+(ai?'<button data-dneq="'+k+'" title="Calcula la cantidad que iguala el macro principal de la línea original">Equivalente</button>':'<button data-dnalt="'+ci+'|'+li+'" title="Añadir alternativa">+ alt</button>')+'<button data-dnx="'+k+'" title="Quitar">✕</button></span></div>';
       if(nuevo) h+='<div class="dnnew" data-dnnew="'+k+'"><b>«'+esc(a.txt)+'» no está en el catálogo.</b> Créalo (queda para todos):'
         +'<select data-nf="por">'+DZ_POR.map(u=>'<option>'+u+'</option>').join('')+'</select>'
         +'<input data-nf="kcal" placeholder="kcal" inputmode="decimal"><input data-nf="prot" placeholder="P" inputmode="decimal"><input data-nf="hc" placeholder="HC" inputmode="decimal"><input data-nf="grasa" placeholder="G" inputmode="decimal">'
-        +'<button data-dncrea="'+k+'">Crear alimento</button></div>'; }); });
+        +'<select data-nf="grupo"><option value="">Grupo…</option><option value="hc">Fuente de HC</option><option value="prot">Fuente de proteína</option><option value="grasa">Fuente de grasa</option><option value="otro">Otro</option></select>'
+        +'<span class="dnet">'+ETIQUETAS.map(e=>'<label><input type="checkbox" data-nfe="'+esc(e)+'"> '+esc(e)+'</label>').join('')+'</span>'
+        +'<button data-dncrea="'+k+'">Crear alimento</button></div>'; });
+      if(DN.sugK===ci+'|'+li){ const sg=dnSugeridas(l,DN.cat,DN.ficha);
+        if(sg.length) h+='<div class="dnsug"><span>Alternativas del mismo grupo:</span>'+sg.map((x,si)=>'<button data-dnsug="'+ci+'|'+li+'|'+si+'">+ '+esc(x.alim.nombre)+' '+n1(x.eq.cant,1)+' '+dnUd(x.alim)+'</button>').join('')+'<button data-dnsugno="1" title="Cerrar">✕</button></div>'; }
+      const ch=l.alts.map(a=>a.alim&&dnChoca(a.alim,DN.ficha)).filter(Boolean);
+      if(ch.length) h+='<div class="dnchoca">Choca con su ficha: '+esc(ch.join(', '))+'</div>'; });
     h+='<div class="mzbar" style="margin-top:8px"><button data-dnadd="'+ci+'">+ Línea</button></div><div class="dnpie" id="dnPie'+ci+'">'+dnPie(c)+'</div></div>';
   });
+  h+='<div class="card"><div class="lab">Instrucciones de la dieta</div><textarea id="dnNotas" rows="4" maxlength="4000" placeholder="Lo que tiene que saber: horarios, cómo pesar, equivalencias…" style="width:100%;box-sizing:border-box;background:#12151b;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:10px;font-size:14px">'+esc(d.notas||'')+'</textarea>'
+    +(DN.frases?'<div class="dnfr"><span>Frases guardadas:</span>'+DN.frases.map((f,i)=>'<span class="dnfc"><button data-frp="'+i+'" title="Añadir a las instrucciones">'+esc(f.texto.length>60?f.texto.slice(0,57)+'…':f.texto)+'</button><button data-frx="'+i+'" title="Borrar de la biblioteca">✕</button></span>').join('')
+      +'<input type="text" id="dnFrNueva" placeholder="Frase nueva para la biblioteca" maxlength="400"><button id="dnFrOk">Guardar frase</button></div>':'')+'</div>';
   const opC=sel=>d.comidas.map((c,i)=>'<option value="'+i+'"'+(i===sel?' selected':'')+'>'+esc(c.nombre||('Comida '+(i+1)))+'</option>').join('');
   h+='<div class="mzbar"><button id="dnAddC">+ Comida</button>'
     +(d.comidas.length>1?'<button id="dnIgual">Repartir a partes iguales</button><span class="dnperi">Peri-entreno: antes <select id="dnPre">'+opC(DN.pre??0)+'</select> después <select id="dnPost">'+opC(DN.post??Math.min(1,d.comidas.length-1))+'</select><button id="dnPeri">Más hidratos en esas dos</button></span>':'')
@@ -3678,7 +3921,7 @@ function pintaDN(){
   Q('[data-dnd]').forEach(x=>x.onchange=()=>{ const p=K(x.dataset.dnd); d.comidas[p[0]].lineas[p[1]].dia=x.value; toca(); dnRefresca(); });
   Q('[data-dna]').forEach(x=>{ const fija=()=>{ const a=alt(x.dataset.dna), antes=a.alim, era=a.txt; a.txt=x.value.trim(); a.alim=dnBusca(DN.cat,a.txt);
       if(a.alim&&(a.cant===''||a.cant==null)&&a.alim.por==='ración') a.cant=1;
-      toca(); if(a.alim!==antes||(!a.alim&&a.txt!==era)){ const k=x.dataset.dna; pintaDN(); const q=document.querySelector('[data-dn'+(a.alim?'q':'a')+'="'+k+'"]'); if(q&&a.alim) q.focus(); } };
+      toca(); if(a.alim!==antes||(!a.alim&&a.txt!==era)){ const k=x.dataset.dna, pk=K(k); if(a.alim&&pk[2]===0) DN.sugK=pk[0]+'|'+pk[1]; pintaDN(); const q=document.querySelector('[data-dn'+(a.alim?'q':'a')+'="'+k+'"]'); if(q&&a.alim) q.focus(); } };
     x.onchange=fija; x.oninput=()=>{ if(dnBusca(DN.cat,x.value)) fija(); }; });
   Q('[data-dnq]').forEach(x=>x.oninput=()=>{ alt(x.dataset.dnq).cant=x.value; toca(); dnRefresca(); });
   Q('[data-dnalt]').forEach(x=>x.onclick=()=>{ const p=K(x.dataset.dnalt); d.comidas[p[0]].lineas[p[1]].alts.push({alim:null,txt:'',cant:''}); re(); });
@@ -3694,6 +3937,82 @@ function pintaDN(){
     if(k!=='z'&&k!=='y') return; e.preventDefault();
     if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
     if(dnDeshace(k==='y'||(k==='z'&&e.shiftKey))){ DN.msg=null; pintaDN(); } };
+  const abrePl=async tipo=>{ if(DN.pl&&DN.pl.tipo===tipo){ DN.pl=null; pintaDN(); return; }
+    DN.pl={tipo,cargando:true}; pintaDN();
+    try{ DN.pl={tipo,lista:(await window.TRACKER_SB.dieta.plantillas(tipo)).map(dnPrepara)}; }catch(e){ DN.pl=null; DN.msg=['bad','No he podido leer: '+esc((e&&e.message)||e)]; }
+    pintaDN(); };
+  $('dnPlB').onclick=()=>abrePl('plantilla'); $('dnCgB').onclick=()=>abrePl('comida');
+  Q('[data-dncg]').forEach(x=>x.onclick=async()=>{ const c=d.comidas[+x.dataset.dncg];
+    if(!c.lineas.some(l=>l.alts.some(a=>a.alim))){ DN.msg=['bad','Esa comida está vacía.']; pintaDN(); return; }
+    x.disabled=true; x.textContent='Guardando…';
+    try{ await window.TRACKER_SB.dieta.plantillaPon('comida',c.nombre||'Comida',dnAJson({comidas:[c]}),null); DN.msg=['ok','Comida «'+esc(c.nombre)+'» guardada.']; if(DN.pl&&DN.pl.tipo==='comida') DN.pl=null; }
+    catch(e){ DN.msg=['bad','No se ha podido guardar la comida: '+esc((e&&e.message)||e)]; }
+    pintaDN(); });
+  if(DN.pl&&$('plNo')){ const P=DN.pl;
+    $('plNo').onclick=()=>{ DN.pl=null; pintaDN(); };
+    if($('plGuarda')) $('plGuarda').onclick=async()=>{ const nom=$('plNom').value.trim(); if(!nom){ $('plNom').focus(); return; }
+      if(!d.comidas.some(c=>c.lineas.some(l=>l.alts.some(a=>a.alim)))){ DN.msg=['bad','La dieta está vacía.']; pintaDN(); return; }
+      try{ await window.TRACKER_SB.dieta.plantillaPon('plantilla',nom,dnAJson(d),{entreno:Math.round(dnTotDia(d,'entreno').k),descanso:Math.round(dnTotDia(d,'descanso').k)});
+        DN.pl=null; DN.msg=['ok','Plantilla «'+esc(nom)+'» guardada.']; }catch(e){ DN.msg=['bad','No se ha podido guardar: '+esc((e&&e.message)||e)]; }
+      pintaDN(); abrePl('plantilla'); };
+    Q('[data-plc]').forEach(x=>x.onclick=()=>{ const v=P.lista[+x.dataset.plc], e=dnEscala(v,DN.obj); P.prev={nombre:v.nombre,dieta:e.dieta,res:e.res}; pintaDN(); });
+    if($('plAplica')){ $('plAplica').onclick=()=>{ DN.d=dnCopia(P.prev.dieta); dnPrepara(DN.d); const n=P.prev.nombre; DN.pl=null; d=DN.d; re(); DN.msg=['ok','Cargada la plantilla «'+esc(n)+'», escalada a su objetivo. Revisa y guarda.']; pintaDN(); };
+      $('plCancela').onclick=()=>{ P.prev=null; pintaDN(); }; }
+    Q('[data-pli]').forEach(x=>x.onclick=()=>{ const v=P.lista[+x.dataset.pli], c0=v.comidas[0]; if(!c0) return;
+      const nv=dnCopia(c0); nv.bloq=false; nv.pct={p:0,hc:0,g:0}; d.comidas.push(nv); dnPctNueva(d.comidas,nv);
+      const esc2=B.querySelector('[data-pesc="'+x.dataset.pli+'"]'), oc=dnObjComida(nv,DN.obj.entreno);
+      if(esc2&&esc2.checked&&oc) d.comidas[d.comidas.length-1]=Object.assign(dnEscalaComida(nv,oc.k),{bloq:false,pct:nv.pct});
+      DN.pl=null; re(); DN.msg=['ok','Comida «'+esc(v.nombre)+'» insertada'+(esc2&&esc2.checked&&oc?', escalada a su objetivo':'')+'.']; pintaDN(); });
+    Q('[data-plx]').forEach(x=>x.onclick=async()=>{ if(x.dataset.ok!=='1'){ x.dataset.ok='1'; x.textContent='¿Borrar?'; return; }
+      try{ await window.TRACKER_SB.dieta.plantillaQuita(P.lista[+x.dataset.plx].id); }catch(e){}
+      DN.pl=null; abrePl(P.tipo); }); }
+  $('dnDesde').onchange=()=>{ d.desde=$('dnDesde').value; toca(); dnRefresca(); };
+  const nt=$('dnNotas'); if(nt) nt.oninput=()=>{ d.notas=nt.value; toca(); dnRefresca(); };
+  Q('[data-frp]').forEach(x=>x.onclick=()=>{ const t=DN.frases[+x.dataset.frp].texto; d.notas=(d.notas&&!/\n$/.test(d.notas)?d.notas+'\n':(d.notas||''))+t; re(); });
+  Q('[data-frx]').forEach(x=>x.onclick=async()=>{ if(x.dataset.ok!=='1'){ x.dataset.ok='1'; x.textContent='¿Borrar?'; return; }
+    try{ await window.TRACKER_SB.dieta.fraseQuita(DN.frases[+x.dataset.frx].id); DN.frases.splice(+x.dataset.frx,1); }catch(e){} pintaDN(); });
+  if($('dnFrOk')) $('dnFrOk').onclick=async()=>{ const t=$('dnFrNueva').value.trim(); if(!t) return;
+    try{ const f=await window.TRACKER_SB.dieta.frasePon(t); if(f) DN.frases.push(f); }catch(e){ DN.msg=['bad','No se ha podido guardar la frase: '+esc((e&&e.message)||e)]; } pintaDN(); };
+  if($('dnProgVer')) $('dnProgVer').onclick=()=>{ if(DN.sucio&&$('dnProgVer').dataset.ok!=='1'){ $('dnProgVer').dataset.ok='1'; $('dnProgVer').textContent='Hay cambios sin guardar: ¿cargarla igual?'; return; }
+    const v=dnPrepara(dnCopia(DN.prog)); v.desde=String(DN.prog.vigente_desde).slice(0,10); v.notas=v.notas||''; DN.d=v; d=DN.d; re(); DN.msg=['ok','Editando la próxima dieta. Al guardar, sustituye a la programada.']; pintaDN(); };
+  if($('dnProgNo')) $('dnProgNo').onclick=async()=>{ const b=$('dnProgNo'); if(b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent='¿Seguro? Se borra la programada'; return; }
+    try{ await window.TRACKER_SB.dieta.programadaQuita(DN.prog.id); DN.prog=null; DN.msg=['ok','Cancelada la dieta programada. Sigue la de ahora.']; }catch(e){ DN.msg=['bad','No se ha podido cancelar: '+esc((e&&e.message)||e)]; } pintaDN(); };
+  $('dnPdf').onclick=()=>{ const w=window.open('','_blank'); if(!w){ DN.msg=['bad','El navegador ha bloqueado la ventana: permite las ventanas emergentes.']; pintaDN(); return; }
+    w.document.open(); w.document.write(dnPdfHtml(F.nombre,d,DN.obj,d.desde||null)); w.document.close(); setTimeout(()=>{ try{ w.focus(); w.print(); }catch(e){} },300); };
+  $('dnCompB').onclick=()=>{ if(DN.comp){ DN.comp=null; pintaDN(); return; } const e=Math.min(7,Math.max(0,+((DN.ficha||{}).dias_entreno)||0)); DN.comp={dias:{entreno:e,descanso:7-e,alto:0}}; pintaDN(); };
+  if(DN.comp&&$('cpNo')){ $('cpNo').onclick=()=>{ DN.comp=null; pintaDN(); };
+    Q('[data-cpd]').forEach(x=>x.onchange=()=>{ DN.comp.dias[x.dataset.cpd]=Math.max(0,Math.min(7,Math.round(dnNum(x.value)))); pintaDN(); });
+    $('cpCopia').onclick=async()=>{ const t='Compra semanal · '+F.nombre+'\n'+dnCompraTxt(dnCompra(d,DN.comp.dias)); try{ await navigator.clipboard.writeText(t); $('cpCopia').textContent='Copiada'; }catch(e){ $('cpCopia').textContent='No se pudo copiar'; } };
+    $('cpPdf').onclick=()=>{ const w=window.open('','_blank'); if(!w) return; const l=dnCompra(d,DN.comp.dias);
+      w.document.open(); w.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Compra · '+esc(F.nombre)+'</title><style>body{font-family:system-ui,sans-serif;margin:28px;font-size:14px}li{margin:4px 0}</style></head><body><h2>Compra semanal · '+esc(F.nombre)+'</h2><ul>'+dnCompraTxt(l).split('\n').map(x=>'<li>'+esc(x.slice(2))+'</li>').join('')+'</ul></body></html>'); w.document.close(); setTimeout(()=>{ try{ w.print(); }catch(e){} },300); }; }
+  Q('[data-dnsug]').forEach(x=>x.onclick=()=>{ const p=K(x.dataset.dnsug), L=d.comidas[p[0]].lineas[p[1]], sg=dnSugeridas(L,DN.cat,DN.ficha)[p[2]]; if(!sg) return;
+    L.alts.push({alim:sg.alim,txt:sg.alim.nombre,cant:sg.eq.cant}); re(); });
+  Q('[data-dnsugno]').forEach(x=>x.onclick=()=>{ DN.sugK=null; pintaDN(); });
+  $('dnCatB').onclick=()=>{ DN.catOn=!DN.catOn; pintaDN(); };
+  if(DN.catOn&&$('caNo')){ $('caNo').onclick=()=>{ DN.catOn=false; pintaDN(); };
+    const guarda=async(i,campos,el)=>{ try{ await window.TRACKER_SB.dieta.alimentoCambia(DN.cat[i].id,campos); Object.assign(DN.cat[i],campos); el.style.borderColor='var(--acc)'; }
+      catch(e){ el.style.borderColor='var(--bad)'; el.title=(e&&e.message)||String(e); } };
+    Q('[data-cag]').forEach(x=>x.onchange=()=>guarda(+x.dataset.cag,{grupo:x.value||null},x));
+    Q('[data-cae]').forEach(x=>x.onchange=()=>guarda(+x.dataset.cae,{etiquetas:x.value.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean)},x)); }
+  $('dnVerB').onclick=async()=>{ if(DN.vers){ DN.vers=null; pintaDN(); return; }
+    DN.vers={cargando:true}; pintaDN();
+    try{ const T=window.TRACKER_SB.dieta, l=await T.versiones(DN.pid), vig=await T.vigente(DN.pid);
+      DN.vers={lista:l,vig:vig,a:Math.min(1,l.length-1),b:0}; }catch(e){ DN.vers=null; DN.msg=['bad','No he podido leer las versiones: '+esc((e&&e.message)||e)]; }
+    pintaDN(); };
+  if(DN.vers&&$('vNo')){ $('vNo').onclick=()=>{ DN.vers=null; pintaDN(); };
+    if($('vA')){ $('vA').onchange=()=>{ DN.vers.a=+$('vA').value; pintaDN(); }; $('vB').onchange=()=>{ DN.vers.b=+$('vB').value; pintaDN(); }; }
+    Q('[data-vres]').forEach(x=>x.onclick=()=>{ if(x.dataset.ok!=='1'){ x.dataset.ok='1'; x.textContent='¿Cargarla en el editor?'; return; }
+      const v=JSON.parse(JSON.stringify(DN.vers.lista[+x.dataset.vres]));
+      v.comidas.forEach(c=>{ c.lineas.forEach(l=>l.alts.forEach(a=>{ a.txt=a.alim?a.alim.nombre:''; })); c.bloq=!!c.bloqueada;
+        c.pct=(c.obj_prot!=null&&c.obj_hc!=null&&c.obj_grasa!=null)?{p:+c.obj_prot,hc:+c.obj_hc,g:+c.obj_grasa}:null; });
+      if(v.comidas.length) dnPctIni(v.comidas);
+      const f=dnFecha(v); DN.d=v; DN.vers=null; d=DN.d; re(); DN.msg=['ok','Cargada la versión del '+f+'. Al guardar se crea una versión nueva; no se borra ninguna.']; pintaDN(); }); }
+  $('dnAjB').onclick=()=>{ DN.aj=DN.aj?null:{dia:'entreno',txt:'',m:['hc','g'],plan:null}; pintaDN(); };
+  if($('ajVer')){ const lee=()=>{ DN.aj.dia=$('ajDia').value; DN.aj.txt=$('ajK').value; DN.aj.m=Q('[data-ajm]').filter(x=>x.checked).map(x=>x.dataset.ajm); };
+    $('ajVer').onclick=()=>{ lee(); DN.aj.plan=dnAjustePlan(d,DN.aj.dia,DN.aj.txt,DN.aj.m); pintaDN(); };
+    $('ajK').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); $('ajVer').click(); } };
+    $('ajNo').onclick=()=>{ DN.aj=null; pintaDN(); };
+    if($('ajOk')) $('ajOk').onclick=()=>{ dnAjusteAplica(d,DN.aj.plan); DN.aj=null; re(); }; }
   if($('dnED')) $('dnED').onclick=()=>{ const b=$('dnED');
     if(dnHayDescanso(d)&&b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent='Ya hay líneas de descanso: se sustituyen. ¿Seguro?'; return; }
     const n=dnCopiaED(d); re(); DN.msg=n?['ok',n+(n===1?' línea copiada':' líneas copiadas')+' de entreno a descanso. Ajusta ahora las cantidades de descanso.']:['bad','No hay líneas marcadas como «Entreno» que copiar.']; pintaDN(); };
@@ -3706,7 +4025,8 @@ function pintaDN(){
     box.querySelectorAll('[data-nf]').forEach(i=>{ v[i.dataset.nf]=i.value; });
     if(v.kcal.trim()===''){ box.querySelector('[data-nf="kcal"]').focus(); return; }
     x.disabled=true; x.textContent='Creando…';
-    try{ const n=await window.TRACKER_SB.dieta.alimentoPon({nombre:a.txt,por:v.por,kcal:dnNum(v.kcal),prot:dnNum(v.prot),hc:dnNum(v.hc),grasa:dnNum(v.grasa)});
+    const et=[...box.querySelectorAll('[data-nfe]')].filter(i=>i.checked).map(i=>i.dataset.nfe);
+    try{ const n=await window.TRACKER_SB.dieta.alimentoPon({nombre:a.txt,por:v.por,kcal:dnNum(v.kcal),prot:dnNum(v.prot),hc:dnNum(v.hc),grasa:dnNum(v.grasa),grupo:v.grupo||null,etiquetas:et});
       DN.cat.push(n); DN.cat.sort((p,q)=>p.nombre.localeCompare(q.nombre,'es'));
       d.comidas.forEach(c=>c.lineas.forEach(l=>l.alts.forEach(z=>{ if(!z.alim&&z.txt&&dnBusca([n],z.txt)) z.alim=n; })));
       re(); }catch(e){ DN.msg=['bad','No se ha podido crear el alimento: '+esc((e&&e.message)||e)]; pintaDN(); } });
@@ -3722,7 +4042,8 @@ function pintaDN(){
     const er=dnErrores(d); if(er.length){ DN.msg=['bad',er.slice(0,6).map(esc).join('<br>')]; pintaDN(); return; }
     const b=$('dnSave'); b.disabled=true; b.textContent='Guardando…';
     try{ const r=await window.TRACKER_SB.dieta.guarda(DN.pid,dnAJson(d)); DN.sucio=false;
-      DN.msg=['ok','Dieta guardada: '+r.comidas+' comidas y '+r.items+' líneas. Ya la tiene en su app.']; }
+      DN.msg=['ok',r.programada?'Dieta programada desde el '+new Date(r.desde).toLocaleDateString('es-ES')+': '+r.comidas+' comidas y '+r.items+' líneas. Hasta ese día sigue la de ahora.':'Dieta guardada: '+r.comidas+' comidas y '+r.items+' líneas. Ya la tiene en su app.'];
+      if(r.programada){ try{ const pre=await window.TRACKER_SB.dieta.lee(DN.F.id,DN.F.correos); DN.prog=pre.programada; }catch(e){} } }
     catch(e){ DN.msg=['bad','No se ha podido guardar: '+esc((e&&e.message)||e)]; }
     pintaDN(); };
   $('dnVer').onclick=()=>{ if(DN.sucio){ DN.msg=['bad','Guarda antes la dieta para verla como la ve.']; pintaDN(); return; } const F2=DN.F; DN=null; goDieta('gest',{id:F2.id,name:F2.nombre,servicio:F2.servicio}); };
@@ -4729,13 +5050,14 @@ function ponDietSel(clave,i){
   try{ localStorage.setItem(DIETSEL,JSON.stringify(todo)); }catch(e){}
   renderDieta();
 }
-let dietRows=null, dietDe='', dietVolver='pick', dietErr='';
+let dietRows=null, dietDe='', dietVolver='pick', dietErr='', dietInstr='';
+const dietHayAlto=()=>(dietRows||[]).some(r=>String(r[3]||'').trim().toLowerCase()==='alto');
 let dietP=null;                 // desde el gestor: la dieta de otro usuario
 const dp=()=>dietP||P;
 const hoyClave=()=>{ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
 function dietModo(){
   try{ const m=JSON.parse(localStorage.getItem(DIETK)||'null');
-    if(m&&m.d===hoyClave()&&m.p===dp().id&&(m.m==='entreno'||m.m==='descanso')) return m.m; }catch(e){}
+    if(m&&m.d===hoyClave()&&m.p===dp().id&&(m.m==='entreno'||m.m==='descanso'||(m.m==='alto'&&dietHayAlto()))) return m.m; }catch(e){}
   return 'entreno';
 }
 function ponDietModo(m){
@@ -4745,7 +5067,7 @@ function ponDietModo(m){
 async function goDieta(desde,otro){
   dietP=otro||null;
   const p=dp(); if(!p.id) return;
-  dietVolver=desde; dietRows=null; dietDe=p.id; dietErr='';
+  dietVolver=desde; dietRows=null; dietDe=p.id; dietErr=''; dietInstr='';
   ['vHome','vPick','vSess','vEx','vSum','vProg','vGest','vCheck','vAlta'].forEach(v=>$(v).classList.add('hide'));
   document.body.classList.remove('home');
   document.body.classList.remove('ancho');
@@ -4754,12 +5076,12 @@ async function goDieta(desde,otro){
   renderDieta(); window.scrollTo(0,0);
   const sigue=()=>dietDe===p.id&&!$('vDiet').classList.contains('hide');
   const loc=await dbGet(dkey(p.id,'_DIETA'));
-  if(loc&&loc.rows&&sigue()){ dietRows=loc.rows; renderDieta(); }
+  if(loc&&loc.rows&&sigue()){ dietRows=loc.rows; dietInstr=loc.instr||''; renderDieta(); }
   try{
     const j=await api({action:'dieta',perfil:p.id});
     const rows=(j.rows||[]).filter(r=>r&&String(r[2]||'').trim()!=='');
-    await dbSet(dkey(p.id,'_DIETA'),{rows:rows,ts:Date.now()}); dietMem[p.id]=rows;
-    if(sigue()){ dietRows=rows; renderDieta(); }
+    await dbSet(dkey(p.id,'_DIETA'),{rows:rows,ts:Date.now(),instr:j.instrucciones||''}); dietMem[p.id]=rows;
+    if(sigue()){ dietRows=rows; dietInstr=j.instrucciones||''; renderDieta(); }
   }catch(e){
     if(sigue()&&!dietRows){
       const m=(e&&e.message)||String(e);
@@ -4869,7 +5191,7 @@ function renderCompra(){
 function renderDieta(){
   renderCompra();
   const modo=dietModo();
-  $('dietModo').innerHTML=[['entreno','Entreno'],['descanso','Rest']].map(x=>
+  $('dietModo').innerHTML=[['entreno','Entreno'],['descanso','Rest']].concat(dietHayAlto()?[['alto','Alto']]:[]).map(x=>
     `<button class="${modo===x[0]?'on':''}" data-m="${x[0]}">${x[1]}</button>`).join('');
   [...$('dietModo').children].forEach(b=>b.onclick=()=>ponDietModo(b.dataset.m));
   if(dietRows===null){ $('dietBody').innerHTML='<div class="msg"><span class="spin"></span> Cargando dieta…</div>'; return; }
@@ -4940,10 +5262,11 @@ function renderDieta(){
       return `<details class="dcard"><summary><h3>${esc(b.n)}</h3><span>${b.l.length} puntos ▾</span></summary>${cuando}${cuerpo}</details>`;
     return `<div class="dcard${comida?' meal':''}">${cab}${cuando}${cuerpo}</div>`;
   }).join('');
-  const total=(tabla.length&&dia>0)?`<div class="ktot"><div class="k1"><div><b>≈ ${kfmt(dia)}</b> kcal</div><span>${modo==='entreno'?'Día de entreno':'Día de descanso'}</span></div>
+  const total=(tabla.length&&dia>0)?`<div class="ktot"><div class="k1"><div><b>≈ ${kfmt(dia)}</b> kcal</div><span>${modo==='entreno'?'Día de entreno':modo==='alto'?'Día alto':'Día de descanso'}</span></div>
     ${diaSinM?'':`<div class="kmac"><div class="mp"><i>${Math.round(diaM[1])} g</i><small>Proteína</small></div><div class="mh"><i>${Math.round(diaM[0])} g</i><small>Hidratos</small></div><div class="mg"><i>${Math.round(diaM[2])} g</i><small>Grasa</small></div></div>`}
     <div class="kn">Con lo que tienes elegido.${sinDato?' '+sinDato+(sinDato===1?' línea sin dato.':' líneas sin dato.'):''}</div></div>`:'';
-  $('dietBody').innerHTML=total+tarjetas;
+  const instr=(dietInstr||'').trim()?'<div class="dcard"><div class="dhead"><b>Instrucciones</b></div><div style="font-size:13.5px;line-height:1.5;padding:2px 2px 4px">'+esc(dietInstr).replace(/\n/g,'<br>')+'</div></div>':'';
+  $('dietBody').innerHTML=total+tarjetas+instr;
   [...$('dietBody').querySelectorAll('[data-ak]')].forEach(bt=>bt.onclick=()=>ponDietSel(claves[+bt.dataset.ak],+bt.dataset.ai));
   renderCompra();
 }
