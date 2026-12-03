@@ -1667,7 +1667,7 @@
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.16';
-const BUILD=91;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=92;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -1693,7 +1693,7 @@ window.addEventListener('unhandledrejection',e=>{
 /* Los perfiles no van en la app. Los da el script según el código de acceso:
    nombre y pestañas de día, nunca identificadores de hoja. Se guardan en el
    móvil para arrancar sin red. */
-const PERFK='trackerb.perfiles.v1';
+const PERFK='tracker.perfiles.v1';
 const NADIE={id:'',name:'',dias:[]};
 let PROFILES=[];
 try{
@@ -1710,7 +1710,7 @@ function ponPerfiles(lista){
 }
 /* Gestor: quien lo es entra en la app con su perfil, como cualquiera, y además
    tiene un botón propio desde el que llega a los perfiles de todos. */
-const GESTK='trackerb.gestor.v1';
+const GESTK='tracker.gestor.v1';
 let ESGESTOR=false;
 try{ ESGESTOR=localStorage.getItem(GESTK)==='1'; }catch(e){}
 function ponGestor(v){
@@ -1753,10 +1753,10 @@ function fechaTs(txt){
   if(d.getTime()>ah.getTime()+36*3600000) d=new Date(ah.getFullYear()-1,mes,+m[1]);
   return d.getTime();
 }
-const GYMK='trackerb.gym.v1', GYMDEF='otro gym';
+const GYMK='tracker.gym.v1', GYMDEF='otro gym';
 /* Lista de gimnasios del perfil: fila «Gimnasios» de la pestaña LEYENDA,
    separados por «·». El primero es el habitual. */
-const GYMSK='trackerb.gyms.v1';
+const GYMSK='tracker.gyms.v1';
 let gestPid='';     // dentro del gestor, el perfil que se está mirando
 function gymLista(){ try{ const o=JSON.parse(localStorage.getItem(GYMSK)||'{}')||{}, k=gestPid||P.id; return Array.isArray(o[k])?o[k]:[]; }catch(e){ return []; } }
 const gymHab=()=>gymLista()[0]||'';
@@ -1775,7 +1775,7 @@ function gymGuarda(g){ try{ const o=JSON.parse(localStorage.getItem(GYMK)||'{}')
 /* ---- Preferencias en el servidor (pestaña PREFERENCIAS del libro central).
    El móvil guarda una copia; cada cambio se sube con su hora y gana el más
    reciente. Lo que hubiera solo en el móvil se sube una vez («migrado»). */
-const PREFQK='trackerb.prefsq.v1', PREFTK='trackerb.prefst.v1', PREFMK='trackerb.prefsmig.v1';
+const PREFQK='tracker.prefsq.v1', PREFTK='tracker.prefst.v1', PREFMK='tracker.prefsmig.v1';
 const lsJ=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k)||'null')||d; }catch(e){ return d; } };
 const lsP=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
 let prefT=null, subiendoP=false;
@@ -1818,7 +1818,7 @@ function aplicaPrefs(pid,pr){
   if(cambia){ lsP(SALTOK,S0); lsP(GYMK,G); lsP(PREFTK,T); }
 }
 const fechaCelda=()=>hoyTxt()+(S&&S.gym?' · '+S.gym:'');
-const LSK='trackerb.queue.v2', SESSK='trackerb.sesion.v1', ULTK='trackerb.ultimo.v1', RESTK='trackerb.rest.v1';
+const LSK='tracker.queue.v2', SESSK='tracker.sesion.v1', ULTK='tracker.ultimo.v1', RESTK='tracker.rest.v1';
 
 let P=PROFILES[0]||NADIE, S=null, cur=null, draft=null, wStep=2.5, editIdx=null;
 let pickDay=0, pickRoll=null, days={}, rollsUsed={};
@@ -2345,7 +2345,7 @@ const sustHoy=e=>(e&&e.sets[0])?sustTxt(e.sets[0].cur.aj):'';
 const mismaVar=(a,b)=>String(a||'').toLowerCase()===String(b||'').toLowerCase();
 let sustAbierto=false;
 /* Vídeo del ejercicio: el enlace del nombre en la columna A de la hoja */
-const ENLK='trackerb.enl.v1';
+const ENLK='tracker.enl.v1';
 const enlPide={};
 let enlaces={}; try{ enlaces=JSON.parse(localStorage.getItem(ENLK)||'{}')||{}; }catch(e){ enlaces={}; }
 function ponEnlaces(pid,day,o){
@@ -2636,7 +2636,7 @@ function sugDia(){
 }
 /* ============ CICLO DE DÍAS ============
    Los días y sus descansos, para agrupar los botones de la pantalla inicial. */
-const CICLOK='trackerb.ciclo.v1';
+const CICLOK='tracker.ciclo.v1';
 const esRest=n=>/^(DESCANSO|REST)\b/i.test(String(n||''));
 /* Lee de la pestaña LEYENDA la línea «Split» (D1 … · D4 descanso · …) para
    saber dónde caen los descansos cuando no tienen pestaña propia. */
@@ -2775,7 +2775,7 @@ function renderSess(){
 function incremento(w){ return w<12 ? 1 : (w<80 ? 2.5 : 5); }
 /* Salto de carga propio de cada ejercicio (lo que sube de verdad esa máquina
    o esas mancuernas). Se guarda en el móvil, por perfil, día y ejercicio. */
-const SALTOK='trackerb.salto.v1';
+const SALTOK='tracker.salto.v1';
 const saltoClave=e=>P.id+'|'+(S?S.day:'')+'|'+String(e&&e.name||'').toLowerCase();
 function saltoDe(e){ try{ const v=parseFloat((JSON.parse(localStorage.getItem(SALTOK)||'{}')||{})[saltoClave(e)]); return v>0?v:null; }catch(x){ return null; } }
 function ponSalto(e,v){ prefCola(P.id,'salto|'+(S?S.day:'')+'|'+String(e&&e.name||'').toLowerCase(),v>0?String(v):''); try{ const o=JSON.parse(localStorage.getItem(SALTOK)||'{}')||{}; if(v>0) o[saltoClave(e)]=v; else delete o[saltoClave(e)]; localStorage.setItem(SALTOK,JSON.stringify(o)); }catch(x){} }
@@ -3275,7 +3275,7 @@ function tecsEj(e){
 
 /* ============ AYUDAS EN LA SERIE ============ */
 /* Calculadora de discos: qué poner en cada lado de la barra */
-const DISCK='trackerb.discos.v1';
+const DISCK='tracker.discos.v1';
 const DISCOS=[20,10,5,2.5,1.25], BARRAS=[20,15,10,7.5];   // discos disponibles; barra de 20 por defecto
 function discCfg(){ try{ const c=JSON.parse(localStorage.getItem(DISCK)||'{}')||{}; return {on:!!c.on,barra:BARRAS.indexOf(c.barra)>=0?c.barra:20}; }catch(e){ return {on:false,barra:20}; } }
 function ponDiscCfg(c){ try{ localStorage.setItem(DISCK,JSON.stringify(c)); }catch(e){} }
@@ -3331,7 +3331,7 @@ function cableaMini(e,idx){
 }
 /* Series de aproximación antes de la primera serie: 40 %, 60 % y 80 % del
    peso de trabajo, redondeado a lo que se puede cargar. */
-const APROXK='trackerb.aprox.v1';
+const APROXK='tracker.aprox.v1';
 function aproxOn(){ try{ return localStorage.getItem(APROXK)==='1'; }catch(e){ return false; } }
 function aproxDe(w,db){
   if(!(w>0)) return [];
@@ -4362,7 +4362,7 @@ async function compruebaHoja(F){
    El mesociclo nuevo se monta en una hoja borrador; el asesorado sigue con la
    suya hasta «Activar». Cada día se guarda entero. Lo que aún no se ha
    guardado se queda en este ordenador (MESOK) por si se cierra la pestaña. */
-const MESOK='trackerb.meso.v1';
+const MESOK='tracker.meso.v1';
 let MZ=null;
 const mzId=()=>MZ&&MZ.F?MZ.F.id:'';
 const mzSerie=s=>({cfg:String((s&&s.cfg)||''),reps:String((s&&s.reps)||''),rir:String((s&&s.rir)||''),desc:String((s&&s.desc)||''),notas:String((s&&s.notas)||'')});
@@ -4663,7 +4663,7 @@ async function mzComprueba(){
    @mensual). Las kcal y los macros se recalculan al escribir. Al guardar, el
    script hace antes una copia de la dieta anterior. Lo no guardado se queda
    en este ordenador. */
-const DIETAEK='trackerb.dietaed.v1';
+const DIETAEK='tracker.dietaed.v1';
 let DZ=null;
 const DZ_DIA=[['','Siempre'],['entreno','Entreno'],['descanso','Descanso']];
 const DZ_POR=['100 g','100 ml','unidad','ración'];
@@ -5251,7 +5251,7 @@ function dnAvisos(){
   return out;
 }
 /* Autocompletar: primero los recientes, luego los que más pautas, luego el resto */
-const DNRECK='trackerb.dnrec.v1';
+const DNRECK='tracker.dnrec.v1';
 const dnRecientes=()=>{ try{ return JSON.parse(localStorage.getItem(DNRECK)||'[]')||[]; }catch(e){ return []; } };
 function dnUsa(alim){ if(!alim) return; const r=dnRecientes().filter(x=>x!==alim.id); r.unshift(alim.id); try{ localStorage.setItem(DNRECK,JSON.stringify(r.slice(0,25))); }catch(e){} }
 function dnCatOrden(){
@@ -5314,7 +5314,7 @@ function dnGuardaHtml(){
   return h;
 }
 /* Borrador local: los cambios sin guardar quedan en este navegador */
-const DNBORRK='trackerb.dnborr.v1';
+const DNBORRK='tracker.dnborr.v1';
 const dnBorrTodo=()=>{ try{ return JSON.parse(localStorage.getItem(DNBORRK)||'{}')||{}; }catch(e){ return {}; } };
 function dnBorrPon(){ if(!DN) return; const o=dnBorrTodo();
   if(DN.sucio) o[DN.pid]={t:Date.now(),d:DN.d}; else delete o[DN.pid];
@@ -5890,7 +5890,7 @@ async function dzGuarda(pisa){
    gestor) y se pueden volver a abrir con «Cómo funciona». Se adaptan a lo que
    tiene contratado (entreno, dieta o los dos) y, si la app aún no está
    instalada, explican cómo ponerla en la pantalla de inicio. */
-const GUIAK='trackerb.guia.v1';
+const GUIAK='tracker.guia.v1';
 const instalada=()=>{ try{ return !!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true; }catch(e){ return false; } };
 const esIOS=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent||'');
 let guiaPaso=0;
@@ -6583,7 +6583,7 @@ function goSum(){
 /* Se lee de la pestaña _DIETA de la hoja de cada perfil (BLOQUE | CUÁNDO |
    TEXTO | DÍA) y se guarda en el móvil. La app no lleva ninguna dieta dentro.
    DÍA vacío = siempre; «entreno» o «descanso» = solo ese tipo de día. */
-const DIETK='trackerb.dietmodo.v1', DIETSEL='trackerb.dietsel.v1';
+const DIETK='tracker.dietmodo.v1', DIETSEL='tracker.dietsel.v1';
 /* Alternativas de una línea:  Etiqueta = texto | Etiqueta = texto | …
    Devuelve null si la línea no tiene alternativas. */
 function alternativas(t){
@@ -6779,7 +6779,7 @@ function ponDietModo(m){
 }
 /* Aviso de dieta nueva: el gestor puede dejar al guardar qué ha cambiado. Sale arriba de
    DIETA y como «Nueva» en el botón de inicio hasta que pulsas «Entendido». */
-const DNOVK='trackerb.dietnov.v1';
+const DNOVK='tracker.dietnov.v1';
 const dietNovTodo=()=>{ try{ return JSON.parse(localStorage.getItem(DNOVK)||'{}')||{}; }catch(e){ return {}; } };
 function dietNov(pid,j){
   if(!pid||!j||!j.dietaId) return; const o=dietNovTodo(), x=o[pid];
@@ -6829,7 +6829,7 @@ function salDieta(){
 /* ============ LISTA DE LA COMPRA ============ */
 /* Suma lo que pide la dieta en una semana, con las alternativas que estén
    elegidas en cada tipo de día. No guarda nada: se calcula al abrirla. */
-const COMPRAK='trackerb.compra.v1', SUPLEK='trackerb.suple.v1', PEDIDOS=[[15,'15 días'],[30,'1 mes'],[60,'2 meses']];
+const COMPRAK='tracker.compra.v1', SUPLEK='tracker.suple.v1', PEDIDOS=[[15,'15 días'],[30,'1 mes'],[60,'2 meses']];
 function pedidoDias(){ try{ const n=parseInt(localStorage.getItem(SUPLEK),10); return PEDIDOS.some(p=>p[0]===n)?n:60; }catch(e){ return 60; } }
 let compraOn=false;
 function compraDias(){ try{ const n=parseInt(localStorage.getItem(COMPRAK),10); return (n>=0&&n<=7)?n:6; }catch(e){ return 6; } }   // por defecto 6 de entreno y 1 de descanso
@@ -7165,7 +7165,7 @@ function renderDieta(){
    (líneas hechas o saltadas, tipo de día y totales) se guarda primero en
    este móvil y se sube a la base; si no hay cobertura queda pendiente y se
    reintenta al volver a DIETA. */
-const REGK='trackerb.reg.v1';
+const REGK='tracker.reg.v1';
 const REG={fecha:'',d:{l:{}},pid:'',nota:'',aviso:null,t:null};
 const regOn=()=>{ try{ const T=window.TRACKER_SB; return !dietP&&!!(T&&T.activo&&T.activo()&&T.registro)&&!!P.id; }catch(e){ return false; } };
 const regTodo=()=>{ try{ return JSON.parse(localStorage.getItem(REGK)||'{}')||{}; }catch(e){ return {}; } };
@@ -7391,7 +7391,7 @@ function enInicio(){ const e=$('vHome'); return !!e&&!e.classList.contains('hide
      «Más opciones»; se guarda en este navegador.
    - Automático: dedo (pantalla táctil sin ratón) = móvil; con ratón, PC si la
      ventana mide 720 px o más. Se recalcula al cambiar el tamaño de la ventana. */
-const MODOK='trackerb.modo.v1';
+const MODOK='tracker.modo.v1';
 function modoForzado(){
   try{ const q=new URLSearchParams(location.search).get('modo');
     if(q==='pc'||q==='movil') localStorage.setItem(MODOK,q); else if(q==='auto') localStorage.removeItem(MODOK);
@@ -7936,7 +7936,7 @@ setTimeout(()=>miraVersion(false),4000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) miraVersion(false); });
 
 /* ============ TRANSPORTE: Apps Script (sin Claude) ============ */
-const CFGK='trackerb.cfg.v2', NONK='trackerb.nonce.v1', INVK='trackerb.inv.v1';
+const CFGK='tracker.cfg.v2', NONK='tracker.nonce.v1', INVK='tracker.inv.v1';
 /* Invitación: llega en la dirección (…/?inv=XXXX). Se guarda aparte y se quita
    de la barra, porque al ir y volver de Google la dirección se pierde. */
 let INV=''; try{ INV=localStorage.getItem(INVK)||''; }catch(e){}
@@ -8058,7 +8058,7 @@ async function listSheets(){ await traePerfiles(); renderProf(); return P.dias||
 async function readDay(day,p){ const j=await api({action:'load',perfil:(p||P).id,day:day}); ponEnlaces((p||P).id,day,j.enlaces); return j.values||[]; }
 async function write(it){
   // Con la base encendida no se escribe sin su adaptador (p. ej. abierto sin conexión y sin copia de él): iría a la hoja y la base no se enteraría
-  try{ if(!window.TRACKER_SB&&localStorage.getItem('trackerb.sb.modo.v2')==='1') throw new Error('falta cargar la base: abre la app con conexión'); }catch(e){ if(/falta cargar/.test(e.message)) throw e; }
+  try{ if(!window.TRACKER_SB&&localStorage.getItem('tracker.sb.modo.v2')==='1') throw new Error('falta cargar la base: abre la app con conexión'); }catch(e){ if(/falta cargar/.test(e.message)) throw e; }
   if(it.tipo==='cardio') return api({ action:'cardio', perfil:it.pid, day:it.day, col:it.c0+1, valor:it.valor||'', date:it.date });
   // `ssid` solo lo llevan series que quedaron en cola con la versión anterior
   return api({ action:'write', perfil:it.pid, ssid:it.ssid, day:it.day, row:it.row,
