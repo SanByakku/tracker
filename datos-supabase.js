@@ -435,6 +435,20 @@
         try { var fd = await dietaDeLaBase(b.perfil); if (fd) return json({ rows: fd.rows, instrucciones: fd.instrucciones, sb: true }); } catch (e) { console.warn('[sb] dieta:', e.message); }
         return fetchRed(entrada, opciones);
       }
+      // Preferencias (salto de carga, gimnasio): en la base (028). Si la base aún no las acepta, al script como antes
+      if (usaSB && ses && SB_PERFILES[b.perfil] && (b.action === 'prefs_set' || b.action === 'prefs')) {
+        try {
+          if (b.action === 'prefs') return json({ prefs: await prefsBase(b, entrada, opciones) });
+          return json(await rest('/rest/v1/rpc/prefs_pon', { method: 'POST', body: { perfil: SB_PERFILES[b.perfil], cambios: b.cambios || [] } }));
+        } catch (e) { console.warn('[sb] preferencias:', e.message); return fetchRed(entrada, opciones); }
+      }
+      if (usaSB && ses && SB_PERFILES[b.perfil] && b.action === 'todo') {
+        try { var rt = await accion(b); try { rt.prefs = await prefsBase(b, entrada, opciones); } catch (e) {} return json(rt); }
+        catch (e) {
+          if (SIN_RUTINA.test(e && e.message)) return json({ v: 'sb', perfil: b.perfil, leyenda: [], pestanas: [] });
+          console.warn('[sb] leo la hoja:', e.message); return fetchRed(entrada, opciones);
+        }
+      }
       if (usaSB && ses && SB_PERFILES[b.perfil] && /^(todo|load|write|cardio)$/.test(b.action)) {
         try { return json(await accion(b)); }
         catch (e) {
@@ -451,6 +465,24 @@
     }
   };
 
+  /* Preferencias de un perfil desde la base. La primera vez que salen vacías, se traen las
+     del script (pestaña PREFERENCIAS) y se guardan en la base: así se migran solas. */
+  async function prefsBase(b, entrada, opciones) {
+    var pid = SB_PERFILES[b.perfil];
+    var l = await rest('/rest/v1/perfiles?select=prefs&id=eq.' + pid), pr = (l && l[0] && l[0].prefs) || {};
+    var mk = PRE + 'sb.prefsmig.' + pid, hecho = false;
+    try { hecho = localStorage.getItem(mk) === '1'; } catch (e) {}
+    if (!Object.keys(pr).length && !hecho) {
+      try {
+        var cuerpo = JSON.stringify({ action: 'prefs', token: b.token, perfil: b.perfil });
+        var r = await fetchRed(entrada, Object.assign({}, opciones, { body: cuerpo })), j = await r.json();
+        var cam = Object.keys((j && j.prefs) || {}).map(function (k) { return { clave: k, valor: j.prefs[k].v, t: j.prefs[k].t }; });
+        if (cam.length) { await rest('/rest/v1/rpc/prefs_pon', { method: 'POST', body: { perfil: pid, cambios: cam } }); pr = j.prefs; }
+        try { localStorage.setItem(mk, '1'); } catch (e) {}
+      } catch (e) { console.warn('[sb] migrar preferencias:', e.message); }
+    }
+    return pr;
+  }
   /* Cerrar la sesión de la base en todos los dispositivos (scope=global) */
   async function cierraTodo() {
     try { if (ses) await rest('/auth/v1/logout?scope=global', { method: 'POST', body: {} }); }
@@ -698,6 +730,27 @@
     var d = await dietaPorId(await vigenteId(pid));
     return d ? { rows: dietaAFilas(d), instrucciones: d.notas || '' } : null;
   }
-  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+  /* Consentimiento de datos de salud (028): una fila por aceptación, con la versión del texto */
+  /* Derecho de acceso y de supresión (029): solo el gestor */
+  var privacidad = {
+    exporta: function (pid) { return rest('/rest/v1/rpc/exporta_perfil', { method: 'POST', body: { perfil: pid } }); },
+    borra: function (pid, nombre) { return rest('/rest/v1/rpc/borra_perfil', { method: 'POST', body: { perfil: pid, nombre_confirma: nombre } }); }
+  };
+  var consent = {
+    mio: async function () {
+      var yo = await DB.yo(); if (!yo) return null;
+      var l = await rest('/rest/v1/consentimientos?select=version,aceptado_en&perfil_id=eq.' + yo.id + '&order=aceptado_en.desc');
+      return { perfil: yo.id, lista: l || [] };
+    },
+    pon: async function (version) {
+      var yo = await DB.yo(); if (!yo) throw new Error('sin perfil en la base');
+      await rest('/rest/v1/consentimientos', { method: 'POST', headers: { Prefer: 'return=minimal' },
+        body: [{ perfil_id: yo.id, version: String(version).slice(0, 40), agente: String((navigator && navigator.userAgent) || '').slice(0, 200) }] });
+    },
+    dePerfil: async function (pid) {
+      return (await rest('/rest/v1/consentimientos?select=version,aceptado_en&perfil_id=eq.' + pid + '&order=aceptado_en.desc')) || [];
+    }
+  };
+  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
