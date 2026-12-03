@@ -674,7 +674,12 @@
     plantillaQuita: async function (id) {
       await rest('/rest/v1/dietas?id=eq.' + id + '&tipo=neq.dieta', { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
     },
-    guarda: async function (pid, j) { return rest('/rest/v1/rpc/guarda_dieta', { method: 'POST', body: { perfil: pid, j: j } }); }
+    guarda: async function (pid, j) { return rest('/rest/v1/rpc/guarda_dieta', { method: 'POST', body: { perfil: pid, j: j } }); },
+    /* Las líneas con alternativas de todas las dietas y plantillas: el editor aprende de ahí
+       qué alternativas y en qué proporción sueles pautar para cada alimento */
+    pautadas: async function () {
+      return (await rest('/rest/v1/items?select=comida_id,grupo,orden,cantidad,alimento_id&cantidad=gt.0&limit=10000')) || [];
+    }
   };
   /* Plantillas de entreno del gestor: un ejercicio con sus series o un día entero */
   var rutinaPl = {
