@@ -1060,16 +1060,11 @@
   .cardio{font-size:13.5px;line-height:1.45}
   .cardio .cgd{margin-top:11px;padding:13px}
   .cardio .cgd[disabled]{background:var(--panel2);color:var(--dim2);border:1px solid var(--line)}
-  .crono{margin:10px 0 2px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);text-align:center}
-  .crono .crt{font-size:40px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1.1}
-  .crono.va .crt{color:var(--acc)} .crono.ok .crt{color:var(--acc)}
-  .crono .cro{font-size:12.5px;color:var(--dim);margin-top:2px}
-  .crono.ok .cro{color:var(--acc);font-weight:700}
-  .crono .crb{height:6px;border-radius:4px;background:#2a2f3a;margin:9px 0 2px;overflow:hidden}
-  .crono .crb i{display:block;height:100%;background:var(--acc);border-radius:4px}
-  .crono .crk{display:flex;gap:8px;margin-top:10px}
-  .crono .crk button{flex:1;min-height:44px;border-radius:12px;font-size:14px;font-weight:700}
-  .crono .crk button:not(.go){border:1px solid #2a2f3a;background:#1c2029;color:var(--txt)}
+  .cardio .cmin{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 12px;border:1px solid #2a2f3a;border-radius:12px;background:#1c2029}
+  .cardio .cmin span{flex:1;font-size:14px;font-weight:600}
+  .cardio .cmin input{width:76px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#12151b;color:var(--txt);font-size:18px;font-weight:700;text-align:center;font-family:inherit}
+  .cardio .cmin input:focus{outline:none;border-color:var(--acc)}
+  .cardio .cmin small{color:var(--dim);font-size:13px}
   details.dcard summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:baseline}
   details.dcard summary::-webkit-details-marker{display:none}
   details.dcard summary span{font-size:11px;color:var(--dim2);font-weight:650}
@@ -1358,7 +1353,7 @@
     "v": "v1.4.16",
     "f": "04/12/2026",
     "c": [
-      "Cardio: cronómetro al final del entreno. Cuenta aunque bloquees el móvil y avisa con un pitido al llegar a los minutos de tu pauta.",
+      "Cardio: apunta los minutos que has hecho; se guardan con lo que marcas (por ejemplo «Bici · 25 min»). «Paseo» pasa a llamarse «Caminar», hay una opción nueva, «Correr», y las escaleras pasan a ser «Stairmaster».",
       "Elegir día: fuera el «Hoy toca» de arriba; lo dice la tarjeta grande.",
       "Elegir día: si hoy ya has entrenado, el día sale arriba en grande («Hoy · hecho ✓») y al tocarlo abre su resumen.",
       "Entreno: la flecha ‹ de arriba a la izquierda vuelve al inicio, como en el resto de pantallas.",
@@ -1607,7 +1602,7 @@
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.16 beta';
-const BUILD=100;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=101;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -6650,35 +6645,43 @@ const esCardio=n=>/^cardio$/i.test(String(n||'').trim());
 const dietMem={};
 /* Cardio hecho en la sesión: se marca qué se hizo y queda en la cabecera del
    microciclo de ese día, en la casilla junto a la fecha («Cardio: Cinta»). */
-const CARDIOS=[['Cinta','Cinta'],['Paseo','Paseo'],['Bici','Bici'],['Elíptica','Elíptica'],
-  ['Escaleras','Super escaleras de la muerte destructoras de piernas']];
+const CARDIOS=[['Cinta','Cinta'],['Caminar','Caminar'],['Correr','Correr'],['Bici','Bici'],['Elíptica','Elíptica'],
+  ['Stairmaster','Stairmaster']];
 /* El cardio va en la segunda línea de la celda de la fecha del microciclo:
    esa celda está combinada con las dos siguientes en las hojas. */
 const cabFecha=()=>String((((S&&S.rows)||[])[0]||[])[S&&S.L?S.cc+1:-1]||'');
-function cardioHecho(){
+/* Lo guardado en el microciclo: «Bici + Cinta · 25 min» → tipos y minutos */
+function cardioLee(){
   const t=(cabFecha().split('\n')[1]||'').trim(), m=t.match(/^cardio\s*:\s*(.*)$/i);
-  return m?m[1].split(/\s*\+\s*/).map(x=>x.trim()).filter(Boolean):[];
+  if(!m) return {tipos:[],min:''};
+  let min=''; const partes=m[1].split(/\s*·\s*/).filter(x=>{ const z=x.match(/^(\d+(?:[.,]\d+)?)\s*min/i); if(z){ min=z[1].replace(',','.'); return false; } return true; });
+  // «Paseo» pasó a llamarse «Caminar»: lo guardado antes se lee con el nombre nuevo
+  return {tipos:partes.join(' + ').split(/\s*\+\s*/).map(x=>x.trim()).filter(Boolean).map(x=>/^paseo$/i.test(x)?'Caminar':/^escaleras$/i.test(x)?'Stairmaster':x),min:min};
 }
+function cardioHecho(){ return cardioLee().tipos; }
 let cardioRx=[];
 /* Marcar es solo marcar: hasta que no se pulsa «Guardar cardio» no se
-   escribe nada. Así se pueden elegir varios de una vez y rectificar. */
-let cardioK='', cardioSel=[];
+   escribe nada. Así se pueden elegir varios de una vez y rectificar.
+   Los minutos hechos se apuntan a mano y se guardan con lo marcado. */
+let cardioK='', cardioSel=[], cardioMin='';
 const cardioIgual=(a,b)=>a.map(x=>x.toLowerCase()).sort().join('|')===b.map(x=>x.toLowerCase()).sort().join('|');
+const cardioNumMin=v=>{ const n=parseFloat(String(v||'').replace(',','.')); return n>0?String(Math.round(n)):''; };
 function pintaCardioBox(){
   const box=$('cardioBox'); if(!box) return;
   if(!S||!S.L){ box.innerHTML=''; cardioK=''; return; }
-  const hecho=cardioHecho(), k=S.day+'|'+S.roll;
-  if(cardioK!==k){ cardioK=k; cardioSel=hecho.slice(); }
+  const G=cardioLee(), hecho=G.tipos, k=S.day+'|'+S.roll;
+  if(cardioK!==k){ cardioK=k; cardioSel=hecho.slice(); cardioMin=G.min?cardioNumMin(G.min):''; }
   const on=v=>cardioSel.some(x=>x.toLowerCase()===v.toLowerCase());
-  const pend=!cardioIgual(cardioSel,hecho);
+  const pend=!cardioIgual(cardioSel,hecho)||cardioNumMin(cardioMin)!==cardioNumMin(G.min);
+  const algo=cardioSel.length||cardioNumMin(cardioMin), guardado=hecho.length||G.min;
   box.innerHTML='<div class="gband">Cardio</div><div class="card cardio">'
     +cardioRx.map(t=>'<div>'+esc(t)+'</div>').join('')
-    +crHtml()
-    +'<div class="cdk"><div class="lab">'+(hecho.length?'Hecho en este microciclo':'¿Has hecho cardio? Márcalo')+'</div><div class="g2">'
-    +CARDIOS.map((c,i)=>'<button data-cd="'+i+'" class="'+(on(c[0])?'on':'')+(i===CARDIOS.length-1?' ancho':'')+'">'+(on(c[0])?'✓ ':'')+esc(c[1])+'</button>').join('')
-    +'</div><button class="go cgd" id="bCardio"'+(pend?'':' disabled')+'>'
-    +(pend?(cardioSel.length?'Guardar cardio':'Guardar: sin cardio'):(hecho.length?'Cardio guardado ✓':'Sin cardio marcado'))+'</button>'
-    +'<div class="cn">'+(pend?'Marca los que hayas hecho y pulsa Guardar.'
+    +'<div class="cdk"><div class="lab">'+(guardado?'Hecho en este microciclo':'¿Has hecho cardio? Márcalo')+'</div><div class="g2">'
+    +CARDIOS.map((c,i)=>'<button data-cd="'+i+'" class="'+(on(c[0])?'on':'')+(CARDIOS.length%2&&i===CARDIOS.length-1?' ancho':'')+'">'+(on(c[0])?'✓ ':'')+esc(c[1])+'</button>').join('')
+    +'</div><label class="cmin"><span>Minutos de cardio</span><input id="cdMin" type="text" inputmode="numeric" maxlength="3" placeholder="0" value="'+esc(cardioMin)+'"><small>min</small></label>'
+    +'<button class="go cgd" id="bCardio"'+(pend?'':' disabled')+'>'
+    +(pend?(algo?'Guardar cardio':'Guardar: sin cardio'):(guardado?'Cardio guardado ✓':'Sin cardio marcado'))+'</button>'
+    +'<div class="cn">'+(pend?'Marca lo que hayas hecho, apunta los minutos y pulsa Guardar.'
                              :'Toca uno para marcarlo o quitarlo. Puedes marcar más de uno.')+'</div>'
     +'</div></div>';
   [...box.querySelectorAll('[data-cd]')].forEach(b=>b.onclick=()=>{
@@ -6688,44 +6691,15 @@ function pintaCardioBox(){
     if(navigator.vibrate) navigator.vibrate(8);
     pintaCardioBox();
   });
-  const g=$('bCardio'); if(g) g.onclick=()=>{ if(!cardioIgual(cardioSel,cardioHecho())) ponCardio(cardioSel.join(' + ')); };
-  crEnlaza();
+  const mi=$('cdMin'); if(mi){ mi.oninput=()=>{ cardioMin=mi.value.replace(/[^\d]/g,'').slice(0,3);
+      const G2=cardioLee(), p2=!cardioIgual(cardioSel,G2.tipos)||cardioNumMin(cardioMin)!==cardioNumMin(G2.min), bc=$('bCardio');
+      if(bc){ bc.disabled=!p2; bc.textContent=p2?((cardioSel.length||cardioNumMin(cardioMin))?'Guardar cardio':'Guardar: sin cardio'):'Cardio guardado ✓'; } };
+    mi.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); mi.blur(); const bc=$('bCardio'); if(bc&&!bc.disabled) bc.click(); } }; }
+  const g=$('bCardio'); if(g) g.onclick=()=>{
+    const m=cardioNumMin(cardioMin), v=cardioSel.join(' + ')+(m?(cardioSel.length?' · ':'')+m+' min':'');
+    const G3=cardioLee(); if(!cardioIgual(cardioSel,G3.tipos)||m!==cardioNumMin(G3.min)) ponCardio(v); };
 }
-/* Cronómetro del cardio: cuenta hacia arriba y avisa (pitido y vibración) al llegar
-   a los minutos pautados («25 minutos» en la pauta). Se guarda la hora de inicio,
-   así sigue contando aunque bloquees el móvil o salgas de la pantalla. */
-const CRK='trackerb.cardioT.v1';
-let crTick=null;
-const crLee=()=>{ try{ return JSON.parse(localStorage.getItem(CRK)||'null')||{acc:0,ini:0,aviso:false}; }catch(e){ return {acc:0,ini:0,aviso:false}; } };
-const crPon=o=>{ try{ localStorage.setItem(CRK,JSON.stringify(o)); }catch(e){} };
-const crSeg=o=>Math.floor((o.acc+(o.ini?Date.now()-o.ini:0))/1000);
-function crObj(){ for(const t of cardioRx){ const m=String(t).match(/(\d+)\s*(?:min|')/i); if(m) return +m[1]; } return 0; }
-const crFmt=sg=>{ const h=Math.floor(sg/3600), m=Math.floor(sg/60)%60, x=sg%60; return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0'); };
-function crHtml(){
-  const o=crLee(), sg=crSeg(o), ob=crObj(), va=!!o.ini;
-  return '<div class="crono'+(va?' va':'')+(ob&&sg>=ob*60?' ok':'')+'"><div class="crt" id="crT">'+crFmt(sg)+'</div>'
-    +'<div class="cro" id="crO">'+(ob?(sg>=ob*60?'¡'+ob+' min hechos!':'objetivo '+ob+' min · faltan '+crFmt(Math.max(0,ob*60-sg))):'cronómetro')+'</div>'
-    +(ob?'<div class="crb"><i id="crB" style="width:'+Math.min(100,sg/(ob*60)*100).toFixed(1)+'%"></i></div>':'')
-    +'<div class="crk"><button class="go" id="crGo">'+(va?'Pausar':sg?'Seguir':'Empezar')+'</button>'
-    +(sg||va?'<button id="crRe">Poner a cero</button>':'')+'</div></div>';
-}
-function crRefresca(){
-  const o=crLee(), sg=crSeg(o), ob=crObj(), t=$('crT');
-  if(!t){ clearInterval(crTick); crTick=null; return; }
-  t.textContent=crFmt(sg);
-  const oo=$('crO'); if(oo) oo.textContent=ob?(sg>=ob*60?'¡'+ob+' min hechos!':'objetivo '+ob+' min · faltan '+crFmt(Math.max(0,ob*60-sg))):'cronómetro';
-  const bb=$('crB'); if(bb) bb.style.width=Math.min(100,sg/(ob*60)*100).toFixed(1)+'%';
-  if(ob&&sg>=ob*60&&!o.aviso&&!document.hidden){ o.aviso=true; crPon(o); try{ beep(3); }catch(e){} if(navigator.vibrate) navigator.vibrate([300,150,300]); const c=t.closest('.crono'); if(c) c.classList.add('ok'); }
-}
-function crEnlaza(){
-  const o=crLee();
-  clearInterval(crTick); crTick=null;
-  if(o.ini&&$('crT')){ crTick=setInterval(crRefresca,1000); pideWL(); }
-  const go=$('crGo'); if(go) go.onclick=()=>{ const o=crLee();
-    if(o.ini){ o.acc+=Date.now()-o.ini; o.ini=0; } else { o.ini=Date.now(); try{ ctxAudio(); }catch(e){} }
-    crPon(o); if(navigator.vibrate) navigator.vibrate(10); pintaCardioBox(); };
-  const re=$('crRe'); if(re) re.onclick=()=>{ crPon({acc:0,ini:0,aviso:false}); pintaCardioBox(); };
-}
+
 function ponCardio(valor){
   if(!S||!S.L) return;
   const sinFecha=!gymDe(cabFecha()).f;
