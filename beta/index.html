@@ -330,6 +330,26 @@
   .dn.ancho{display:grid;grid-template-columns:minmax(400px,460px) minmax(0,1fr);gap:16px;align-items:start}
   .dn.ancho .dnizq{position:sticky;top:calc(var(--topH,0px) + 8px);max-height:calc(100vh - var(--topH,0px) - 16px);overflow:auto;padding-right:4px}
   .dn.ancho .dnrd{flex-basis:100%}
+  /* Editor de dieta en PC (≥1400): barra única arriba, comidas en columnas y columna derecha */
+  .dnbarpc{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:6px 10px}
+  .dnbarpc .dncnt{padding:0;flex:1 1 640px;min-width:0}.dnbarpc .dnfila{gap:10px 14px}
+  .dnbarpc .dnbr{display:none}.dnbarpc .dnmac{gap:12px;flex-wrap:nowrap}.dnbarpc .dncm{min-width:0;flex:0 0 auto;max-width:none}.dnbarpc .dncl{margin:0}.dnbarpc .dnpils{margin-left:0}
+  .dnbarpc .dntb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:0 1 auto}
+  .dnbarpc .dntb .dnbar{gap:6px}.dnbarpc .dndesp{margin-top:6px}
+  .dnbarpc.sucio{border-color:var(--acc);box-shadow:0 0 0 2px rgba(215,255,62,.35),0 8px 24px rgba(215,255,62,.15)}
+  .dnbarpc.sucio #dnSave{background:var(--acc);color:#0c0d10;border-color:var(--acc);font-weight:800;box-shadow:0 0 0 3px rgba(215,255,62,.25)}
+  .dnbarpc .dnest.sucio{background:var(--acc);color:#0c0d10;border-color:var(--acc)}
+  .dn.ancho2 .dnpan{margin:0 0 12px}.dn.ancho2 .dnpan>.card:first-child{margin-top:0}
+  .dn.ancho2 .dnmain{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+  .dn.ancho2 .dnderc{display:grid;grid-template-columns:repeat(auto-fill,minmax(600px,1fr));gap:0 14px;align-items:start}
+  .dn.ancho2 .dnderc>.card{margin:0 0 14px}.dn.ancho2 .dnderc>.dnbajo{grid-column:1/-1}
+  .dn.ancho2 .dnside{position:sticky;top:calc(var(--topH,0px) + 76px);display:flex;flex-direction:column;gap:12px}
+  .dn.ancho2 .dnside .card{margin:0}
+  .dnrep{display:grid;grid-template-columns:30px minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+  .dnrep i{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.dnrep i b{display:block;height:8px;background:var(--kc);border-radius:4px}.dnrep>b{text-align:right}
+  .dnavc{border-color:var(--warn)!important}.dnavc .lab{color:var(--warn)}.dnavc>div:not(.lab){font-size:13px;line-height:1.45;margin:5px 0}
+  .dnins2 summary{cursor:pointer;list-style:none}.dnins2 summary::-webkit-details-marker{display:none}.dnins2 summary .lab:after{content:' ▾'}
+  .dnins2 textarea{width:100%;box-sizing:border-box}
   .dn .dnhead{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--dim2);font-weight:800;
     margin:8px 0 2px;padding-bottom:4px;border-bottom:1px solid var(--line)}
   /* Cómputo de la comida, bajo sus mismas columnas */
@@ -738,6 +758,57 @@
   .gbar #gProf button#gVolver:hover{color:var(--txt)}
   #gDias button{width:auto;min-width:0;height:40px;padding:0 14px;white-space:nowrap;font-size:13px;cursor:pointer;flex:0 0 auto}
   .gscroll{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:10px 0 18px}
+  /* Editar la rutina (gestor) */
+  .rebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 0}.rebar .d{font-size:13px;color:var(--dim)}
+  .reseg{display:flex;gap:3px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
+  .reseg button{padding:8px 14px;border-radius:8px;font-weight:700;color:var(--dim)}.reseg button.on{background:var(--panel2);color:var(--txt)}
+  .reseg button:disabled{opacity:.45;cursor:not-allowed}.reseg #reAbre:not(:disabled){color:var(--acc)}
+  .resave{position:sticky;top:var(--topH,0px);z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 12px;padding:12px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.gfhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;margin-bottom:14px}
+.gfhead .av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--acc,#c8f03c);color:#111;font-weight:800;font-size:17px}
+.gfhead .tx{display:flex;flex-direction:column;gap:2px;min-width:0}.gfhead .tx b{font-size:18px}.gfhead .sp{flex:1}
+.gfhead .d{font-size:12.5px;opacity:.7}.gfhead .d.avi{color:#f0b23c;opacity:1}
+.gfhead .chip{font-size:12px;padding:3px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.18)}
+.gfhead .chip.ok{color:#9fe870;border-color:rgba(159,232,112,.4)}.gfhead .chip.avi{color:#f0b23c;border-color:rgba(240,178,60,.4)}.gfhead .chip.bad{color:#f06a5a;border-color:rgba(240,106,90,.4)}
+#gfSave{margin-bottom:12px}#gfSave:not(.on){display:none}
+.gfdck{display:flex;gap:3px;margin-top:4px;min-width:0}.gfdck button{flex:1 1 0;min-width:0!important;padding:7px 0!important;font-weight:700;font-size:12.5px}.gfdck button.on{background:var(--acc,#c8f03c);color:#111;border-color:transparent}
+.gffoot{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
+.gffoot .gform{grid-template-columns:1fr 1fr}.gffoot .gform button{width:100%}
+.gffoot .d{font-size:13px;opacity:.7}
+.gfdck button{text-align:center;justify-content:center}
+.gffoot .chk{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4}.gffoot .chk span{font-size:13.5px}
+.gffoot #gfPriv:empty::before{content:'Sin datos de salud ni consentimientos que mostrar.';font-size:13px;opacity:.6}
+  .resave.on{background:var(--acc);border-color:var(--acc);color:#0c0d10;box-shadow:0 8px 24px rgba(215,255,62,.22)}
+  .resave .t{font-weight:800;font-size:16px;flex:1;min-width:180px}.resave .m{font-size:13px;font-weight:600}.resave .m.bad{color:var(--bad)}.resave .m.ok{color:var(--ok)}.resave .m.avi{color:var(--warn)}
+  .resave.on .m{color:#0c0d10}
+  .resave .b{display:flex;gap:8px;flex-wrap:wrap}.resave button{padding:10px 14px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);font-weight:700}
+  .resave button.pri{background:var(--acc);color:#0c0d10;border-color:var(--acc);font-weight:800}.resave.on button{background:#0c0d10;color:var(--acc);border-color:#0c0d10}
+  .resave.on button.pri{background:#0c0d10;color:var(--acc)}.resave button:disabled{opacity:.45;cursor:not-allowed}
+  .redias{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.redias>button{padding:9px 16px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-weight:800}
+  .redias>button.on{background:var(--panel2);border-color:var(--txt)}.redias>button.desc{border-style:dashed;color:var(--dim)}.redias>button.mas{border-style:dashed;color:var(--acc);font-weight:700}
+  .redias .sp{flex:1}.redias .d{font-size:13px;color:var(--dim);display:flex;align-items:center;gap:6px}.redias input:not([type]){background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;color:var(--txt);width:150px}
+  .redias button:disabled{opacity:.45;cursor:not-allowed}
+  .regrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+  .retab{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:visible}
+  .rer{display:grid;grid-template-columns:24px minmax(0,2.4fr) 92px minmax(0,.9fr) minmax(0,.7fr) minmax(0,.8fr) minmax(0,1.6fr) 40px;gap:8px;padding:7px 12px;align-items:center;border-top:1px solid var(--line)}
+  .rer.reh{border-top:0;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
+  .rer input{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--txt);width:100%;box-sizing:border-box;font:inherit;font-size:14px}
+  .rer input.nom{font-weight:700}.rer.res{background:var(--bg);padding-top:4px;padding-bottom:4px}.rer.res input{padding:6px 8px;font-size:13px}
+  .rer .grip{color:var(--dim);cursor:grab;text-align:center;user-select:none}.rer.arr{opacity:.4}.rer.sob{box-shadow:inset 0 2px 0 var(--acc)}
+  .rer .cnt{display:flex;align-items:center;gap:4px}.rer .cnt button{width:26px;height:32px;border-radius:7px;background:var(--panel2);font-weight:800}.rer .cnt button:disabled{opacity:.35}
+  .rer .men{position:relative}.rer .men>button{width:34px;height:34px;border-radius:8px;background:var(--panel2)}
+  .rer .pop{position:absolute;right:0;top:38px;z-index:6;display:flex;flex-direction:column;min-width:190px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .rer .pop button{text-align:left;padding:9px 10px;border-radius:7px}.rer .pop button:hover{background:var(--panel)}.rer .pop button.bad{color:var(--bad)}.rer .pop button:disabled{opacity:.4}
+  .reblq{display:flex;align-items:center;gap:10px;padding:7px 12px;background:var(--panel2);border-top:1px solid var(--line)}
+  .reblq input{background:transparent;border:1px dashed transparent;border-radius:6px;padding:4px 6px;color:var(--txt);font-weight:800;letter-spacing:.06em;font-size:12px;width:240px}
+  .reblq input:hover,.reblq input:focus{border-color:var(--line)}.reblq span{font-size:12px;color:var(--dim)}
+  .readd{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line)}
+  .readd input{flex:1;min-width:240px;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:10px;color:var(--txt);font:inherit}.readd #reNuevoB{flex:0 0 160px;min-width:0}
+  .readd button{padding:10px 14px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);font-weight:700}
+  .reside{display:flex;flex-direction:column;gap:12px}.reside .gcard{margin:0}.reside .d{font-size:13px;color:var(--dim);line-height:1.5}
+  .relist{font-size:13px;line-height:1.55}.rev{display:grid;grid-template-columns:110px minmax(0,1fr) 30px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+  .rev i{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.rev i b{display:block;height:8px;background:var(--acc);border-radius:4px}
+  @media(max-width:1100px){.regrid{grid-template-columns:minmax(0,1fr)}}
   table.gt{border-collapse:collapse;width:100%;font-size:13px}
   .gt th,.gt td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:top}
   .gt thead th{position:sticky;top:0;background:#151920;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--dim);z-index:2}
@@ -1627,12 +1698,11 @@
     ]
   }
 ]
-</script>
-<script src="./datos-supabase.js?r=30"></script>
+</script><script src="./datos-supabase.js?r=31"></script>
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.16 beta';
-const BUILD=109;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=110;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -3638,6 +3708,10 @@ const datosGasto=r=>{ const f=(r&&r.ficha)||{};
 /* La Ficha en columnas: ficha · gasto y objetivo · cuestionario, lado a lado.
    Debajo queda sitio a todo lo ancho para el histórico de pesos y medidas. */
 
+/* Ficha rediseñada: cabecera con lo esencial, barra de guardar arriba (llamativa cuando hay cambios),
+   día de check con L-D y abajo los accesos, la hoja y los datos. Se monta sobre las tarjetas de siempre. */
+
+
 /* Tarjeta de la Ficha: datos, gasto desglosado y objetivo a mano */
 
 /* Lo que contestó en su primer acceso (vive en la base). Se añade al final. */
@@ -3914,6 +3988,10 @@ const dnBarra=(v,o,cl,lb)=>{ const p=o>0?Math.min(130,v/o*100):0, d=v-o;
 /* Barra del día, fija arriba de la Dieta: kcal, las tres barras de macros y
    dos píldoras (avisos y su objetivo) que se despliegan debajo. */
 const dnNomDia=x=>x[1].replace('Día de ','').replace('Día ','').replace(/^./,c=>c.toUpperCase());
+/* Columna derecha del editor en PC: reparto de kcal por comida y avisos */
+
+
+
 
 /* Avisos mientras montas la dieta */
 const DN_GRASA_PRE=15, DN_PROT_KG=1.8;
@@ -4058,6 +4136,23 @@ function cardioObjSemana(rx){ for(const t of rx||[]){ const m=String(t).match(/(
 
 
 /* Vuelve a pedir la lista de perfiles del gestor (tras un alta o una baja) */
+
+
+
+/* ============ EDITAR LA RUTINA DESDE EL GESTOR (base, 039 guarda_rutina) ============
+   «Ver registros» es la tabla de microciclos; «Editar rutina» cambia la rutina activa en la base:
+   series, reps, RIR, descanso, nota, orden, ejercicios y días. Las series ya apuntadas no se pueden
+   quitar (ni sus ejercicios ni los días con entrenos): así nunca se pierde un registro. */
+let RE=null; const reCan={};
+const reSeg=v=>{ const t=String(v==null?'':v).trim(); if(!t) return ''; const m=t.match(/^(\d{1,2}):(\d{1,2})$/); if(m) return String(+m[1]*60+ +m[2]); const n=t.replace(',','.').match(/^(\d+(?:\.\d+)?)\s*(m|min|')?$/i); if(n) return String(Math.round(n[2]?+n[1]*60:+n[1])); return null; };
+const reMin=s=>{ if(s===''||s==null) return ''; const n=+s; return Math.floor(n/60)+':'+String(n%60).padStart(2,'0'); };
+const reIgual=(e,k)=>e.series.every(x=>String(x[k])===String(e.series[0][k]));
+
+
+
+let reBib=null;
+const reSucio=()=>RE&&JSON.stringify(RE.dias)!==RE.orig;
+
 
 
 
@@ -6060,10 +6155,10 @@ if('serviceWorker' in navigator){
 /* ---- Gestor aparte (gestor.js): se carga la primera vez que hace falta ---- */
 let _gestCarga=null;
 function cargaGestor(){
-  if(window.__GESTOR===109) return Promise.resolve();
+  if(window.__GESTOR===110) return Promise.resolve();
   return _gestCarga||(_gestCarga=new Promise((ok,ko)=>{
-    const s=document.createElement('script'); s.src='./gestor.js?b=109';
-    s.onload=()=>{ if(window.__GESTOR===109) ok(); else { _gestCarga=null; ko(new Error('el gestor no es de esta versión: recarga la página')); } };
+    const s=document.createElement('script'); s.src='./gestor.js?b=110';
+    s.onload=()=>{ if(window.__GESTOR===110) ok(); else { _gestCarga=null; ko(new Error('el gestor no es de esta versión: recarga la página')); } };
     s.onerror=()=>{ _gestCarga=null; s.remove(); ko(new Error('no se ha podido cargar el gestor: revisa la conexión')); };
     document.head.appendChild(s);
   }));
