@@ -1,4 +1,4 @@
-/* Gestor de TRACKER XLIV (BUILD 107). Se carga solo al entrar en el gestor. */
+/* Gestor de TRACKER XLIV (BUILD 108). Se carga solo al entrar en el gestor. */
 async function cargaGestAvisos(){
   const T=window.TRACKER_SB; if(!T||!T.avisos||!(T.activo&&T.activo())) return;
   try{ gestAvisos=await T.avisos.todos(); }catch(e){}
@@ -2447,4 +2447,4 @@ function gestVolumen(D){
     +'«Esta semana»: series efectivas de lunes a hoy; escribe el rango que quieres para cada grupo (p. ej. 10–16) y se guarda en su ficha. La barra compara con el máximo de la tabla. «Cambio»: series efectivas del último microciclo frente al anterior. Cuentan todas las sesiones, también en otro gimnasio.</div></details>';
   return h;
 }
-window.__GESTOR=107;
+window.__GESTOR=108;
