@@ -429,8 +429,10 @@
               await casaPerfiles(jp);
               // Sin hoja, sus días salen de la rutina de la base (si ya tiene una)
               var cambia = false;
-              for (var i = 0; i < (jp.profiles || []).length; i++) {
-                var pf = jp.profiles[i];
+              // Los tuyos (profiles) y, para el gestor, la lista completa (todos)
+              var lista = (jp.profiles || []).concat(jp.todos || []);
+              for (var i = 0; i < lista.length; i++) {
+                var pf = lista[i];
                 if (pf && !SB_PERFILES[pf.id] && pf.sinHoja) await mapeaSinHoja(pf.id);
                 if (!pf || !SB_PERFILES[pf.id]) continue;
                 // En la base, los días son los de su rutina de la base, no los de su hoja

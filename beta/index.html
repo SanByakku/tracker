@@ -1628,11 +1628,11 @@
   }
 ]
 </script>
-<script src="./datos-supabase.js?r=29"></script>
+<script src="./datos-supabase.js?r=30"></script>
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.16 beta';
-const BUILD=107;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=108;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -6054,10 +6054,10 @@ if('serviceWorker' in navigator){
 /* ---- Gestor aparte (gestor.js): se carga la primera vez que hace falta ---- */
 let _gestCarga=null;
 function cargaGestor(){
-  if(window.__GESTOR===107) return Promise.resolve();
+  if(window.__GESTOR===108) return Promise.resolve();
   return _gestCarga||(_gestCarga=new Promise((ok,ko)=>{
-    const s=document.createElement('script'); s.src='./gestor.js?b=107';
-    s.onload=()=>{ if(window.__GESTOR===107) ok(); else { _gestCarga=null; ko(new Error('el gestor no es de esta versión: recarga la página')); } };
+    const s=document.createElement('script'); s.src='./gestor.js?b=108';
+    s.onload=()=>{ if(window.__GESTOR===108) ok(); else { _gestCarga=null; ko(new Error('el gestor no es de esta versión: recarga la página')); } };
     s.onerror=()=>{ _gestCarga=null; s.remove(); ko(new Error('no se ha podido cargar el gestor: revisa la conexión')); };
     document.head.appendChild(s);
   }));
