@@ -1037,6 +1037,16 @@
   .cardio{font-size:13.5px;line-height:1.45}
   .cardio .cgd{margin-top:11px;padding:13px}
   .cardio .cgd[disabled]{background:var(--panel2);color:var(--dim2);border:1px solid var(--line)}
+  .crono{margin:10px 0 2px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);text-align:center}
+  .crono .crt{font-size:40px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1.1}
+  .crono.va .crt{color:var(--acc)} .crono.ok .crt{color:var(--acc)}
+  .crono .cro{font-size:12.5px;color:var(--dim);margin-top:2px}
+  .crono.ok .cro{color:var(--acc);font-weight:700}
+  .crono .crb{height:6px;border-radius:4px;background:#2a2f3a;margin:9px 0 2px;overflow:hidden}
+  .crono .crb i{display:block;height:100%;background:var(--acc);border-radius:4px}
+  .crono .crk{display:flex;gap:8px;margin-top:10px}
+  .crono .crk button{flex:1;min-height:44px;border-radius:12px;font-size:14px;font-weight:700}
+  .crono .crk button:not(.go){border:1px solid #2a2f3a;background:#1c2029;color:var(--txt)}
   details.dcard summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:baseline}
   details.dcard summary::-webkit-details-marker{display:none}
   details.dcard summary span{font-size:11px;color:var(--dim2);font-weight:650}
@@ -1325,6 +1335,8 @@
     "v": "v1.4.16",
     "f": "04/12/2026",
     "c": [
+      "Cardio: cronómetro al final del entreno. Cuenta aunque bloquees el móvil y avisa con un pitido al llegar a los minutos de tu pauta.",
+      "Elegir día: fuera el «Hoy toca» de arriba; lo dice la tarjeta grande.",
       "Elegir día: si hoy ya has entrenado, el día sale arriba en grande («Hoy · hecho ✓») y al tocarlo abre su resumen.",
       "Entreno: la flecha ‹ de arriba a la izquierda vuelve al inicio, como en el resto de pantallas.",
       "Inicio: abajo, con qué cuenta has entrado; al tocarlo puedes cambiar de usuario o cerrar la sesión.",
@@ -1572,7 +1584,7 @@
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.16 beta';
-const BUILD=97;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=99;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -2054,7 +2066,10 @@ const modoMano=()=>{ const m=document.getElementById('masOpc'); return !!(m&&m.o
 function pintaHola(){
   const h=$('hola'); if(!h) return;
   const bg=$('bGuia'); if(bg) bg.classList.toggle('hide',!P.id||!CFG.token);
-  if(!P.id||!CFG.token){ h.classList.add('hide'); return; }
+  // El saludo («Hoy toca …» y la fecha) ya no sale: la tarjeta grande de abajo dice lo mismo.
+  h.classList.add('hide'); h.innerHTML='';
+  const c0=$('cPerfil'); if(c0&&P.id&&CFG.token) c0.classList.toggle('hide',visibles().length<2);
+  return;
   let f=''; try{ f=new Date(Date.now()).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}); }catch(e){}
   const ds=days[P.id]||[], sd=ds.length?sugDia():-1, hoyD=(sd>=0&&ds[sd]&&!esRest(ds[sd]))?ds[sd]:'';
   const tit=hoyD?'Hoy toca '+esc(hoyD)
@@ -6620,6 +6635,7 @@ function pintaCardioBox(){
   const pend=!cardioIgual(cardioSel,hecho);
   box.innerHTML='<div class="gband">Cardio</div><div class="card cardio">'
     +cardioRx.map(t=>'<div>'+esc(t)+'</div>').join('')
+    +crHtml()
     +'<div class="cdk"><div class="lab">'+(hecho.length?'Hecho en este microciclo':'¿Has hecho cardio? Márcalo')+'</div><div class="g2">'
     +CARDIOS.map((c,i)=>'<button data-cd="'+i+'" class="'+(on(c[0])?'on':'')+(i===CARDIOS.length-1?' ancho':'')+'">'+(on(c[0])?'✓ ':'')+esc(c[1])+'</button>').join('')
     +'</div><button class="go cgd" id="bCardio"'+(pend?'':' disabled')+'>'
@@ -6635,6 +6651,42 @@ function pintaCardioBox(){
     pintaCardioBox();
   });
   const g=$('bCardio'); if(g) g.onclick=()=>{ if(!cardioIgual(cardioSel,cardioHecho())) ponCardio(cardioSel.join(' + ')); };
+  crEnlaza();
+}
+/* Cronómetro del cardio: cuenta hacia arriba y avisa (pitido y vibración) al llegar
+   a los minutos pautados («25 minutos» en la pauta). Se guarda la hora de inicio,
+   así sigue contando aunque bloquees el móvil o salgas de la pantalla. */
+const CRK='trackerb.cardioT.v1';
+let crTick=null;
+const crLee=()=>{ try{ return JSON.parse(localStorage.getItem(CRK)||'null')||{acc:0,ini:0,aviso:false}; }catch(e){ return {acc:0,ini:0,aviso:false}; } };
+const crPon=o=>{ try{ localStorage.setItem(CRK,JSON.stringify(o)); }catch(e){} };
+const crSeg=o=>Math.floor((o.acc+(o.ini?Date.now()-o.ini:0))/1000);
+function crObj(){ for(const t of cardioRx){ const m=String(t).match(/(\d+)\s*(?:min|')/i); if(m) return +m[1]; } return 0; }
+const crFmt=sg=>{ const h=Math.floor(sg/3600), m=Math.floor(sg/60)%60, x=sg%60; return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0'); };
+function crHtml(){
+  const o=crLee(), sg=crSeg(o), ob=crObj(), va=!!o.ini;
+  return '<div class="crono'+(va?' va':'')+(ob&&sg>=ob*60?' ok':'')+'"><div class="crt" id="crT">'+crFmt(sg)+'</div>'
+    +'<div class="cro" id="crO">'+(ob?(sg>=ob*60?'¡'+ob+' min hechos!':'objetivo '+ob+' min · faltan '+crFmt(Math.max(0,ob*60-sg))):'cronómetro')+'</div>'
+    +(ob?'<div class="crb"><i id="crB" style="width:'+Math.min(100,sg/(ob*60)*100).toFixed(1)+'%"></i></div>':'')
+    +'<div class="crk"><button class="go" id="crGo">'+(va?'Pausar':sg?'Seguir':'Empezar')+'</button>'
+    +(sg||va?'<button id="crRe">Poner a cero</button>':'')+'</div></div>';
+}
+function crRefresca(){
+  const o=crLee(), sg=crSeg(o), ob=crObj(), t=$('crT');
+  if(!t){ clearInterval(crTick); crTick=null; return; }
+  t.textContent=crFmt(sg);
+  const oo=$('crO'); if(oo) oo.textContent=ob?(sg>=ob*60?'¡'+ob+' min hechos!':'objetivo '+ob+' min · faltan '+crFmt(Math.max(0,ob*60-sg))):'cronómetro';
+  const bb=$('crB'); if(bb) bb.style.width=Math.min(100,sg/(ob*60)*100).toFixed(1)+'%';
+  if(ob&&sg>=ob*60&&!o.aviso&&!document.hidden){ o.aviso=true; crPon(o); try{ beep(3); }catch(e){} if(navigator.vibrate) navigator.vibrate([300,150,300]); const c=t.closest('.crono'); if(c) c.classList.add('ok'); }
+}
+function crEnlaza(){
+  const o=crLee();
+  clearInterval(crTick); crTick=null;
+  if(o.ini&&$('crT')){ crTick=setInterval(crRefresca,1000); pideWL(); }
+  const go=$('crGo'); if(go) go.onclick=()=>{ const o=crLee();
+    if(o.ini){ o.acc+=Date.now()-o.ini; o.ini=0; } else { o.ini=Date.now(); try{ ctxAudio(); }catch(e){} }
+    crPon(o); if(navigator.vibrate) navigator.vibrate(10); pintaCardioBox(); };
+  const re=$('crRe'); if(re) re.onclick=()=>{ crPon({acc:0,ini:0,aviso:false}); pintaCardioBox(); };
 }
 function ponCardio(valor){
   if(!S||!S.L) return;
@@ -6648,19 +6700,23 @@ function ponCardio(valor){
 }
 async function pintaCardio(){
   const p=P, box=$('cardioBox'); if(!box||!p.id) return;
-  const pinta=rows=>{
+  let instr='';
+  const pinta=(rows,ins)=>{
     if(P.id!==p.id) return;
+    if(ins!==undefined) instr=ins||'';
     cardioRx=(rows||[]).filter(r=>esCardio(r[0])&&String(r[2]||'').trim()).map(r=>String(r[2]).trim());
+    // si la dieta vive en la base, el cardio va en las instrucciones («Cardio: …»)
+    if(!cardioRx.length&&instr) cardioRx=String(instr).split('\n').map(l=>l.trim()).filter(l=>/^cardio\s*:/i.test(l)).map(l=>l.replace(/^cardio\s*:\s*/i,''));
     pintaCardioBox();
   };
-  if(dietMem[p.id]){ pinta(dietMem[p.id]); return; }
+  if(dietMem[p.id]){ let ins=''; try{ const loc=await dbGet(dkey(p.id,'_DIETA')); ins=(loc&&loc.instr)||''; }catch(e){} pinta(dietMem[p.id],ins); return; }
   cardioRx=[]; pintaCardioBox();
-  try{ const loc=await dbGet(dkey(p.id,'_DIETA')); if(loc&&loc.rows) pinta(loc.rows); }catch(e){}
+  try{ const loc=await dbGet(dkey(p.id,'_DIETA')); if(loc&&loc.rows) pinta(loc.rows,loc.instr); }catch(e){}
   try{
     const j=await api({action:'dieta',perfil:p.id});
     const rows=(j.rows||[]).filter(r=>r&&String(r[2]||'').trim()!=='');
     await dbSet(dkey(p.id,'_DIETA'),{rows:rows,ts:Date.now(),instr:j.instrucciones||''});
-    dietMem[p.id]=rows; pinta(rows); dietNov(p.id,j); const hb=$('hDieta'); if(hb&&dietNovPend(p.id)&&!hb.querySelector('.hnov')) hb.insertAdjacentHTML('beforeend','<span class="hnov">Nueva</span>');
+    dietMem[p.id]=rows; pinta(rows,j.instrucciones||''); dietNov(p.id,j); const hb=$('hDieta'); if(hb&&dietNovPend(p.id)&&!hb.querySelector('.hnov')) hb.insertAdjacentHTML('beforeend','<span class="hnov">Nueva</span>');
   }catch(e){}
 }
 function dietSel(){ try{ return JSON.parse(localStorage.getItem(DIETSEL)||'{}')||{}; }catch(e){ return {}; } }
