@@ -670,7 +670,8 @@
     alimentoNuevo: async function (idApp, a) {
       var pid = await pidDe(idApp);
       var l = await rest('/rest/v1/alimentos', { method: 'POST', headers: { Prefer: 'return=representation' },
-        body: [{ perfil_id: pid, nombre: a.nombre, marca: a.marca || null, por: a.por, kcal: a.kcal, hc: a.hc, prot: a.prot, grasa: a.grasa, fuente: 'usuario', confirmado: false }] });
+        body: [{ perfil_id: pid, nombre: a.nombre, marca: a.marca || null, por: a.por, kcal: a.kcal, hc: a.hc, prot: a.prot, grasa: a.grasa,
+          fuente: a.fuente || 'usuario', confirmado: false, alias: a.alias && a.alias.length ? a.alias : null }] });
       var x = l && l[0]; if (!x) throw new Error('no se pudo crear el alimento');
       x = aAlim(x); x.mio = true; return x;
     },
@@ -915,6 +916,44 @@
             var sp = (e.series_prescritas || []).slice().sort(function (a, b) { return a.orden - b.orden; });
             return { id: e.id, nombre: e.nombre, bloque: e.bloque || '', aviso: e.aviso || '', enlace: e.enlace || '',
               series: sp.map(function (x) { return { id: x.id, reps: x.reps || '', rir: x.rir || '', descanso: x.descanso == null ? '' : String(x.descanso), notas: x.notas || '', hecha: !!hechas[x.id] }; }) }; }) }; }) };
+    },
+    /* Los bloques (mesociclos) de una persona: el de ahora y los terminados, con lo que se apuntó en cada uno */
+    bloques: async function (idApp) {
+      var pid = await pidDe(idApp);
+      var rs = await rest('/rest/v1/rutinas?select=id,nombre,activa,desde,hasta,creado_en,es_plantilla,borrador&perfil_id=eq.' + pid + '&order=creado_en.desc&limit=24');
+      rs = (rs || []).filter(function (r) { return !r.es_plantilla && !r.borrador; });
+      if (!rs.length) return [];
+      var ids = rs.map(function (r) { return r.id; });
+      var dias = (await rest('/rest/v1/dias?select=id,rutina_id,es_descanso&rutina_id=in.(' + ids.join(',') + ')&limit=800')) || [];
+      var dIds = dias.map(function (d) { return d.id; });
+      var ses = dIds.length ? ((await rest('/rest/v1/sesiones?select=id,dia_id,ciclo,fecha&dia_id=in.(' + dIds.join(',') + ')&limit=6000')) || []) : [];
+      var deDia = {}; dias.forEach(function (d) { deDia[d.id] = d.rutina_id; });
+      var por = {};
+      ses.forEach(function (x) { var r = deDia[x.dia_id]; if (!r) return;
+        var o = por[r] || (por[r] = { ses: 0, mic: 0, ini: null, fin: null });
+        o.ses++; if ((x.ciclo || 0) > o.mic) o.mic = x.ciclo || 0;
+        if (x.fecha) { if (!o.ini || x.fecha < o.ini) o.ini = x.fecha; if (!o.fin || x.fecha > o.fin) o.fin = x.fecha; } });
+      return rs.map(function (r) {
+        var o = por[r.id] || { ses: 0, mic: 0, ini: null, fin: null };
+        var dd = dias.filter(function (d) { return d.rutina_id === r.id; });
+        return { id: r.id, nombre: r.nombre, activa: !!r.activa, desde: r.desde, hasta: r.hasta, creado_en: r.creado_en,
+          dias: dd.filter(function (d) { return !d.es_descanso; }).length, diasTot: dd.length,
+          ses: o.ses, mic: o.mic, ini: o.ini, fin: o.fin };
+      });
+    },
+    /* Un bloque con todo lo suyo, para comparar: ejercicios, series prescritas, lo apuntado y el peso corporal */
+    bloque: async function (idApp, rid) {
+      var pid = await pidDe(idApp);
+      var sel = 'id,nombre,desde,hasta,activa,dias(id,nombre,orden,es_descanso,ejercicios(id,orden,nombre,'
+              + 'series_prescritas(id,orden,reps,rir))),'
+              + 'sesiones(id,dia_id,ciclo,fecha,series(id,serie_prescrita_id,peso,reps))';
+      var rs = await rest('/rest/v1/rutinas?select=' + encodeURIComponent(sel) + '&id=eq.' + rid + '&perfil_id=eq.' + pid);
+      var r = rs && rs[0]; if (!r) throw new Error('ese bloque ya no está');
+      var f = (r.sesiones || []).map(function (x) { return x.fecha; }).filter(Boolean).sort();
+      var pesos = [];
+      if (f.length) pesos = (await rest('/rest/v1/medidas?select=fecha,peso&perfil_id=eq.' + pid + '&peso=not.is.null&fecha=gte.' + f[0] + '&fecha=lte.' + f[f.length - 1] + '&order=fecha.asc&limit=400')) || [];
+      return { rutina: { id: r.id, nombre: r.nombre, desde: r.desde, hasta: r.hasta, activa: !!r.activa },
+        dias: r.dias || [], sesiones: r.sesiones || [], pesos: pesos };
     },
     biblioteca: async function () { return (await rest('/rest/v1/biblioteca?select=nombre,enlace,grupo&order=nombre.asc&limit=2000')) || []; },
     guarda: async function (idApp, rutinaId, dias) {
