@@ -244,6 +244,26 @@
     if (SB_PERFILES[id]) return SB_PERFILES[id];
     throw new Error('ese perfil no está en la base');
   }
+  /* Gestor: una persona sin hoja (registro «usuarios» con la hoja vacía, o con rutina activa en la base) vive en la base.
+     Se busca su perfil en el registro (solo lo puede leer el gestor) y se apunta en el
+     mapa, para que su rutina, sus series y su cardio vayan a la base como los tuyos. */
+  var NO_BASE = {};
+  async function mapeaSinHoja(id) {
+    if (!id || SB_PERFILES[id] || NO_BASE[id]) return !!SB_PERFILES[id];
+    var l = null;
+    try { l = await rest('/rest/v1/usuarios?select=perfil_id,hoja&clave=eq.' + encodeURIComponent(String(id).toLowerCase())); } catch (e) { return false; }
+    var u = l && l[0], vale = !!(u && u.perfil_id && !u.hoja);
+    // Con hoja interna (la que crea el editor de mesociclos) también va a la base si allí tiene su rutina activa
+    if (u && u.perfil_id && !vale) {
+      try { var ra = await rest('/rest/v1/rutinas?select=id&perfil_id=eq.' + u.perfil_id + '&activa=is.true&limit=1'); vale = !!(ra && ra.length); } catch (e) {}
+    }
+    if (vale) {
+      SB_PERFILES[id] = u.perfil_id;
+      try { localStorage.setItem(MAPK, JSON.stringify(SB_PERFILES)); } catch (e) {}
+      return true;
+    }
+    NO_BASE[id] = 1; return false;
+  }
   /* Tras pedir los perfiles al script: el que se llama como tu perfil de la base va a la base */
   async function casaPerfiles(j) {
     try {
@@ -385,12 +405,12 @@
       if (b.action === 'google' && b.id_token) {
         // La sesión del script sigue haciendo falta para todo lo que no está en la base
         var rs = await fetchRed(entrada, opciones);
-        try { await entraGoogle(b.id_token); SB_PERFILES = {}; cache = {}; try { localStorage.removeItem(PERFK); } catch (e) {}
+        try { await entraGoogle(b.id_token); SB_PERFILES = {}; NO_BASE = {}; cache = {}; try { localStorage.removeItem(PERFK); } catch (e) {}
           ponModo(!!(await DB.yo())); }
         catch (e) { ponModo(false); console.warn('[sb]', e.message); }
         return rs;
       }
-      if (b.action === 'salir') { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {};
+      if (b.action === 'salir') { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {}; NO_BASE = {};
         try { localStorage.removeItem(MAPK); localStorage.removeItem(PERFK); } catch (e) {} return fetchRed(entrada, opciones); }
       if (b.action === 'perfiles' && !(usaSB && ses)) {
         // La base está encendida en el script pero este móvil no tiene sesión en ella: avisar para volver a entrar con Google
@@ -411,6 +431,7 @@
               var cambia = false;
               for (var i = 0; i < (jp.profiles || []).length; i++) {
                 var pf = jp.profiles[i];
+                if (pf && !SB_PERFILES[pf.id] && pf.sinHoja) await mapeaSinHoja(pf.id);
                 if (!pf || !SB_PERFILES[pf.id]) continue;
                 // En la base, los días son los de su rutina de la base, no los de su hoja
                 try { pf.dias = (await datos(pf.id, true)).dias.map(function (d) { return d.nombre; }); cambia = true; }
@@ -436,6 +457,7 @@
         return fetchRed(entrada, opciones);
       }
       // Preferencias (salto de carga, gimnasio): en la base (028). Si la base aún no las acepta, al script como antes
+      if (usaSB && ses && b.perfil && !SB_PERFILES[b.perfil] && /^(todo|load|write|cardio|prefs|prefs_set)$/.test(b.action)) await mapeaSinHoja(b.perfil);
       if (usaSB && ses && SB_PERFILES[b.perfil] && (b.action === 'prefs_set' || b.action === 'prefs')) {
         try {
           if (b.action === 'prefs') return json({ prefs: await prefsBase(b, entrada, opciones) });
