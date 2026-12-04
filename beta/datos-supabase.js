@@ -1015,6 +1015,10 @@
     },
     /* Aviso de prueba a este perfil */
     prueba: function (texto) { return fn('prueba', texto ? { texto: texto } : {}); },
+    /* Aviso para dentro de N segundos (fin del descanso). Devuelve {id} o
+       {no:'largo'|'corto'} si el servidor no puede esperar tanto. */
+    programa: function (seg, texto) { return fn('programa', { en: Math.round(seg), texto: texto || '' }); },
+    cancela: function (id) { return id ? fn('cancela', { id: id }) : Promise.resolve({ ok: true }); },
     apaga: async function () {
       try {
         var reg = await navigator.serviceWorker.ready;
