@@ -1321,6 +1321,7 @@
     "f": "04/12/2026",
     "c": [
       "Elegir día: si hoy ya has entrenado, el día sale arriba en grande («Hoy · hecho ✓») y al tocarlo abre su resumen.",
+      "Entreno: la flecha ‹ de arriba a la izquierda vuelve al inicio, como en el resto de pantallas.",
       "La app elige sola cómo se ve en el móvil o en el ordenador; ya no hay selector de pantalla.",
       "«EJ alternativo» está en todos los ejercicios y ya no desaparece al abrir otro.",
       "Mejoras técnicas."
@@ -1565,7 +1566,7 @@
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.16 beta';
-const BUILD=95;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=96;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -7730,7 +7731,8 @@ $('back').onclick=()=>{ if(!$('vSess').classList.contains('hide')) abrePick();
   else if(!$('vCheck').classList.contains('hide')) goHome();
   else if(!$('vDiet').classList.contains('hide')) salDieta();
   else if(!$('vGest').classList.contains('hide')) salGest();
-  else if(!$('vProg').classList.contains('hide')) salProg(); else goSess(); };
+  else if(!$('vProg').classList.contains('hide')) salProg();
+  else if(!$('vPick').classList.contains('hide')) goHome(); else goSess(); };
 $('bChHome').onclick=goHome;
 $('bChSave').onclick=guardaPeso;
 $('bChPer').onclick=guardaPer;
@@ -7762,7 +7764,7 @@ function abrePick(){
   document.body.classList.remove('home');
   const nv=$('novBox'), ho=$('hola');
   if(nv&&ho&&nv.parentNode!==$('vPick')) $('vPick').insertBefore(nv,ho.nextSibling);
-  $('vPick').classList.remove('hide'); $('back').classList.add('hide');
+  $('vPick').classList.remove('hide'); $('back').classList.remove('hide');   // ‹ arriba: vuelve al inicio
   $('ttl').textContent=TITULO;
   $('sub').textContent=VERSION;
   sueltaWL();
