@@ -259,10 +259,13 @@
     text-transform:uppercase;color:var(--acc);margin-bottom:2px}
   .homevol{flex:0 0 auto;background:none;border:0;color:var(--dim2);font-size:12.5px;padding:4px}
   /* Gestor · nivel 1: a quién gestionamos */
-  .plist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+  .plist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));align-items:stretch}
+  .plist .pcard{height:100%;box-sizing:border-box} .plist .pcard .pal{margin-top:auto}
   .gfgrid{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
   @media(min-width:900px){ .gfgrid{grid-template-columns:1fr 1fr} .gfgrid #gfC{grid-column:1/-1} }
-  @media(min-width:1200px){ .gfgrid{grid-template-columns:1fr 1.1fr .85fr} .gfgrid #gfC{grid-column:auto} }
+  @media(min-width:1200px){ .gfgrid{grid-template-columns:1fr 1.1fr .85fr} .gfgrid #gfC{grid-column:auto}
+    .gfgrid[data-n="2"]{grid-template-columns:1fr 1.1fr} .gfgrid[data-n="1"]{grid-template-columns:minmax(0,1fr)} }
+  .gfgrid #gfB:empty,.gfgrid #gfC:empty{display:none}
   .gfgrid .card{margin:0} .gfgrid .gform{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
   .gfgrid textarea{min-height:70px;height:70px} .gfgrid .gcq td{padding:4px 2px;font-size:13px} .gfgrid .gcq td:first-child{width:48%}
   /* La Ficha, apretada para que entre de una vez y con todo a la misma altura:
@@ -270,11 +273,11 @@
   .gfgrid .card{padding:12px}
   .gfgrid .lab{margin-bottom:9px}
   .gfgrid .gform{gap:8px 10px;align-items:start}
-  .gfgrid .gform label{font-size:10px;margin-bottom:4px;line-height:1.2;min-height:24px}
+  .gfgrid .gform label{font-size:11px;letter-spacing:.3px;margin-bottom:4px;line-height:1.2;min-height:24px}
   .gfgrid .gform input[type=text],.gfgrid .gform input[type=email],.gfgrid .gform input[type=date],
   .gfgrid .gform input:not([type]),.gfgrid .gform select{min-height:34px;height:34px;font-size:13.5px;padding:0 9px}
   .gfgrid .gform .chk{min-height:30px;font-size:12.5px}
-  .gfgrid .gform button,.gfgrid .gu .ac button{min-height:32px;font-size:12.5px}
+  .gfgrid .gform button,.gfgrid .gu .ac button,.gfgrid .gform button.go2{min-height:32px;font-size:12.5px}
   .gfgrid .rv{font-size:13px;padding:1px 0;min-height:34px;display:flex;align-items:center}
   .gfgrid textarea{min-height:56px;height:56px;font-size:13px}
   .gfgrid .gcq td{padding:2px 2px;font-size:12.5px}
@@ -283,7 +286,7 @@
   .gfgrid .gley,.gfgrid .ggref{font-size:11.5px}
   .gfgrid #ggRes table td{padding:1px 2px;font-size:12.5px}
   .dn .dnch{display:flex;gap:8px;align-items:center;margin-bottom:8px} .dn .dnch input:first-child{flex:1 1 220px;font-weight:700} .dn .dnch input{flex:1 1 160px}
-  .dn .dnl,.dn .dnhead{display:grid;grid-template-columns:14px 86px minmax(160px,1fr) 118px 250px 130px;gap:8px;align-items:center;margin:4px 0}
+  .dn .dnl,.dn .dnhead{display:grid;grid-template-columns:14px 86px minmax(120px,1fr) 118px 250px 130px;gap:8px;align-items:center;margin:4px 0}
   .homebtn{position:relative} .hnov{position:absolute;top:10px;right:12px;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;background:var(--acc);color:#0b0d12;border-radius:20px;padding:3px 9px}
   .dnov{border-color:var(--acc)!important;background:var(--accd)!important} .dnov button{margin-top:8px;min-height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--acc);background:transparent;color:var(--acc);font-weight:600;cursor:pointer}
   /* editor de dieta 1.4.14 */
@@ -324,7 +327,7 @@
   .dn.ancho{display:grid;grid-template-columns:minmax(400px,460px) minmax(0,1fr);gap:16px;align-items:start}
   .dn.ancho .dnizq{position:sticky;top:calc(var(--topH,0px) + 8px);max-height:calc(100vh - var(--topH,0px) - 16px);overflow:auto;padding-right:4px}
   .dn.ancho .dnrd{flex-basis:100%}
-  .dn .dnhead{font-size:10px;letter-spacing:.9px;text-transform:uppercase;color:var(--dim2);font-weight:800;
+  .dn .dnhead{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--dim2);font-weight:800;
     margin:8px 0 2px;padding-bottom:4px;border-bottom:1px solid var(--line)}
   /* Cómputo de la comida, bajo sus mismas columnas */
   .dn .dnpie{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
@@ -351,12 +354,12 @@
   .dndsel button{padding:4px 10px;font-size:12px;border:1px solid var(--line);border-radius:8px;background:#12151b;color:var(--dim)}
   .dndsel button.on{border-color:var(--acc);color:var(--acc)}
   .dndsel .uno{font-weight:800;font-size:13px;white-space:nowrap}
-  .dnnota{color:var(--dim2);font-size:11.5px;white-space:nowrap;flex:0 0 auto}
+  .dnnota{color:var(--dim2);font-size:11.5px;white-space:nowrap;flex:0 0 auto;padding:0 6px}
   .dnkc{display:flex;align-items:baseline;gap:6px;white-space:nowrap;flex:0 0 auto}
   .dnkc .n{color:var(--kc);font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
   .dnkc .de{color:var(--dim2);font-size:12.5px} .dnkc .df{font-size:12px;font-weight:800}
-  .dnmac{display:flex;gap:16px;flex:1 1 auto;min-width:240px;max-width:620px}
-  .dncm{flex:1 1 0;min-width:0;max-width:210px}
+  .dnmac{display:flex;gap:18px;flex:1 1 auto;min-width:240px;max-width:480px}
+  .dncm{flex:1 1 0;min-width:0;max-width:150px}
   .dncl{display:flex;align-items:baseline;gap:6px;font-size:11.5px;margin-bottom:3px;white-space:nowrap}
   .dncl .et{font-weight:800;letter-spacing:.6px}
   .dncl .v{color:var(--txt);font-variant-numeric:tabular-nums} .dncl .v b{font-weight:800}
@@ -466,16 +469,16 @@
   .pbusca .pojo{font-size:11.5px;font-weight:800;color:var(--warn)}
   .plab{margin:0 0 9px}
   .plist.casa .pcard{background:var(--panel);border-color:#4e6318}
-  .plist.casa .pcard .pn{color:var(--acc)}
   .pcard .pn{font-size:17px;font-weight:750;letter-spacing:-.2px}
   .pcard .pe{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
   .pcard .pst{font-size:11px;color:var(--dim2)}
-  .pcard .pst.ok{color:var(--acc)}
+  .pcard .pst.ok{color:var(--dim)}
   .pcard .pd{font-size:12px;color:var(--dim2);line-height:1.35}
   .pcard .pd i{color:var(--warn);font-style:normal}
   /* Resumen: los dos recuadros al lado, y los botones debajo de los dos. */
-  .rsgrid{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
-  @media(min-width:900px){ .rsgrid{grid-template-columns:1.05fr .95fr} }
+  .rsgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+  @media(min-width:900px){ .rsgrid.dos{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)} }
+  #rsB{display:flex;flex-direction:column;gap:12px;min-width:0} #rsB:empty{display:none}
   .rsgrid .card{margin:0}
   .rsgrid .gform{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
   .rsgrid .gcq td{padding:3px 0}
@@ -702,6 +705,17 @@
   .gseg button{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-size:14px;font-weight:600;cursor:pointer}
   .gseg button.on{background:var(--accd);border-color:var(--acc);color:var(--acc)}
   #gDias{display:flex;flex-wrap:wrap;gap:6px}
+  .gvol .gcmb{width:1%;white-space:nowrap;padding-right:14px} .gvol .gcmb .dim{color:var(--dim2)}
+  .gleyd{margin:8px 2px 4px} .gleyd summary{cursor:pointer;font-size:12px;color:var(--dim);list-style:none} .gleyd summary::before{content:'▸ '} .gleyd[open] summary::before{content:'▾ '}
+  .gleyd summary::-webkit-details-marker{display:none} .gleyd .gley{margin:6px 0 0}
+  /* B2: los días van en su propia fila, debajo de las pestañas, y su «activo» no es verde */
+  .gbar #gDias{flex:0 0 100%;order:3} .gbar #gDias:empty{display:none}
+  #gDias button.on,.gprog button.on{background:#2a2f3a;border-color:#4a5160;color:#fff}
+  /* B3: «‹ Personas» es volver, no una pestaña */
+  .gbar #gProf:empty{display:none}
+  .gbar #gProf button#gVolver{flex:0 0 auto;background:none;border:0;border-right:1px solid var(--line);border-radius:0;
+    color:var(--dim);font-size:14px;font-weight:650;padding:6px 18px 6px 2px;min-height:0;cursor:pointer}
+  .gbar #gProf button#gVolver:hover{color:var(--txt)}
   #gDias button{width:auto;min-width:0;height:40px;padding:0 14px;white-space:nowrap;font-size:13px;cursor:pointer;flex:0 0 auto}
   .gscroll{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:10px 0 18px}
   table.gt{border-collapse:collapse;width:100%;font-size:13px}
@@ -712,15 +726,18 @@
   .gt td.ej{font-weight:700;white-space:normal;min-width:170px;max-width:240px}
   .gt td.ej small{display:block;font-weight:500;color:var(--dim2);font-size:11px;margin-top:2px}
   .gt td.ob{color:var(--dim);font-size:12px}
-  .gt tr.grp td{background:#12151b;color:var(--acc);font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+  .gt tr.grp td{background:#12151b;color:var(--txt);font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
   .gt tr.pri td{border-top:2px solid #2a2f3a}
   .gt td.v b{font-weight:700}
   .gt td.v small{color:var(--dim2);margin-left:4px}
   .gt td.v .aj{display:block;margin:2px 0 0;font-size:10.5px;color:var(--dim2);white-space:normal;max-width:150px}
   .gt td.sube b{color:#8fd694} .gt td.baja b{color:var(--bad)}
-  .gt td.v .st{color:var(--acc);margin-left:4px;font-size:11px}
+  .gt td.v .st{color:#f2b84b;margin-left:4px;font-size:11px}
   .gt td.fu{opacity:.6}
-  .gt tfoot td{font-weight:700;background:#151920}
+  .gt tfoot td{font-weight:700;background:#151920;border-top:2px solid #3a4150}
+  #vGest .lab{font-size:11px;letter-spacing:.6px}
+  /* Entreno del gestor: «Ejercicio» limitado, el resto para los microciclos */
+  #gBody table.gt:not(.gpan):not(.gvol) th:first-child{width:300px} #gBody table.gt:not(.gpan):not(.gvol) td.ej{max-width:300px}
   .gt tfoot td small{font-weight:500;margin-left:6px}
   .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin:10px 0 18px}
   .ggrid .card{margin:0}
@@ -738,12 +755,17 @@
   .gform label{display:block;font-size:11px;color:var(--dim);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
   .gform input:not([type=checkbox]){width:100%;box-sizing:border-box}
   .gform input[type=text],.gform input[type=email],.gform input[type=date],.gform input:not([type]),.gform select,.gu td input{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--line);background:#12151b;color:var(--txt);font-size:15px;padding:0 12px;box-sizing:border-box}
-  .gform .chk{display:flex;align-items:center;gap:8px;font-size:14px;min-height:42px}
+  .gform .chk{display:flex;align-items:flex-start;gap:9px;font-size:14px;min-height:42px;padding-top:6px;box-sizing:border-box}
+  .chk small{display:block;margin-top:3px;font-size:11.5px;line-height:1.4;color:var(--dim2)}
+  .chk input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:0 0 18px;width:18px;height:18px;margin:1px 0 0;border:1px solid var(--line);border-radius:5px;background:#12151b;cursor:pointer;display:grid;place-items:center}
+  .chk input[type=checkbox]:checked{background:var(--acc);border-color:var(--acc)}
+  .chk input[type=checkbox]:checked::after{content:'';width:5px;height:9px;border:solid #10140a;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+  .chk input[type=checkbox]:disabled{opacity:.45;cursor:not-allowed}
   .gform button.go2{background:var(--acc);border-color:var(--acc);color:#10140a;min-height:42px;justify-content:center}
   .gu tr.off td{opacity:.55}
   .gu tr.sep td{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--dim);background:#12151b}
   .gu .sv{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line)}
-  .gu .sv-completo{color:var(--acc);border-color:#4e6318}
+  .gu .sv-completo{color:var(--txt);border-color:#4a5160}
   .gu .sv-entreno{color:#7fb6ff;border-color:#2c4a73}
   .gu .sv-dieta{color:#ffb066;border-color:#7a4a1c}
   .gu .ac button.on{border-color:var(--acc);color:var(--acc)}
@@ -756,7 +778,7 @@
   .gvol td.v b{font-size:15px}
   .gvol td.v small{display:block;color:var(--dim2);font-size:11px;margin-top:1px}
   .gvol .vb{height:5px;background:#1c2029;border-radius:3px;margin-bottom:4px;overflow:hidden}
-  .gvol .vb i{display:block;height:100%;background:var(--acc)}
+  .gvol .vb i{display:block;height:100%;background:#8a93a6}
   .gvol td.up{color:#8fd694;font-weight:700} .gvol td.down{color:var(--bad);font-weight:700}
   .gvol tfoot td small{display:block}
   .gley{font-size:12px;color:var(--dim2);margin:0 2px 20px;line-height:1.5}
@@ -816,7 +838,8 @@
   .gpan td b{font-size:15px}
   .gpan td small{display:block;color:var(--dim2);font-size:11.5px;margin-top:1px}
   .gpan .vb{height:5px;background:#1c2029;border-radius:3px;margin-top:4px;overflow:hidden;width:110px}
-  .gpan .vb i{display:block;height:100%;background:var(--acc)}
+  .gpan .vb i{display:block;height:100%;background:var(--dim2)}
+  .gpan .vb-ok i{background:var(--acc)} .gpan .vb-ojo i{background:var(--warn)} .gpan .vb-mal i{background:var(--bad)}
   .gpan b.up{color:#8fd694} .gpan b.down{color:var(--bad)} .gpan td.bad{color:var(--bad)}
   .gpan .lnk{background:none;border:none;color:var(--txt);font-weight:700;font-size:15px;padding:0;cursor:pointer;text-align:left}
   .gpan .lnk:hover{color:var(--acc)}
@@ -1037,16 +1060,11 @@
   .cardio{font-size:13.5px;line-height:1.45}
   .cardio .cgd{margin-top:11px;padding:13px}
   .cardio .cgd[disabled]{background:var(--panel2);color:var(--dim2);border:1px solid var(--line)}
-  .crono{margin:10px 0 2px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);text-align:center}
-  .crono .crt{font-size:40px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1.1}
-  .crono.va .crt{color:var(--acc)} .crono.ok .crt{color:var(--acc)}
-  .crono .cro{font-size:12.5px;color:var(--dim);margin-top:2px}
-  .crono.ok .cro{color:var(--acc);font-weight:700}
-  .crono .crb{height:6px;border-radius:4px;background:#2a2f3a;margin:9px 0 2px;overflow:hidden}
-  .crono .crb i{display:block;height:100%;background:var(--acc);border-radius:4px}
-  .crono .crk{display:flex;gap:8px;margin-top:10px}
-  .crono .crk button{flex:1;min-height:44px;border-radius:12px;font-size:14px;font-weight:700}
-  .crono .crk button:not(.go){border:1px solid #2a2f3a;background:#1c2029;color:var(--txt)}
+  .cardio .cmin{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 12px;border:1px solid #2a2f3a;border-radius:12px;background:#1c2029}
+  .cardio .cmin span{flex:1;font-size:14px;font-weight:600}
+  .cardio .cmin input{width:76px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#12151b;color:var(--txt);font-size:18px;font-weight:700;text-align:center;font-family:inherit}
+  .cardio .cmin input:focus{outline:none;border-color:var(--acc)}
+  .cardio .cmin small{color:var(--dim);font-size:13px}
   details.dcard summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:baseline}
   details.dcard summary::-webkit-details-marker{display:none}
   details.dcard summary span{font-size:11px;color:var(--dim2);font-weight:650}
@@ -1335,7 +1353,7 @@
     "v": "v1.4.16",
     "f": "04/12/2026",
     "c": [
-      "Cardio: cronómetro al final del entreno. Cuenta aunque bloquees el móvil y avisa con un pitido al llegar a los minutos de tu pauta.",
+      "Cardio: apunta los minutos que has hecho; se guardan con lo que marcas (por ejemplo «Bici · 25 min»). «Paseo» pasa a llamarse «Caminar», hay una opción nueva, «Correr», y las escaleras pasan a ser «Stairmaster».",
       "Elegir día: fuera el «Hoy toca» de arriba; lo dice la tarjeta grande.",
       "Elegir día: si hoy ya has entrenado, el día sale arriba en grande («Hoy · hecho ✓») y al tocarlo abre su resumen.",
       "Entreno: la flecha ‹ de arriba a la izquierda vuelve al inicio, como en el resto de pantallas.",
@@ -1584,7 +1602,7 @@
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.16';
-const BUILD=99;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=101;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -3544,8 +3562,8 @@ function gestBarra(){
     $('gModo').innerHTML=GTABS.filter(t=>t[0]!=='dieta'||servicioDe(P2)!=='entreno')
       .map(t=>'<button class="'+(gestTab===t[0]?'on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('');
     [...$('gModo').children].forEach(b=>b.onclick=()=>gestPersona(gestP,b.dataset.t));
-    $('ttl').textContent='Gestor';
-    $('sub').textContent=(P2&&P2.name)||'';
+    $('ttl').textContent=(P2&&P2.name)||'Gestor';   // dentro de una persona manda su nombre
+    $('sub').textContent='Gestor';
   }
   const v=$('gVolver'); if(v) v.onclick=()=>gestIr('personas');
 }
@@ -3785,6 +3803,9 @@ function fichaRejilla(){
   g.innerHTML='<div id="gfA"></div><div id="gfB"></div><div id="gfC"></div>';
   f.parentNode.insertBefore(g,f); $('gfA').appendChild(f);
   const gu=g.closest('.gu'); if(gu) gu.style.maxWidth='none';
+  // B1: las columnas vacías no ocupan sitio; se recuenta cada vez que llega algo
+  const cuenta=()=>{ const n=['gfA','gfB','gfC'].filter(i=>{ const e=$(i); return e&&e.children.length; }).length; g.dataset.n=n; };
+  cuenta(); try{ new MutationObserver(cuenta).observe(g,{childList:true,subtree:true}); }catch(e){}
 }
 /* Tarjeta de la Ficha: datos, gasto desglosado y objetivo a mano */
 async function pintaGasto(p){
@@ -3906,7 +3927,9 @@ async function pintaCuestionario(p){
   caja.className='card gcard'; caja.id=id;
   caja.innerHTML='<div class="lab">Cuestionario inicial</div><div class="msg" style="margin:0">Leyendo…</div>';
   const ya=$(id); if(ya) ya.remove();
-  ((gestTab==='ficha'&&$('gfC'))||(gestTab==='resumen'&&$('rsB'))||$('gBody')).appendChild(caja);
+  const dest=(gestTab==='ficha'&&$('gfC'))||(gestTab==='resumen'&&$('rsB'))||$('gBody');
+  const priv=dest.id==='rsB'&&$('gfPriv'); if(priv) dest.insertBefore(caja,priv); else dest.appendChild(caja);
+  if(dest.id==='rsB') rsColumnas();
   let r=null; try{ r=await T.ficha.dePersona(F.correos); }catch(e){}
   if(!$(id)||gestP!==p) return;
   const f=r&&r.ficha;
@@ -3919,6 +3942,9 @@ async function pintaCuestionario(p){
 const fichaDe=id=>((gestU&&gestU.perfiles)||[]).find(x=>x.id===id)||null;
 /* La ficha se pinta con el mismo molde de siempre, pero sola en su pestaña. */
 function pintaUsuarios2Ficha(){ const g=gestVista; gestVista='ficha'; pintaUsuarios(); gestVista=g; gestBarra(); }
+/* Resumen: dos columnas solo si la derecha tiene algo que enseñar. */
+function rsColumnas(){ const g=$('gBody')&&$('gBody').querySelector('.rsgrid'), b=$('rsB'); if(!g||!b) return;
+  const algo=[...b.children].some(e=>!e.classList.contains('hide')&&e.offsetHeight>0); g.classList.toggle('dos',algo); }
 /* Lo que hay que arreglar de esta persona, antes que nada. */
 function rsAvisos(p,F,dias){
   const av=[];
@@ -3951,17 +3977,19 @@ function pintaResumen(p){
       +'<div><label>Desde</label><div class="rv">'+esc(F.inicio||'—')+'</div></div>'
       +'<div style="grid-column:1/-1"><label>Objetivo</label><div class="rv">'+(F.objetivo?esc(F.objetivo):'<i>sin apuntar</i>')+'</div></div>';
   }
-  h+='<div><label>Días de entrenamiento</label><div class="rv'+(dias.length?'':' rvmal')+'">'
+  h+='<div style="grid-column:1/-1"><label>Días de entrenamiento</label><div class="rv'+(dias.length?'':' rvmal')+'">'
       +(dias.length?dias.length+' · '+esc(dias.join(' · ')):'sin rutina')+'</div></div>'
-    +'</div></div>'+rsAvisos(p,F,dias)+rsDatos(p)+(F&&!F.fijo?'<div class="card gcard gpriv" id="gfPriv" style="margin-top:10px"></div>':'')+'</div><div id="rsB"></div></div>'
+    +'</div></div>'+rsAvisos(p,F,dias)+'</div>'
+    +'<div id="rsB">'+rsDatos(p)+(F&&!F.fijo?'<div class="card gcard gpriv hide" id="gfPriv"></div>':'')+'</div></div>'
+    // abajo solo lo que no está en las pestañas (entreno, dieta, progreso y ficha ya están arriba)
     +'<div class="pacc">'
-      +(servicioDe(p)!=='dieta'?'<button class="go2" data-ir="entreno">Ver su entreno</button><button data-ir="meso">Nuevo mesociclo</button>'+((fichaDe(p.id)||{}).hoja&&p.dias&&p.dias.length?'<button data-ir="mesoEd">Editar mesociclo</button>':''):'')
-      +(servicioDe(p)!=='entreno'?'<button data-ir="dieta">Editar su dieta</button>':'')
-      +'<button data-ir="progreso">Progreso</button><button data-ir="ficha">Ficha</button>'
+      +(servicioDe(p)!=='dieta'?((dias.length?'<button data-ir="meso">Nuevo mesociclo</button>':'')+((fichaDe(p.id)||{}).hoja&&p.dias&&p.dias.length?'<button data-ir="mesoEd">Editar mesociclo</button>':'')):'')
       +(F&&F.hoja?'<a class="minibtn" href="https://docs.google.com/spreadsheets/d/'+encodeURIComponent(F.hoja)+'/edit" target="_blank" rel="noopener">Abrir su hoja</a>':'')
     +'</div></div>';
   $('gBody').innerHTML=h;
   const guR=$('gBody').querySelector('.gu'); if(guR) guR.style.maxWidth='none';
+  rsColumnas();
+  const pa=$('gBody').querySelector('.pacc'); if(pa&&!pa.children.length) pa.remove();
   [...$('gBody').querySelectorAll('[data-ir]')].forEach(b=>b.onclick=()=>{
     const k=b.dataset.ir;
     if(k==='meso'||k==='mesoEd'){ const F2=fichaDe(p.id); if(F2) mesoAbre(F2,k==='mesoEd'?'editar':''); return; }
@@ -3994,8 +4022,10 @@ let gestFicha='';
    acceso) y borrarlos de la base (supresión, con su nombre escrito para confirmar). */
 async function pintaPriv(F){
   const c=$('gfPriv'), T=window.TRACKER_SB; if(!c) return;
-  if(!T||!T.privacidad||!(T.activo&&T.activo())){ c.innerHTML=''; return; }
+  if(!T||!T.privacidad||!(T.activo&&T.activo())){ c.innerHTML=''; c.classList.add('hide'); if(typeof rsColumnas==='function') rsColumnas(); return; }
+  c.classList.remove('hide');
   c.innerHTML='<div class="lab">Datos y privacidad</div><div class="msg">Mirando…</div>';
+  if(typeof rsColumnas==='function') rsColumnas();
   let pid=null, cs=[]; try{ pid=await T.dieta.pid(F.correos); if(pid) cs=await T.consent.dePerfil(pid); }catch(e){}
   if($('gfPriv')!==c||gestFicha!==F.id) return;
   if(!pid){ c.innerHTML='<div class="lab">Datos y privacidad</div><div class="gley" style="margin:0">No tiene datos en la base todavía.</div>'; return; }
@@ -4041,7 +4071,6 @@ function pintaUsuarios(){
       if(r.mic) al.push('microciclo <b>'+r.mic+'</b>');
     }
     return '<button class="pcard'+(p.estado!=='activo'?' off':'')+'" data-ges="'+esc(p.id)+'">'
-      +(p.estado==='pausa'||!p.correos.length?'<span class="ppend"></span>':'')
       +'<span class="pn">'+esc(p.nombre)+'</span>'
       +'<span class="pe"><span class="sv sv-'+esc(p.servicio)+'">'+esc((SRV.find(x=>x[0]===p.servicio)||['',''])[1])+'</span>'
         +'<span class="pst'+(p.estado==='activo'?' ok':'')+'">'+(p.gestor?'Gestor':esc((EST.find(x=>x[0]===p.estado)||['',''])[1]))+'</span></span>'
@@ -4077,7 +4106,7 @@ function pintaUsuarios(){
       +'<div style="grid-column:1/-1"><label>Notas privadas · el cliente no las ve nunca</label><textarea id="gfNot" rows="5">'+esc(F.notas)+'</textarea></div>'
       +(F.fijo?'':'<div class="chk" style="grid-column:1/-1"><input type="checkbox" id="gfCom"'+(/^s/i.test(F.compartida)?' checked':'')+'><span>Compartir su hoja de cálculo con su correo (no hace falta para usar la app)</span></div>')
       +'<div><button class="go2" id="gfOk">Guardar ficha</button></div>'
-      +(F.fijo?'':'<div><button class="go2" id="gfChk">Comprobar su hoja</button></div>'
+      +(F.fijo?'':'<div><button id="gfChk">Comprobar su hoja</button></div>'
         +(F.estado==='pausa'?'<div><button class="go2 go3" id="gfAct">Activar</button></div>':'')
         +(F.estado!=='baja'?'<div><button id="gfMeso">Nuevo mesociclo</button></div>'+(F.hoja&&gestP&&gestP.dias&&gestP.dias.length?'<div><button id="gfMesoEd">Editar mesociclo</button></div>':''):''))
       +(F.estado!=='baja'&&F.servicio!=='entreno'?'<div><button id="gfDieta">Editar dieta</button></div>':'')
@@ -4087,7 +4116,8 @@ function pintaUsuarios(){
       +'<div class="gmsg" id="gfPlanes"></div></div>';
   }
   if(V==='alta'){
-  h+='<div class="card"><div class="lab">Dar de alta a alguien</div><div class="gform">'
+  h+=(BD_SB?'':'<div class="gmsg bad" style="margin:0 0 12px">Hace falta estar trabajando con la base de datos para dar de alta sin hoja y para los enlaces. Ahora mismo la app va contra Google Sheets.</div>')
+    +'<div class="card"><div class="lab">Dar de alta a alguien</div><div class="gform">'
     +'<div><label>Nombre</label><input type="text" id="gaNom" maxlength="40" autocomplete="off"></div>'
     +'<div><label>Su correo de Google</label><input type="email" id="gaCor" maxlength="80" autocomplete="off" placeholder="nombre@correo.com"></div>'
     +'<div><label>Servicio</label><select id="gaSrv">'+opts(SRV,'completo')+'</select></div>'
@@ -4097,13 +4127,13 @@ function pintaUsuarios(){
     +'<div class="chk"><input type="checkbox" id="gaCom"><span>Compartirle la hoja</span></div>'
     +'<div class="chk"><input type="checkbox" id="gaSin"'+(BD_SB?'':' disabled')+'><span>Sin hoja: solo en la base de datos'
       +'<small>'+(BD_SB?'Lo nuevo: no se le copia ninguna hoja. Su rutina se la montas con el editor de mesociclos, y la primera vez que entre la app le pedirá sus datos.'
-                       :'Hace falta estar trabajando con la base de datos. Ahora mismo la app va contra Google Sheets.')+'</small></span></div>'
+                       :'')+'</small></span></div>'
     +'<div><button class="go2" id="gaOk">Dar de alta</button></div></div>'
     +'<div class="card gcard" id="geBox" style="border-color:#4e6318"><div class="lab" style="color:var(--acc)">Enlace de alta</div>'
     +'<div class="msg" style="margin:0 0 10px">Un enlace fijo para todos. Quien lo abre entra con su Google, se le crea la cuenta y rellena sus datos. '
       +'Queda <b>pendiente</b> (en pausa) hasta que lo actives desde su ficha.</div>'
     +(BD_SB?'<div id="geR" class="msg" style="margin:0">Cargando el enlace…</div>'
-      :'<div class="msg bad" style="margin:0">Hace falta estar trabajando con la base de datos.</div>')+'</div>'
+      :'')+'</div>'
     +'<div class="card gcard"><div class="lab">Invitar con un enlace</div>'
     +'<div class="msg" style="margin:0 0 10px">Le mandas el enlace y se crea la cuenta solo al entrar con su Google. '
       +'Un solo uso, y caduca. El enlace se enseña <b>una vez</b>: si se pierde, haz otra.</div>'
@@ -4112,7 +4142,7 @@ function pintaUsuarios(){
         +'<option value="entreno">Solo entreno</option><option value="dieta">Solo dieta</option></select></div></div>'
       +'<div><label>Caduca en (días)</label><input id="giDias" inputmode="numeric" value="14"></div>'
       +'<div><button class="go2" id="giOk">Crear invitación</button></div>')
-      :'<div class="msg bad" style="margin:0">Hace falta estar trabajando con la base de datos.</div>')
+      :'')
     +'<div id="giR"></div><div id="giL" class="msg" style="margin-top:10px">Cargando invitaciones…</div></div>'
     +'<div class="gmsg">Se crea una hoja de cálculo nueva en tu Drive, copia de la plantilla pero sin series ni fechas. Con «Entreno» llega sin dieta; con «Dieta», sin días de entrenamiento. La persona entra en la app con «Continuar con Google» y solo ve lo suyo. Tarda alrededor de medio minuto.</div></div>'
     +'<div class="gley">Las fichas y las notas privadas se guardan en tu libro central'
@@ -4667,17 +4697,19 @@ function dnPieComida(c,ci){
     // El pautado de cada comida se puede escribir a mano, en kcal o en gramos:
     // por detrás se guarda como % del día, que es lo que vive en la base.
     const inp=(k,v,cl)=>'<span class="dnoi '+cl+'"><input type="text" inputmode="decimal" maxlength="6"'
-      +' data-dno="'+ci+'|'+k+'" value="'+String(dnR1(v)).replace('.',',')+'"></span>';
+      +' data-dno="'+ci+'|'+k+'" value="'+(k==='k'?String(Math.round(v)):String(dnR1(v)).replace('.',','))+'"></span>';
     h+=fila('obj','Pautado <small>manda esto</small>','<span class="dnm dnoe">'+inp('k',ob.k,'kc')+inp('p',ob.p,'mp')
       +inp('hc',ob.hc,'mh')+inp('g',ob.g,'mg')+'</span>');
     const d=(v,ob2,ex,dec)=>{ const x=v-ob2, cl=Math.abs(x)<(ex||1)?'fok':(x>0?'fpasa':'ffalta');
       return '<span class="'+cl+'">'+(Math.abs(x)<(ex||1)?'±0':(x>0?'+':'−')+n1(Math.abs(x),dec))+'</span>'; };
     h+=fila('dif','Diferencia','<span class="dnm">'+d(t.k,ob.k,10,0)+d(t.p,ob.p,1,1)+d(t.hc,ob.hc,1,1)+d(t.g,ob.g,1,1)+'</span>')
-      +'<div class="dnpb">'
-      +'<button data-dnpau="'+ci+'" title="Al revés: deja pautado lo que ahora mismo suman los alimentos de esta comida">Pautar lo que suma</button>'
+      // C1: las tres acciones en un solo menú por comida
+      +'<div class="dnpb"><span class="dnmenu dnder"><button data-menu="pie'+ci+'"'+(DN.menu==='pie'+ci?' class="on"':'')+'>Ajustar cantidades ▾</button>'
+      +(DN.menu==='pie'+ci?'<div class="dnmenuc">'
       +'<button data-dnaju="'+ci+'" title="Cambia las cantidades de los alimentos hasta que la comida sume lo pautado">Ajustar a lo pautado</button>'
+      +'<button data-dnpau="'+ci+'" title="Al revés: deja pautado lo que ahora mismo suman los alimentos de esta comida">Pautar lo que suma</button>'
       +'<button data-dnred="'+ci+'" title="Deja las cantidades en números cómodos de pesar: de 5 en 5, y medias unidades">Redondear cantidades</button>'
-      +'</div>';
+      +'</div>':'')+'</span></div>';
   } else h+=fila('obj','Pautado','<span class="dnm dnsinobj">pon su objetivo en la Ficha</span>');
   return h+'</div>';
 }
@@ -4958,7 +4990,7 @@ async function dietaNuevaAbre(F,pre){
   DN.d.comidas.forEach(c=>{ c.lineas.forEach(l=>l.alts.forEach(a=>{ a.txt=a.alim?a.alim.nombre:''; }));
     c.bloq=!!c.bloqueada; c.pct=(c.obj_prot!=null&&c.obj_hc!=null&&c.obj_grasa!=null)?{p:+c.obj_prot,hc:+c.obj_hc,g:+c.obj_grasa}:null; });
   if(DN.d.comidas.length) dnPctIni(DN.d.comidas);
-  $('sub').textContent='Dieta · '+F.nombre;
+  $('ttl').textContent=F.nombre; $('sub').textContent='Gestor · Dieta';
   $('gBody').innerHTML='<div class="msg">Leyendo el catálogo de alimentos…</div>';
   try{ DN.cat=await window.TRACKER_SB.dieta.catalogo(); }catch(e){ DN.msg=['bad','No he podido leer el catálogo: '+esc((e&&e.message)||e)]; }
   const g=await leeGasto({id:F.id},true); if(g){ DN.obj=g.objetivo||{}; DN.ficha=g.ficha||{}; }
@@ -5347,8 +5379,8 @@ function pintaDN(){
       +(c.bloq?'<span class="dnfij">fijada</span>':'')+'</span>'
       +(distintos?'<div class="dnog" id="dnOg'+ci+'">'+dnObjTxt(c)+'</div>':'')
       +(DN.regRes&&DN.regRes[ci]?'<div class="dnseg">'+DN.regRes[ci]+'</div>':'')+'</div>'+dnCplHtml(ci)
-      +'<div class="dnhead"><span></span><span>Día</span><span>Alimento</span><span>Cantidad</span>'
-      +'<span class="dnm"><span class="kc">kcal</span><span class="mp">P</span><span class="mh">HC</span><span class="mg">G</span></span><span></span></div>';
+      +(ci===0?'<div class="dnhead"><span></span><span>Día</span><span>Alimento</span><span>Cantidad</span>'
+      +'<span class="dnm"><span class="kc">kcal</span><span class="mp">P</span><span class="mh">HC</span><span class="mg">G</span></span><span></span></div>':'');
     c.lineas.forEach((l,li)=>{ const abierta=l.alts.length<2||!!(DN.abre&&DN.abre[ci+'|'+li]);
       l.alts.forEach((a,ai)=>{ if(ai&&!abierta) return; const k=ci+'|'+li+'|'+ai, nuevo=a.txt&&!a.alim;
       der+='<div class="dnl'+(ai?' alt':'')+(a.auto?' auto':'')+'"'+(ai?'':' data-dnrow="'+ci+'|'+li+'"')+'>'
@@ -5527,6 +5559,7 @@ function pintaDN(){
   /* Los botones y los campos del pie viven en un trozo que se repinta solo al
      teclear, así que hay que poder volver a atarlos cada vez. */
   DN.ataPie=()=>{
+    Q('.dnpie [data-menu]').forEach(x=>x.onclick=e=>{ e.stopPropagation(); DN.menu=DN.menu===x.dataset.menu?null:x.dataset.menu; pintaDN(); });
     /* El camino inverso: lo que ahora suman los alimentos pasa a ser el pautado
        de esa comida; queda fijada y las demás se reparten el resto del día. */
     Q('[data-dnpau]').forEach(x=>x.onclick=()=>{
@@ -5654,7 +5687,7 @@ async function dietaAbre(F){
   // Quien está en la base y no tiene dieta en su hoja usa el editor nuevo
   DN=null; const TD=window.TRACKER_SB;
   if(TD&&TD.dieta&&TD.activo&&TD.activo()&&!F.fijo&&(F.correos||[]).length){
-    $('sub').textContent='Dieta · '+F.nombre; $('gBody').innerHTML='<div class="msg">Leyendo su dieta…</div>';
+    $('ttl').textContent=F.nombre; $('sub').textContent='Gestor · Dieta'; $('gBody').innerHTML='<div class="msg">Leyendo su dieta…</div>';
     let pre=null; try{ pre=await TD.dieta.lee(F.id,F.correos); }catch(e){}
     if(pre&&pre.pid){
       if(pre.dieta||!F.hoja) return dietaNuevaAbre(F,pre);
@@ -5663,7 +5696,7 @@ async function dietaAbre(F){
     }
   }
   DZ={F:F,o:null,base:'',sucio:false,msg:null,modo:'entreno',conflicto:null};
-  $('sub').textContent='Dieta · '+F.nombre;
+  $('ttl').textContent=F.nombre; $('sub').textContent='Gestor · Dieta';
   $('gBody').innerHTML='<div class="msg">Leyendo su dieta…</div>';
   let r;
   try{ r=await api({action:'g_dieta_lee',perfil:F.id},60000); }
@@ -5940,22 +5973,22 @@ function pintaPanel(){
   const R=(panelDat||[]).slice().sort((a,b)=>((a.error?-1:orden[a.estado])-(b.error?-1:orden[b.estado]))||((b.hace||0)-(a.hace||0)));
   const EST={ok:['ok','Al día'],ojo:['ojo','Atención'],mal:['mal','Atrasado'],sinfecha:['ojo','Sin fechas'],nada:['nada','Sin empezar']};
   const fechaTxt=ts=>{ const d=new Date(ts); return d.getDate()+' '+MESES[d.getMonth()].toLowerCase(); };
-  let h='<div class="gscroll"><table class="gt gpan"><thead><tr><th>Persona</th><th>Estado</th><th>Última sesión</th><th>Microciclo en curso</th><th>Últimos 7 días</th><th>Adherencia · 4 semanas</th><th>Récords</th><th>Estancados</th></tr></thead><tbody>';
+  let h='<div class="gscroll"><table class="gt gpan"><thead><tr><th>Persona</th><th>Estado</th><th>Última sesión</th><th>Microciclo en curso</th><th>Últimos 7 días<small>sesiones</small></th><th>Adherencia · 4 semanas</th><th>Récords<small>en el microciclo en curso</small></th><th>Estancados<small>ejercicios</small></th></tr></thead><tbody>';
   R.forEach(r=>{
     if(r.error){ h+='<tr><td class="ej"><button class="lnk" data-pv="'+esc(r.p.id)+'">'+esc(r.p.name)+'</button></td><td colspan="7" class="bad">No se ha podido leer: '+esc(r.error)+'</td></tr>'; return; }
     const e=EST[r.estado];
     h+='<tr><td class="ej"><button class="lnk" data-pv="'+esc(r.p.id)+'">'+esc(r.p.name)+'</button><small>'+r.dias+(r.dias===1?' día':' días')+' de entreno'+(r.pausa?' · en pausa':'')+'</small></td>'
       +'<td><span class="pe pe-'+e[0]+'">'+e[1]+'</span></td>'
       +'<td>'+(r.ult===null?'—':'<b>'+(r.hace===0?'hoy':r.hace===1?'ayer':'hace '+r.hace+' días')+'</b><small>'+esc(r.ultDia)+' · '+fechaTxt(r.ult)+'</small>')+'</td>'
-      +'<td>'+(r.mic?'<b>Microciclo '+r.mic+'</b><small>'+r.hechosMic+' de '+r.dias+' días</small><div class="vb"><i style="width:'+Math.round(r.hechosMic/Math.max(1,r.dias)*100)+'%"></i></div>':'—')+'</td>'
-      +'<td>'+(r.ult===null?'—':'<b>'+r.ses7+'</b><small>sesiones</small>')+'</td>'
+      +'<td>'+(r.mic?'<b>Microciclo '+r.mic+'</b><small>'+r.hechosMic+' de '+r.dias+' días</small><div class="vb vb-'+e[0]+'"><i style="width:'+Math.round(r.hechosMic/Math.max(1,r.dias)*100)+'%"></i></div>':'—')+'</td>'
+      +'<td>'+(r.ult===null?'—':'<b>'+r.ses7+'</b>')+'</td>'
       +'<td>'+(r.adh===null||r.ult===null?'—':'<b class="'+(r.adh>=85?'up':r.adh>=60?'':'down')+'">'+r.adh+' %</b><small>'+r.ses28+' de ~'+r.toca28+' sesiones</small>')+'</td>'
-      +'<td>'+(r.mic?'<b>'+r.recs+'</b><small>en el microciclo '+r.mic+'</small>':'—')+'</td>'
-      +'<td>'+(r.mic?'<b class="'+(r.estanca?'down':'')+'">'+r.estanca+'</b><small>ejercicio'+(r.estanca===1?'':'s')+'</small>':'—')+'</td></tr>';
+      +'<td>'+(r.mic?'<b>'+r.recs+'</b>':'—')+'</td>'
+      +'<td>'+(r.mic?'<b class="'+(r.estanca?'down':'')+'">'+r.estanca+'</b>':'—')+'</td></tr>';
   });
-  h+='</tbody></table></div><div class="gley">Ordenado por quién necesita atención. «Al día»: ha entrenado en los últimos 2 días; «Atención»: hace 3–5; «Atrasado»: más de 5. '
+  h+='</tbody></table></div><details class="gleyd"><summary>Cómo se calcula</summary><div class="gley">Ordenado por quién necesita atención. «Al día»: ha entrenado en los últimos 2 días; «Atención»: hace 3–5; «Atrasado»: más de 5. '
     +'Las sesiones salen de la fecha que la app apunta junto a cada microciclo; lo escrito a mano sin fecha cuenta para el microciclo pero no para la adherencia. '
-    +'Lo que toca en 4 semanas se calcula con sus días de entreno y de descanso. Las personas con solo dieta no salen. Pulsa un nombre para ver su rutina.</div>'
+    +'Lo que toca en 4 semanas se calcula con sus días de entreno y de descanso. Las personas con solo dieta no salen. Pulsa un nombre para ver su rutina.</div></details>'
     +'<div class="gform" style="margin-bottom:18px"><div><button id="gPanRe">Volver a leer</button></div></div>';
   $('gBody').innerHTML=h;
   [...$('gBody').querySelectorAll('[data-pv]')].forEach(b=>b.onclick=()=>{ const p=gestLista.find(x=>x.id===b.dataset.pv); if(p){ gestDia=0; gestPersona(p,'resumen'); } });
@@ -6023,13 +6056,13 @@ function renderGest(){
     for(let n=1;n<=hasta;n++){ const v=ton[n]||0, dd=(v&&ta)?pct(v,ta):null;
       h+='<td>'+(v?numfmt(Math.round(v))+' kg'+(dd!==null?'<small class="'+marca(dd)+'">'+signo(dd)+'</small>':''):'—')+'</td>'; if(v) ta=v; }
     h+='</tr></tfoot></table></div>'
-      +'<div class="gley">Peso en verde o rojo: sube o baja frente al último microciclo hecho en el gimnasio habitual. ★ récord. Los microciclos hechos en otro gimnasio salen atenuados y no cuentan para comparar. Esta vista es de solo lectura.</div>';
+      +'<details class="gleyd"><summary>Cómo se calcula</summary><div class="gley">Peso en verde o rojo: sube o baja frente al último microciclo hecho en el gimnasio habitual. ★ récord. Los microciclos hechos en otro gimnasio salen atenuados y no cuentan para comparar. Esta vista es de solo lectura.</div></details>';
   } else if(gestModo==='vol'){
     h=gestVolumen(D);
   } else {
     h=estancoCard(D)+'<div class="ggrid">'+d.ex.map(e=>evoEjercicio(e,d)).join('')+'</div>'
-      +'<div class="gley">1RM estimado de la mejor serie de cada microciclo: carga × (1 + (reps + RIR) / 30), con FALLO, RP y DS como RIR 0. '
-      +'Una línea por variante (las marcadas «cambio: …» en AJUSTE). Puntos huecos: otro gimnasio o descarga («descarga» en AJUSTE); se ven pero no cuentan para la línea ni para el cambio.</div>';
+      +'<details class="gleyd"><summary>Cómo se calcula</summary><div class="gley">1RM estimado de la mejor serie de cada microciclo: carga × (1 + (reps + RIR) / 30), con FALLO, RP y DS como RIR 0. '
+      +'Una línea por variante (las marcadas «cambio: …» en AJUSTE). Puntos huecos: otro gimnasio o descarga («descarga» en AJUSTE); se ven pero no cuentan para la línea ni para el cambio.</div></details>';
   }
   if(gestTab==='progreso') h='<div class="gseg gprog">'+[['graf','Gráficas'],['vol','Volumen']].map(x=>'<button class="'+(gestModo===x[0]?'on':'')+'" data-gm="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+h;
   if(!gestFresco) h='<div class="gmsg bad" style="margin:8px 2px 4px"><b>Copia guardada en este ordenador</b>: no he podido leer su hoja ahora ('+esc(refrescoErr||'sin respuesta')+'). Puede estar desactualizada. Si dice «código incorrecto», vuelve a entrar desde la pantalla inicial («Sesión iniciada · cambiar»).</div>'+h;
@@ -6136,18 +6169,18 @@ function gestVolumen(D){
   const grupos=Object.keys(G).sort((a,b)=>{ const t=k=>mic.reduce((s,n)=>s+((G[k][n]||{}).ef||0),0); return t(b)-t(a); });
   const maxEf=Math.max.apply(null,[1].concat([].concat.apply([],grupos.map(g=>mic.map(n=>(G[g][n]||{}).ef||0)))));
   const fmtT=t=>t>=1000?numfmt(Math.round(t/100)/10)+' t':numfmt(Math.round(t))+' kg';
-  let h='<div class="gscroll"><table class="gt gvol"><thead><tr><th>Grupo</th>'+mic.map(n=>'<th>Microciclo '+n+'</th>').join('')+'<th>Cambio</th></tr></thead><tbody>';
+  let h='<div class="gscroll"><table class="gt gvol"><thead><tr><th>Grupo</th>'+mic.map(n=>'<th>Microciclo '+n+'<small>efectivas · hechas · tonelaje</small></th>').join('')+'<th class="gcmb">Cambio</th></tr></thead><tbody>';
   const tot={};
   grupos.forEach(g=>{
     const fila=mic.map(n=>{ const x=G[g][n]||{ef:0,se:0,ton:0}; const t=(tot[n]=tot[n]||{ef:0,se:0,ton:0}); t.ef+=x.ef; t.se+=x.se; t.ton+=x.ton;
-      return '<td class="v"><div class="vb"><i style="width:'+(x.ef/maxEf*100).toFixed(0)+'%"></i></div><b>'+x.ef+'</b><small>de '+x.se+' · '+fmtT(x.ton)+'</small></td>'; });
+      return '<td class="v"><div class="vb"><i style="width:'+(x.ef/maxEf*100).toFixed(0)+'%"></i></div><b>'+x.ef+'</b><small>'+x.se+' · '+fmtT(x.ton)+'</small></td>'; });
     const a=G[g][mic[mic.length-1]], b=mic.length>1?G[g][mic[mic.length-2]]:null;
     const dd=(a&&b&&b.ef)?pct(a.ef,b.ef):null;
-    h+='<tr><td class="ej">'+esc(g)+'</td>'+fila.join('')+'<td class="'+marca(dd)+'">'+(dd===null?'—':signo(dd))+'</td></tr>';
+    h+='<tr><td class="ej">'+esc(g)+'</td>'+fila.join('')+'<td class="gcmb '+marca(dd)+'">'+(dd===null?'—':Math.round(dd)===0?'<span class="dim">0 %</span>':signo(dd))+'</td></tr>';
   });
-  h+='</tbody><tfoot><tr><td>Total</td>'+mic.map(n=>'<td>'+tot[n].ef+'<small>de '+tot[n].se+' · '+fmtT(tot[n].ton)+'</small></td>').join('')+'<td></td></tr></tfoot></table></div>'
-    +'<div class="gley">Series efectivas (RIR ≤ 3, o FALLO, RP o DS) de cada grupo en cada microciclo, sumando todos los días; «de N» son todas las series hechas y el tonelaje es carga × reps. '
-    +'La barra compara con el máximo de la tabla. «Cambio»: series efectivas del último microciclo frente al anterior. Cuentan todas las sesiones, también en otro gimnasio.</div>';
+  h+='</tbody><tfoot><tr><td>Total</td>'+mic.map(n=>'<td>'+tot[n].ef+'<small>'+tot[n].se+' · '+fmtT(tot[n].ton)+'</small></td>').join('')+'<td></td></tr></tfoot></table></div>'
+    +'<details class="gleyd"><summary>Cómo se calcula</summary><div class="gley">Series efectivas (RIR ≤ 3, o FALLO, RP o DS) de cada grupo en cada microciclo, sumando todos los días; el número pequeño son todas las series hechas y el tonelaje es carga × reps. '
+    +'La barra compara con el máximo de la tabla. «Cambio»: series efectivas del último microciclo frente al anterior. Cuentan todas las sesiones, también en otro gimnasio.</div></details>';
   return h;
 }
 function salProg(){ $('vProg').classList.add('hide'); $('bPick').click(); }
@@ -6612,35 +6645,43 @@ const esCardio=n=>/^cardio$/i.test(String(n||'').trim());
 const dietMem={};
 /* Cardio hecho en la sesión: se marca qué se hizo y queda en la cabecera del
    microciclo de ese día, en la casilla junto a la fecha («Cardio: Cinta»). */
-const CARDIOS=[['Cinta','Cinta'],['Paseo','Paseo'],['Bici','Bici'],['Elíptica','Elíptica'],
-  ['Escaleras','Super escaleras de la muerte destructoras de piernas']];
+const CARDIOS=[['Cinta','Cinta'],['Caminar','Caminar'],['Correr','Correr'],['Bici','Bici'],['Elíptica','Elíptica'],
+  ['Stairmaster','Stairmaster']];
 /* El cardio va en la segunda línea de la celda de la fecha del microciclo:
    esa celda está combinada con las dos siguientes en las hojas. */
 const cabFecha=()=>String((((S&&S.rows)||[])[0]||[])[S&&S.L?S.cc+1:-1]||'');
-function cardioHecho(){
+/* Lo guardado en el microciclo: «Bici + Cinta · 25 min» → tipos y minutos */
+function cardioLee(){
   const t=(cabFecha().split('\n')[1]||'').trim(), m=t.match(/^cardio\s*:\s*(.*)$/i);
-  return m?m[1].split(/\s*\+\s*/).map(x=>x.trim()).filter(Boolean):[];
+  if(!m) return {tipos:[],min:''};
+  let min=''; const partes=m[1].split(/\s*·\s*/).filter(x=>{ const z=x.match(/^(\d+(?:[.,]\d+)?)\s*min/i); if(z){ min=z[1].replace(',','.'); return false; } return true; });
+  // «Paseo» pasó a llamarse «Caminar»: lo guardado antes se lee con el nombre nuevo
+  return {tipos:partes.join(' + ').split(/\s*\+\s*/).map(x=>x.trim()).filter(Boolean).map(x=>/^paseo$/i.test(x)?'Caminar':/^escaleras$/i.test(x)?'Stairmaster':x),min:min};
 }
+function cardioHecho(){ return cardioLee().tipos; }
 let cardioRx=[];
 /* Marcar es solo marcar: hasta que no se pulsa «Guardar cardio» no se
-   escribe nada. Así se pueden elegir varios de una vez y rectificar. */
-let cardioK='', cardioSel=[];
+   escribe nada. Así se pueden elegir varios de una vez y rectificar.
+   Los minutos hechos se apuntan a mano y se guardan con lo marcado. */
+let cardioK='', cardioSel=[], cardioMin='';
 const cardioIgual=(a,b)=>a.map(x=>x.toLowerCase()).sort().join('|')===b.map(x=>x.toLowerCase()).sort().join('|');
+const cardioNumMin=v=>{ const n=parseFloat(String(v||'').replace(',','.')); return n>0?String(Math.round(n)):''; };
 function pintaCardioBox(){
   const box=$('cardioBox'); if(!box) return;
   if(!S||!S.L){ box.innerHTML=''; cardioK=''; return; }
-  const hecho=cardioHecho(), k=S.day+'|'+S.roll;
-  if(cardioK!==k){ cardioK=k; cardioSel=hecho.slice(); }
+  const G=cardioLee(), hecho=G.tipos, k=S.day+'|'+S.roll;
+  if(cardioK!==k){ cardioK=k; cardioSel=hecho.slice(); cardioMin=G.min?cardioNumMin(G.min):''; }
   const on=v=>cardioSel.some(x=>x.toLowerCase()===v.toLowerCase());
-  const pend=!cardioIgual(cardioSel,hecho);
+  const pend=!cardioIgual(cardioSel,hecho)||cardioNumMin(cardioMin)!==cardioNumMin(G.min);
+  const algo=cardioSel.length||cardioNumMin(cardioMin), guardado=hecho.length||G.min;
   box.innerHTML='<div class="gband">Cardio</div><div class="card cardio">'
     +cardioRx.map(t=>'<div>'+esc(t)+'</div>').join('')
-    +crHtml()
-    +'<div class="cdk"><div class="lab">'+(hecho.length?'Hecho en este microciclo':'¿Has hecho cardio? Márcalo')+'</div><div class="g2">'
-    +CARDIOS.map((c,i)=>'<button data-cd="'+i+'" class="'+(on(c[0])?'on':'')+(i===CARDIOS.length-1?' ancho':'')+'">'+(on(c[0])?'✓ ':'')+esc(c[1])+'</button>').join('')
-    +'</div><button class="go cgd" id="bCardio"'+(pend?'':' disabled')+'>'
-    +(pend?(cardioSel.length?'Guardar cardio':'Guardar: sin cardio'):(hecho.length?'Cardio guardado ✓':'Sin cardio marcado'))+'</button>'
-    +'<div class="cn">'+(pend?'Marca los que hayas hecho y pulsa Guardar.'
+    +'<div class="cdk"><div class="lab">'+(guardado?'Hecho en este microciclo':'¿Has hecho cardio? Márcalo')+'</div><div class="g2">'
+    +CARDIOS.map((c,i)=>'<button data-cd="'+i+'" class="'+(on(c[0])?'on':'')+(CARDIOS.length%2&&i===CARDIOS.length-1?' ancho':'')+'">'+(on(c[0])?'✓ ':'')+esc(c[1])+'</button>').join('')
+    +'</div><label class="cmin"><span>Minutos de cardio</span><input id="cdMin" type="text" inputmode="numeric" maxlength="3" placeholder="0" value="'+esc(cardioMin)+'"><small>min</small></label>'
+    +'<button class="go cgd" id="bCardio"'+(pend?'':' disabled')+'>'
+    +(pend?(algo?'Guardar cardio':'Guardar: sin cardio'):(guardado?'Cardio guardado ✓':'Sin cardio marcado'))+'</button>'
+    +'<div class="cn">'+(pend?'Marca lo que hayas hecho, apunta los minutos y pulsa Guardar.'
                              :'Toca uno para marcarlo o quitarlo. Puedes marcar más de uno.')+'</div>'
     +'</div></div>';
   [...box.querySelectorAll('[data-cd]')].forEach(b=>b.onclick=()=>{
@@ -6650,44 +6691,15 @@ function pintaCardioBox(){
     if(navigator.vibrate) navigator.vibrate(8);
     pintaCardioBox();
   });
-  const g=$('bCardio'); if(g) g.onclick=()=>{ if(!cardioIgual(cardioSel,cardioHecho())) ponCardio(cardioSel.join(' + ')); };
-  crEnlaza();
+  const mi=$('cdMin'); if(mi){ mi.oninput=()=>{ cardioMin=mi.value.replace(/[^\d]/g,'').slice(0,3);
+      const G2=cardioLee(), p2=!cardioIgual(cardioSel,G2.tipos)||cardioNumMin(cardioMin)!==cardioNumMin(G2.min), bc=$('bCardio');
+      if(bc){ bc.disabled=!p2; bc.textContent=p2?((cardioSel.length||cardioNumMin(cardioMin))?'Guardar cardio':'Guardar: sin cardio'):'Cardio guardado ✓'; } };
+    mi.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); mi.blur(); const bc=$('bCardio'); if(bc&&!bc.disabled) bc.click(); } }; }
+  const g=$('bCardio'); if(g) g.onclick=()=>{
+    const m=cardioNumMin(cardioMin), v=cardioSel.join(' + ')+(m?(cardioSel.length?' · ':'')+m+' min':'');
+    const G3=cardioLee(); if(!cardioIgual(cardioSel,G3.tipos)||m!==cardioNumMin(G3.min)) ponCardio(v); };
 }
-/* Cronómetro del cardio: cuenta hacia arriba y avisa (pitido y vibración) al llegar
-   a los minutos pautados («25 minutos» en la pauta). Se guarda la hora de inicio,
-   así sigue contando aunque bloquees el móvil o salgas de la pantalla. */
-const CRK='tracker.cardioT.v1';
-let crTick=null;
-const crLee=()=>{ try{ return JSON.parse(localStorage.getItem(CRK)||'null')||{acc:0,ini:0,aviso:false}; }catch(e){ return {acc:0,ini:0,aviso:false}; } };
-const crPon=o=>{ try{ localStorage.setItem(CRK,JSON.stringify(o)); }catch(e){} };
-const crSeg=o=>Math.floor((o.acc+(o.ini?Date.now()-o.ini:0))/1000);
-function crObj(){ for(const t of cardioRx){ const m=String(t).match(/(\d+)\s*(?:min|')/i); if(m) return +m[1]; } return 0; }
-const crFmt=sg=>{ const h=Math.floor(sg/3600), m=Math.floor(sg/60)%60, x=sg%60; return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0'); };
-function crHtml(){
-  const o=crLee(), sg=crSeg(o), ob=crObj(), va=!!o.ini;
-  return '<div class="crono'+(va?' va':'')+(ob&&sg>=ob*60?' ok':'')+'"><div class="crt" id="crT">'+crFmt(sg)+'</div>'
-    +'<div class="cro" id="crO">'+(ob?(sg>=ob*60?'¡'+ob+' min hechos!':'objetivo '+ob+' min · faltan '+crFmt(Math.max(0,ob*60-sg))):'cronómetro')+'</div>'
-    +(ob?'<div class="crb"><i id="crB" style="width:'+Math.min(100,sg/(ob*60)*100).toFixed(1)+'%"></i></div>':'')
-    +'<div class="crk"><button class="go" id="crGo">'+(va?'Pausar':sg?'Seguir':'Empezar')+'</button>'
-    +(sg||va?'<button id="crRe">Poner a cero</button>':'')+'</div></div>';
-}
-function crRefresca(){
-  const o=crLee(), sg=crSeg(o), ob=crObj(), t=$('crT');
-  if(!t){ clearInterval(crTick); crTick=null; return; }
-  t.textContent=crFmt(sg);
-  const oo=$('crO'); if(oo) oo.textContent=ob?(sg>=ob*60?'¡'+ob+' min hechos!':'objetivo '+ob+' min · faltan '+crFmt(Math.max(0,ob*60-sg))):'cronómetro';
-  const bb=$('crB'); if(bb) bb.style.width=Math.min(100,sg/(ob*60)*100).toFixed(1)+'%';
-  if(ob&&sg>=ob*60&&!o.aviso&&!document.hidden){ o.aviso=true; crPon(o); try{ beep(3); }catch(e){} if(navigator.vibrate) navigator.vibrate([300,150,300]); const c=t.closest('.crono'); if(c) c.classList.add('ok'); }
-}
-function crEnlaza(){
-  const o=crLee();
-  clearInterval(crTick); crTick=null;
-  if(o.ini&&$('crT')){ crTick=setInterval(crRefresca,1000); pideWL(); }
-  const go=$('crGo'); if(go) go.onclick=()=>{ const o=crLee();
-    if(o.ini){ o.acc+=Date.now()-o.ini; o.ini=0; } else { o.ini=Date.now(); try{ ctxAudio(); }catch(e){} }
-    crPon(o); if(navigator.vibrate) navigator.vibrate(10); pintaCardioBox(); };
-  const re=$('crRe'); if(re) re.onclick=()=>{ crPon({acc:0,ini:0,aviso:false}); pintaCardioBox(); };
-}
+
 function ponCardio(valor){
   if(!S||!S.L) return;
   const sinFecha=!gymDe(cabFecha()).f;
@@ -7403,6 +7415,7 @@ function pintaSesHome(v){
 function pintaHome(){
   const v=$('vHome'); if(!v) return;
   [...v.querySelectorAll('.homebtn,.homevol,.homeses')].forEach(e=>e.remove());
+  if(!v.classList.contains('hide')){ const bk=$('back'); if(bk) bk.classList.add('hide'); }   // en el inicio no hay a dónde volver
   const eligiendo=gestPuede()&&homeElegido!=='tracker';
   v.classList.toggle('dos',eligiendo);
   document.body.classList.toggle('elige',eligiendo);
