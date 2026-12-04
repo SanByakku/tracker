@@ -513,6 +513,34 @@
     finally { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {}; try { localStorage.removeItem(MAPK); localStorage.removeItem(PERFK); } catch (e) {} }
   }
   /* El perfil que la app llama «id» es el del script; en la base tiene otro */
+  /* Respuesta del gestor al check de la semana (tabla checks, migración 041).
+     La semana se nombra por su lunes (aaaa-mm-dd). El gestor escribe; la persona solo lee la suya y la marca vista. */
+  var lunesDe = function (d) { var x = new Date((d || new Date()).getTime()); x.setHours(12, 0, 0, 0);
+    x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+    return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  var checks = {
+    lunes: lunesDe,
+    /* Lo que ya haya escrito el gestor esa semana */
+    lee: async function (idApp, lunes) {
+      var l = await rest('/rest/v1/checks?select=lunes,texto,cambios,creado_en,actualizado_en,visto_en&perfil_id=eq.' + (await pidDe(idApp)) + '&lunes=eq.' + lunes);
+      return (l && l[0]) || null;
+    },
+    /* Las últimas semanas, para el historial del gestor y de la persona */
+    historial: async function (idApp, n) {
+      return await rest('/rest/v1/checks?select=lunes,texto,cambios,creado_en,visto_en&perfil_id=eq.' + (await pidDe(idApp)) + '&order=lunes.desc&limit=' + (n || 12)) || [];
+    },
+    guarda: async function (idApp, lunes, texto, cambios) {
+      await rest('/rest/v1/checks?on_conflict=perfil_id,lunes', { method: 'POST',
+        body: [{ perfil_id: await pidDe(idApp), lunes: lunes, texto: texto || null, cambios: cambios || [], actualizado_en: new Date().toISOString(), visto_en: null }],
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
+    },
+    /* La última que le hayan escrito, para el aviso de su app */
+    mia: async function (idApp) {
+      var l = await rest('/rest/v1/checks?select=lunes,texto,cambios,creado_en,visto_en&perfil_id=eq.' + (await pidDe(idApp)) + '&order=lunes.desc&limit=1');
+      return (l && l[0]) || null;
+    },
+    visto: async function (lunes) { await rest('/rest/v1/rpc/check_visto', { method: 'POST', body: { p_lunes: lunes } }); }
+  };
   /* Registro de errores de la app y estado del sistema (comprobación diaria) */
   var errores = {
     pon: async function (idApp, e) {
@@ -906,6 +934,6 @@
       try { var p = String(ses.access_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
         return String((JSON.parse(decodeURIComponent(escape(atob(p)))) || {}).email || ''); } catch (e) { return ''; }
     },
-    consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, avisos: avisos, errores: errores, volumen: volumen, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+    checks: checks, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, avisos: avisos, errores: errores, volumen: volumen, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
