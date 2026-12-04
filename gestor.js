@@ -1,4 +1,4 @@
-/* Gestor de TRACKER XLIV (BUILD 109). Se carga solo al entrar en el gestor. */
+/* Gestor de TRACKER XLIV (BUILD 110). Se carga solo al entrar en el gestor. */
 async function cargaGestAvisos(){
   const T=window.TRACKER_SB; if(!T||!T.avisos||!(T.activo&&T.activo())) return;
   try{ gestAvisos=await T.avisos.todos(); }catch(e){}
@@ -170,7 +170,7 @@ async function gestPersona(p,tab){
   gestP=p; gestPid=p.id; gestFicha=p.id;
   gestBarra();
   if(gestTab!=='entreno'&&gestTab!=='progreso') $('gDias').innerHTML='';
-  if(gestTab==='ficha'){ gestVista='persona'; pintaUsuarios2Ficha(); fichaRejilla(); pintaGasto(p); pintaCuestionario(p); pintaHistorial(p); return; }
+  if(gestTab==='ficha'){ gestVista='persona'; pintaUsuarios2Ficha(); fichaRejilla(); fichaPC(p); pintaGasto(p); pintaHistorial(p); return; }
   if(gestTab==='dieta'){ const F=fichaDe(p.id); if(F){ dietaAbre(F); } else goDieta('gest',p); return; }
   if(gestTab==='resumen'){ pintaResumen(p); pintaCuestionario(p); return; }
   if(gestTab==='semana'){ pintaSemana(p); return; }
@@ -302,6 +302,60 @@ function fichaRejilla(){
   const cuenta=()=>{ const n=['gfA','gfB','gfC'].filter(i=>{ const e=$(i); return e&&e.children.length; }).length; g.dataset.n=n; };
   cuenta(); try{ new MutationObserver(cuenta).observe(g,{childList:true,subtree:true}); }catch(e){}
 }
+function fichaPC(p){
+  const g=$('gfGrid'), F=fichaDe(p.id); if(!g||!F||$('gfHead')) return;
+  const ini=String(F.nombre||p.name||'?').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x.charAt(0).toUpperCase()).join('');
+  const dck=$('gfDck')&&$('gfDck').value, est=F.estado||'activo';
+  const head=document.createElement('div'); head.id='gfHead'; head.className='card gfhead';
+  head.innerHTML='<span class="av">'+esc(ini)+'</span><div class="tx"><b>'+esc(F.nombre||p.name)+'</b><span id="gfHeadSub" class="d">'+esc(F.objetivo||'')+'</span></div><span class="sp"></span>'
+    +'<span class="chip '+(est==='activo'?'ok':est==='pausa'?'avi':'bad')+'">'+esc((EST.find(x=>x[0]===est)||['',est])[1])+'</span>'
+    +'<span class="chip">'+esc((SRV.find(x=>x[0]===F.servicio)||['', 'Completo'])[1])+'</span>'
+    +(F.inicio?'<span class="d">Desde '+esc(F.inicio)+'</span>':'')
+    +'<span class="d'+(dck?'':' avi')+'" id="gfHeadDck">'+(dck?'Check los '+DIAS_SEM[+dck]:'Sin día de check')+'</span>';
+  const bar=document.createElement('div'); bar.id='gfSave'; bar.className='resave';
+  bar.innerHTML='<div class="t" id="gfSaveT">Sin cambios</div><div class="b"><button id="gfSaveNo" disabled>Descartar</button><button id="gfSaveOk" class="pri" disabled>Guardar ficha</button></div>';
+  g.parentNode.insertBefore(bar,g); g.parentNode.insertBefore(head,g);
+  // día de check: L M X J V S D
+  const sel=$('gfDck');
+  if(sel){ const w=document.createElement('div'); w.className='gfdck';
+    w.innerHTML=['L','M','X','J','V','S','D'].map((x,i)=>'<button type="button" data-dck="'+(i+1)+'"'+(sel.value===String(i+1)?' class="on"':'')+' aria-label="'+DIAS_SEM[i+1]+'">'+x+'</button>').join('');
+    sel.style.display='none'; sel.parentNode.appendChild(w); sel.parentNode.style.gridColumn='span 2';
+    w.querySelectorAll('[data-dck]').forEach(b=>b.onclick=()=>{ const v=sel.value===b.dataset.dck?'':b.dataset.dck; sel.value=v;
+      w.querySelectorAll('[data-dck]').forEach(x=>x.classList.toggle('on',x.dataset.dck===v)); sel.dispatchEvent(new Event('change',{bubbles:true})); }); }
+  // abajo: entreno y dieta, hoja, datos y privacidad
+  const foot=document.createElement('div'); foot.id='gfFoot'; foot.className='gffoot';
+  foot.innerHTML='<div class="card"><div class="lab">Entreno y dieta</div><div class="gform" id="gfFootA"></div><div class="gmsg" id="gfFootAm"></div></div>'
+    +'<div class="card"><div class="lab">Hoja de cálculo</div><div id="gfFootB"></div></div>'
+    +'<div class="card gfpriv2"><div class="lab">Datos y privacidad</div><div id="gfFootC"></div></div>';
+  g.parentNode.insertBefore(foot,g.nextSibling);
+  const A=$('gfFootA'); ['gfChk','gfAct','gfMeso','gfMesoEd','gfDieta'].forEach(id=>{ const b=$(id); if(b&&b.parentNode) A.appendChild(b.parentNode); });
+  if(F.servicio!=='dieta'){ const d=document.createElement('div'); d.innerHTML='<button id="gfRut">Editar rutina</button>'; A.insertBefore(d,A.firstChild);
+    $('gfRut').onclick=async()=>{ await gestPersona(p,'entreno'); const T=window.TRACKER_SB; let ok=reCan[p.id];
+      if(ok==null&&T&&T.rutina) ok=reCan[p.id]=!!(await T.rutina.puede(p.id).catch(()=>false)); if(ok&&gestP&&gestP.id===p.id) reAbre(gestP); }; }
+  ['gfChkR','gfPlanes'].forEach(id=>{ const m=$(id); if(m) $('gfFootAm').parentNode.appendChild(m); });
+  const com=$('gfCom'); if(com&&com.closest('.chk')){ const c=com.closest('.chk'); c.style.gridColumn=''; $('gfFootB').appendChild(c); }
+  else $('gfFootB').innerHTML='<div class="d">Sin hoja que compartir: sus datos viven en la base.</div>';
+  const pv=$('gfPriv'); if(pv) $('gfFootC').appendChild(pv); else foot.querySelector('.gfpriv2').remove();
+  const ok=$('gfOk'); if(ok&&ok.parentNode) ok.parentNode.style.display='none';
+  // cambios: la barra se enciende; guardar pulsa los botones de siempre
+  const sucio={ficha:false,gasto:false}, pinta=()=>{ const n=(sucio.ficha?1:0)+(sucio.gasto?1:0);
+    bar.classList.toggle('on',n>0); $('gfSaveT').textContent=n?'Cambios sin guardar'+(n===2?' · ficha y objetivo':sucio.gasto?' · datos y objetivo':' · ficha'):'Sin cambios';
+    $('gfSaveOk').disabled=!n; $('gfSaveNo').disabled=!n; };
+  const marca=e=>{ const t=e.target; if(!t||!t.closest) return; if(t.closest('#gFicha')) sucio.ficha=true; else if(t.closest('#gGasto')) sucio.gasto=true; else return; pinta(); };
+  g.addEventListener('input',marca); g.addEventListener('change',marca);
+  $('gfSaveNo').onclick=()=>gestPersona(p,'ficha');
+  $('gfSaveOk').onclick=async()=>{ const b=$('gfSaveOk'); b.disabled=true; $('gfSaveT').textContent='Guardando…';
+    if(sucio.gasto&&$('ggOk')){ await $('ggOk').onclick(); sucio.gasto=false; }
+    if(sucio.ficha&&$('gfOk')){ sucio.ficha=false; $('gfOk').click(); return; }
+    pinta(); };
+}
+function fichaHeadSub(d,r){
+  if($('gfSave')&&$('ggOk')) $('ggOk').parentNode.style.display='none';
+  const s=$('gfHeadSub'); if(!s||!d) return;
+  const edad=d.nacimiento?Math.floor((Date.now()-new Date(d.nacimiento+'T12:00'))/31557600000):null;
+  const f=(r&&r.ficha)||{};
+  s.textContent=[d.sexo==='m'||/^m/i.test(d.sexo)?'Mujer':d.sexo?'Hombre':'', edad?edad+' años':'', d.altura?n1(d.altura)+' cm':'', d.kg?n1(d.kg,1)+' kg':'', f.fase||'', f.experiencia||''].filter(Boolean).join(' · ');
+}
 async function pintaGasto(p){
   const id='gGasto'; let caja=$(id);
   if(!caja){ caja=document.createElement('div'); caja.className='card gcard'; caja.id=id; ($('gfB')||$('gBody')).appendChild(caja); }
@@ -345,7 +399,7 @@ async function pintaGasto(p){
         +'<div class="ggaviso" id="ggAv_'+t+'"></div></div>'; }).join('')
     +'</div>'
     +'<div class="gform" style="margin-top:12px"><div><button class="go2" id="ggOk">Guardar datos y objetivo</button></div><div><span id="ggMsg" class="msg"></span></div></div>';
-  caja.innerHTML=h;
+  caja.innerHTML=h; fichaHeadSub(d,r);
   // En la Ficha, el desglose del gasto se va a la primera columna, debajo de
   // la ficha, que es donde sobra sitio: así todo entra sin arrastrar.
   if($('gfA')&&$('ggRes')){
@@ -1446,6 +1500,8 @@ function dnRefresca(){
     DNM.forEach(m=>{ const x=document.querySelector('[data-dnp="'+ci+'|'+m+'"]'); if(x&&document.activeElement!==x) x.value=String(dnR1(c.pct[m])).replace('.',','); }); });
   if(DN.ataPie) DN.ataPie();
   const b=$('dnSave'); if(b) b.textContent=DN.sucio?'Guardar':'Guardada';
+  const rp=$('dnRep'); if(rp) rp.innerHTML=dnRepHtml(); const av=$('dnAvs'); if(av) av.innerHTML=dnAvsHtml();
+  const bp=$('dnBarPc'); if(bp) bp.classList.toggle('sucio',!!DN.sucio);
   const e=$('dnEst'); if(e){ e.textContent=DN.sucio?'sin guardar':'guardada'; e.className='dnest'+(DN.sucio?' sucio':''); }
 }
 function dnAjHtml(){
@@ -1550,6 +1606,19 @@ function dnObjLinea(c){
     +(Math.abs(f)<25?'<b class="fok">cuadra</b>':f>0?'faltan <b class="kc">'+n1(f)+'</b> kcal':'te pasas <b class="kc" style="color:var(--bad)">'+n1(-f)+'</b> kcal')
     +' <small>('+fz(o.p-t.p,'mp','P')+' · '+fz(o.hc-t.hc,'mh','HC')+' · '+fz(o.g-t.g,'mg','G')+')</small>';
 }
+function dnRepHtml(){
+  const d=DN.d, dia=DN.barDia||'entreno', ts=d.comidas.map(c=>dnTotComida(c,dia).k), tot=ts.reduce((a,b)=>a+b,0)||1;
+  return '<div class="lab">Reparto por comida · '+(dia==='descanso'?'descanso':dia==='alto'?'día alto':'entreno')+'</div>'
+    +d.comidas.map((c,i)=>'<div class="dnrep"><span>C'+(i+1)+'</span><i><b style="width:'+Math.round(ts[i]/tot*100)+'%"></b></i><b>'+n1(ts[i])+'</b></div>').join('');
+}
+function dnAvsTodos(){
+  const d=DN.d, rep=[];
+  DNM.forEach(m=>{ const su=d.comidas.reduce((x,c)=>x+(+((c.pct||{})[m])||0),0);
+    if(Math.abs(su-100)>1) rep.push('Las comidas reparten el <b>'+Math.round(su)+' %</b> de '+(m==='p'?'la proteína':m==='hc'?'los hidratos':'la grasa')+' del día: '+(su<100?'falta por repartir':'te pasas')); });
+  return rep.concat(dnAvisos());
+}
+function dnAvsHtml(){ const t=dnAvsTodos(); if(!t.length) return '';
+  return '<div class="card dnavc"><div class="lab">'+t.length+(t.length===1?' aviso':' avisos')+'</div>'+t.map(x=>'<div>'+x+'</div>').join('')+'</div>'; }
 function dnResumen(){
   const d=DN.d, desc=dnHayDescanso(d)||d.comidas.some(c=>c.lineas.some(l=>l.dia==='entreno'));
   const dias=DN_DIAS().filter(x=>x[0]!=='descanso'||desc);
@@ -1713,19 +1782,20 @@ function pintaDN(){
   const dsel=(nm,ci,li,v)=>'<select class="dndia" tabindex="-1" data-dnd="'+ci+'|'+li+'">'+[['ambos','siempre'],['entreno','entreno'],['descanso','descanso'],['alto','día alto']].map(o=>'<option value="'+o[0]+'"'+(v===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
   const menu=(id,lab,items,cls)=>'<span class="dnmenu'+(cls?' '+cls:'')+'"><button data-menu="'+id+'"'+(DN.menu===id?' class="on"':'')+'>'+lab+'</button>'+(DN.menu===id?'<div class="dnmenuc">'+items+'</div>':'')+'</span>';
   const rige=d.desde?'rige desde el '+new Date(d.desde+'T12:00').toLocaleDateString('es-ES'):'rige hoy';
-  // ---- columna izquierda: gasto, barra de botones y paneles
-  let izq='<div class="card dntop"><div class="dntit"><span class="lab" style="margin:0">Dieta de '+esc(F.nombre)+'</span><span class="dnest'+(DN.sucio?' sucio':'')+'" id="dnEst">'+(DN.sucio?'sin guardar':'guardada')+'</span>'
-    +'<button class="dnayuda" title="Teclado: Tab pasa de alimento a cantidad y a la línea siguiente · Enter en la cantidad crea una línea · ↑ y ↓ en la cantidad suben o bajan 5 g (media unidad) · Supr en una línea vacía la borra · Ctrl+S guarda · Ctrl+D duplica la línea · Ctrl+Z deshace y Ctrl+Y rehace. Los totales cuentan la primera alternativa de cada línea." aria-label="Atajos de teclado">?</button></div>'
-    +'<div class="dnbar"><span class="dnsave"><button class="mzgo" id="dnSave">'+(DN.sucio?'Guardar':'Guardada')+'</button>'+menu('rige',esc(rige)+' ▾','<label>Rige desde <input type="date" id="dnDesde" value="'+esc(d.desde||'')+'" min="'+hoyIsoL()+'"></label><span class="gley" style="margin:0">Vacío = desde hoy. Con una fecha futura queda programada y la de ahora sigue hasta ese día.</span>')+'</span>'
+  // ---- barra de botones y paneles: en PC (ancho) van en la barra fija de arriba; en estrecho, en su tarjeta
+  const tbH='<div class="dnbar"><span class="dnsave"><button class="mzgo" id="dnSave">'+(DN.sucio?'Guardar':'Guardada')+'</button>'+menu('rige',esc(rige)+' ▾','<label>Rige desde <input type="date" id="dnDesde" value="'+esc(d.desde||'')+'" min="'+hoyIsoL()+'"></label><span class="gley" style="margin:0">Vacío = desde hoy. Con una fecha futura queda programada y la de ahora sigue hasta ese día.</span>')+'</span>'
     +'<button id="dnVer">Ver como la ve</button>'
     +menu('ed','Editar ▾','<button id="dnED">Copiar entreno → descanso</button><button id="dnAjB">Ajustar a X kcal</button><button id="dnCmpB">Entreno y descanso lado a lado</button>')
     +menu('bib','Biblioteca ▾','<button id="dnPlB">Plantillas de dieta</button><button id="dnCgB">Comidas guardadas</button><button id="dnEqB">Equivalencias</button><button id="dnCatB">Catálogo</button>')
     +menu('exp','Exportar ▾','<button id="dnPdf">PDF</button><button id="dnCompB">Lista de la compra</button><button id="dnTxt">Copiar como texto</button>')
-    +'<button id="dnVerB">Versiones</button></div>'
-    +(DN.msg?'<div class="gmsg '+DN.msg[0]+'">'+DN.msg[1]+'</div>':'')
+    +'<button id="dnVerB">Versiones</button></div>';
+  const panH=(DN.msg?'<div class="gmsg '+DN.msg[0]+'">'+DN.msg[1]+'</div>':'')
     +(DN.borr?'<div class="gmsg ok" style="margin:8px 0 0">He recuperado los cambios sin guardar que dejaste el '+esc(DN.borr)+'. <button id="dnBorrNo">Descartarlos</button></div>':'')
     +(DN.prog?'<div class="gmsg ok" style="margin:8px 0 0">Próxima dieta: desde el <b>'+new Date(DN.prog.vigente_desde).toLocaleDateString('es-ES')+'</b>. <button id="dnProgVer">Verla y editarla</button> <button id="dnProgNo">Cancelarla</button></div>':'')
-    +dnGuardaHtml()+dnAjHtml()+dnVersHtml()+(DN.pl&&DN.pl.tipo==='comida'?'':dnPlHtml())+dnCompHtml()+dnCatHtml()+dnEqHtml()+dnCmpHtml()+'</div>';
+    +dnGuardaHtml()+dnAjHtml()+dnVersHtml()+(DN.pl&&DN.pl.tipo==='comida'?'':dnPlHtml())+dnCompHtml()+dnCatHtml()+dnEqHtml()+dnCmpHtml();
+  let izq='<div class="card dntop"><div class="dntit"><span class="lab" style="margin:0">Dieta de '+esc(F.nombre)+'</span><span class="dnest'+(DN.sucio?' sucio':'')+'" id="dnEst">'+(DN.sucio?'sin guardar':'guardada')+'</span>'
+    +'<button class="dnayuda" title="Teclado: Tab pasa de alimento a cantidad y a la línea siguiente · Enter en la cantidad crea una línea · ↑ y ↓ en la cantidad suben o bajan 5 g (media unidad) · Supr en una línea vacía la borra · Ctrl+S guarda · Ctrl+D duplica la línea · Ctrl+Z deshace y Ctrl+Y rehace. Los totales cuentan la primera alternativa de cada línea." aria-label="Atajos de teclado">?</button></div>'
+    +tbH+panH+'</div>';
   // ---- columna derecha: resumen fijo, comidas, «+ Comida», instrucciones
   const res='<div class="dncnt" id="dnTot">'+dnResumen()+'</div>'; let der='';
   d.comidas.forEach((c,ci)=>{
@@ -1774,7 +1844,15 @@ function pintaDN(){
     +(DN.frases?menu('fr','Añadir frase ▾',dnFrasesHtml(),'dnder dnfrm'):'')+'</div>'
     +'<textarea id="dnNotas" rows="5" maxlength="4000" placeholder="Lo que tiene que saber: horarios, cómo pesar, equivalencias…">'+esc(d.notas||'')+'</textarea></div>';
   const ancho=window.innerWidth>=1400; DN.ancho=ancho;
-  let h=(ancho?'<div class="dn dnbarw">'+res+'</div><div class="mz dz dn ancho"><div class="dnizq">'+izq+instr+'</div><div class="dnderc">'+der+'</div></div>'
+  // PC: una barra fija con el resumen y los botones; paneles debajo; comidas en columnas; a la derecha reparto, avisos e instrucciones
+  const ayuda=izq.match(/<button class="dnayuda"[\s\S]*?<\/button>/), estH='<span class="dnest'+(DN.sucio?' sucio':'')+'" id="dnEst">'+(DN.sucio?'sin guardar':'guardada')+'</span>';
+  const insN=String(d.notas||'').split('\n').filter(x=>x.trim()).length;
+  const instrPc='<details class="card dninstr dnins2"'+(DN.insAb?' open':'')+' id="dnInsD"><summary><span class="lab" style="margin:0">Instrucciones · '+insN+(insN===1?' línea':' líneas')+'</span></summary>'
+    +'<div class="dntit" style="margin-top:8px"><span class="dnsp"></span>'+(DN.frases?menu('fr','Añadir frase ▾',dnFrasesHtml(),'dnder dnfrm'):'')+'</div>'
+    +'<textarea id="dnNotas" rows="8" maxlength="4000" placeholder="Lo que tiene que saber: horarios, cómo pesar, equivalencias…">'+esc(d.notas||'')+'</textarea></details>';
+  const lado='<div class="dnside"><div class="card" id="dnRep">'+dnRepHtml()+'</div><div id="dnAvs">'+dnAvsHtml()+'</div>'+instrPc+'</div>';
+  let h=(ancho?'<div class="dn dnbarw dnbarpc'+(DN.sucio?' sucio':'')+'" id="dnBarPc"><div class="dncnt" id="dnTot">'+dnResumen()+'</div><div class="dntb">'+estH+(ayuda?ayuda[0]:'')+tbH+'</div></div>'
+      +'<div class="mz dz dn ancho2">'+(panH?'<div class="dnpan">'+panH+'</div>':'')+'<div class="dnmain"><div class="dnderc">'+der+'</div>'+lado+'</div></div>'
     :'<div class="dn dnbarw">'+res+'</div><div class="mz dz dn">'+izq+der+instr+'</div>')
     +'<datalist id="dnCat">'+dnCatOrden().map(a=>'<option value="'+esc(a.nombre)+'">').join('')+'</datalist>';
   $('gBody').innerHTML=h;
@@ -1851,6 +1929,7 @@ function pintaDN(){
       DN.pl=null; abrePl(P.tipo); }); }
   if($('dnDesde')) $('dnDesde').onchange=()=>{ d.desde=$('dnDesde').value; re(); };
   const nt=$('dnNotas'); if(nt) nt.oninput=()=>{ d.notas=nt.value; toca(); dnRefresca(); };
+  const insD=$('dnInsD'); if(insD) insD.ontoggle=()=>{ DN.insAb=insD.open; };
   Q('[data-frp]').forEach(x=>x.onclick=()=>{ const t=DN.frases[+x.dataset.frp].texto; d.notas=(d.notas&&!/\n$/.test(d.notas)?d.notas+'\n':(d.notas||''))+t; re(); });
   Q('[data-frx]').forEach(x=>x.onclick=async()=>{ if(x.dataset.ok!=='1'){ x.dataset.ok='1'; x.textContent='¿Borrar?'; return; }
     try{ await window.TRACKER_SB.dieta.fraseQuita(DN.frases[+x.dataset.frx].id); DN.frases.splice(+x.dataset.frx,1); }catch(e){} pintaDN(); });
@@ -2306,6 +2385,8 @@ function gestCel(d,e,s,n,antes){
 function renderGest(){
   // si mientras cargaba se ha cambiado a otra pestaña, no se pinta encima
   if(gestVista==='persona'&&gestTab!=='entreno'&&gestTab!=='progreso') return;
+  if(gestTab==='entreno'&&RE&&gestP&&RE.pid===gestP.id){ pintaRE(); return; }
+  if(RE&&(!gestP||RE.pid!==gestP.id)) RE=null;
   const D=gestDat||[];
   if(!D.length){ $('gDias').innerHTML=''; const F0=gestP&&fichaDe(gestP.id);
     $('gBody').innerHTML='<div class="msg">'+(servicioDe(gestP)==='dieta'?'Este usuario solo tiene dieta: mírala en su pestaña.'
@@ -2356,7 +2437,8 @@ function renderGest(){
   }
   if(gestTab==='progreso') h='<div class="gseg gprog">'+[['graf','Gráficas'],['vol','Volumen']].map(x=>'<button class="'+(gestModo===x[0]?'on':'')+'" data-gm="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+h;
   if(!gestFresco) h='<div class="gmsg bad" style="margin:8px 2px 4px"><b>Copia guardada en este ordenador</b>: no he podido leer su hoja ahora ('+esc(refrescoErr||'sin respuesta')+'). Puede estar desactualizada. Si dice «código incorrecto», vuelve a entrar desde la pantalla inicial («Sesión iniciada · cambiar»).</div>'+h;
-  $('gBody').innerHTML=h;
+  if(gestModo==='tabla'&&gestTab==='entreno'&&gestVista==='persona') h=reBarra()+h;
+  $('gBody').innerHTML=h; reBind();
   [...$('gBody').querySelectorAll('[data-gm]')].forEach(b=>b.onclick=()=>{ gestModo=b.dataset.gm; renderGest(); });
   [...$('gBody').querySelectorAll('[data-grg]')].forEach(inp=>{ inp.onkeydown=e=>{ if(e.key==='Enter') inp.blur(); };
     inp.onchange=async()=>{ const T=window.TRACKER_SB, pid=gestP&&gestP.id; if(!T||!T.volumen||!pid) return;
@@ -2366,6 +2448,148 @@ function renderGest(){
       try{ await T.volumen.pon(pid,obj); gestVolObj={pid,obj}; }catch(e){ inp.disabled=false; inp.style.borderColor='var(--bad)'; inp.title='No se ha podido guardar'; return; }
       renderGest(); }; });
   [...$('gBody').querySelectorAll('[data-gd]')].forEach(b=>b.onclick=()=>{ gestDia=+b.dataset.gd; renderGest(); });
+}
+function reBarra(){
+  const p=gestP, T=window.TRACKER_SB; if(!p||!T||!T.rutina) return '';
+  if(reCan[p.id]===undefined){ reCan[p.id]=null; T.rutina.puede(p.id).then(v=>{ reCan[p.id]=!!v; if(gestP&&gestP.id===p.id&&gestTab==='entreno') renderGest(); }).catch(()=>{ reCan[p.id]=false; }); }
+  const ok=reCan[p.id]===true;
+  return '<div class="rebar"><div class="reseg"><button class="on">Ver registros</button><button id="reAbre"'+(ok?'':' disabled title="Su entreno todavía vive en su hoja: cámbialo con «Nuevo mesociclo»"')+'>Editar rutina</button></div>'
+    +'<span class="d">'+(ok?'La rutina activa vive en la base: se edita aquí.':reCan[p.id]===null?'Comprobando…':'Su entreno vive en su hoja: cámbialo con «Nuevo mesociclo».')+'</span></div>';
+}
+function reBind(){ const b=$('reAbre'); if(b) b.onclick=()=>reAbre(gestP); }
+async function reAbre(p){
+  const T=window.TRACKER_SB; if(!p||!T||!T.rutina) return;
+  $('gBody').innerHTML='<div class="msg">Leyendo su rutina de la base…</div>';
+  try{ const r=await T.rutina.lee(p.id); RE={pid:p.id,rutina:r.rutina,dias:r.dias,orig:JSON.stringify(r.dias),dia:Math.min(gestDia||0,r.dias.length-1),det:{},msg:null,guardando:false};
+    try{ if(!reBib) reBib=await T.rutina.biblioteca(); }catch(e){ reBib=reBib||[]; } }
+  catch(e){ RE=null; $('gBody').innerHTML='<div class="gmsg bad">No he podido leer su rutina: '+esc(errHumano(e))+'</div>'; return; }
+  pintaRE();
+}
+function reCambios(){
+  const o=JSON.parse(RE.orig), L=[], oe={}, od={};
+  o.forEach(d=>{ od[d.id]=d; d.ejercicios.forEach((e,i)=>{ oe[e.id]=Object.assign({dia:d.nombre,i},e); }); });
+  RE.dias.forEach(d=>{
+    if(!d.id) L.push('Día nuevo: '+d.nombre); else if(od[d.id].nombre!==d.nombre) L.push('Día '+od[d.id].nombre+' → '+d.nombre);
+    d.ejercicios.forEach((e,i)=>{ const a=e.id&&oe[e.id];
+      if(!a){ L.push(d.nombre+': + '+e.nombre); return; }
+      const c=[]; if(a.nombre!==e.nombre) c.push('ahora «'+e.nombre+'»');
+      if(a.series.length!==e.series.length) c.push(a.series.length+' → '+e.series.length+' series');
+      ['reps','rir','descanso'].forEach(k=>{ if(JSON.stringify(a.series.map(x=>x[k]))!==JSON.stringify(e.series.slice(0,a.series.length).map(x=>x[k]))) c.push(k==='reps'?'reps':k==='rir'?'RIR':'descanso'); });
+      if(a.aviso!==e.aviso) c.push('nota'); if(a.bloque!==e.bloque) c.push('bloque');
+      if(a.i!==i||a.dia!==d.nombre) c.push('orden');
+      if(c.length) L.push(e.nombre+': '+c.join(', ')); }); });
+  const vivos={}; RE.dias.forEach(d=>d.ejercicios.forEach(e=>{ if(e.id) vivos[e.id]=1; }));
+  Object.keys(oe).forEach(id=>{ if(!vivos[id]) L.push('Quitado: '+oe[id].nombre); });
+  const vd={}; RE.dias.forEach(d=>{ if(d.id) vd[d.id]=1; }); o.forEach(d=>{ if(!vd[d.id]) L.push('Día quitado: '+d.nombre); });
+  return L;
+}
+function pintaRE(){
+  if(!RE) return; const D=RE.dias, d=D[RE.dia]||D[0], n=reCambios(), sucio=n.length>0;
+  $('gDias').innerHTML='';
+  const ser=d.ejercicios.reduce((a,e)=>a+e.series.length,0);
+  let h='<div class="resave'+(sucio?' on':'')+'"><div class="t">'+(RE.guardando?'Guardando…':sucio?n.length+(n.length===1?' cambio sin guardar':' cambios sin guardar'):'Sin cambios')+'</div>'
+    +(RE.msg?'<div class="m '+RE.msg[0]+'">'+esc(RE.msg[1])+'</div>':'')
+    +'<div class="b"><button id="reVer">Ver registros</button><button id="reDeshaz"'+(sucio?'':' disabled')+'>Deshacer todo</button><button id="reGuarda" class="pri"'+(sucio&&!RE.guardando?'':' disabled')+'>Guardar rutina</button></div></div>';
+  h+='<div class="redias">'+D.map((x,i)=>'<button class="'+(i===RE.dia?'on':'')+(x.es_descanso?' desc':'')+'" data-rd="'+i+'">'+esc(x.nombre||'—')+'</button>').join('')
+    +'<button class="mas" id="reDiaMas">+ Día</button><span class="sp"></span>'
+    +'<label class="d">Nombre <input id="reDiaNom" value="'+esc(d.nombre)+'"></label>'
+    +'<label class="d"><input type="checkbox" id="reDiaDesc"'+(d.es_descanso?' checked':'')+(d.ejercicios.length?' disabled':'')+'> Descanso</label>'
+    +'<button id="reDiaQuita"'+(D.length<2||d.conSesiones?' disabled title="Tiene entrenos apuntados o es el único día"':'')+'>Quitar día</button></div>';
+  h+='<div class="regrid"><div class="retab">';
+  if(d.es_descanso) h+='<div class="msg">Día de descanso: sin ejercicios.</div>';
+  else{
+    h+='<div class="rer reh"><span></span><span>Ejercicio</span><span>Series</span><span>Reps</span><span>RIR</span><span>Descanso</span><span>Nota (la ve el asesorado)</span><span></span></div>';
+    let bl=null;
+    d.ejercicios.forEach((e,i)=>{
+      if(e.bloque!==bl){ bl=e.bloque; const nb=d.ejercicios.filter(x=>x.bloque===bl).reduce((a,x)=>a+x.series.length,0);
+        h+='<div class="reblq"><input data-rb="'+i+'" value="'+esc(bl)+'" placeholder="Sin bloque"><span>'+nb+' series</span></div>'; }
+      const hecha=e.series.some(x=>x.hecha), ult=e.series[e.series.length-1], var_=k=>!reIgual(e,k);
+      const inp=(k,v,ph)=>'<input data-re="'+i+'|'+k+'" value="'+esc(var_(k)?'':v)+'" placeholder="'+(var_(k)?'varía':ph||'')+'">';
+      h+='<div class="rer" draggable="true" data-rr="'+i+'"><span class="grip" title="Arrastra para ordenar">⋮⋮</span>'
+        +'<input data-re="'+i+'|nombre" list="reBibL" value="'+esc(e.nombre)+'" class="nom">'
+        +'<span class="cnt"><button data-rs="'+i+'|-"'+(e.series.length<2||(ult&&ult.hecha)?' disabled':'')+' aria-label="Una serie menos">−</button><b>'+e.series.length+'</b><button data-rs="'+i+'|+" aria-label="Una serie más">+</button></span>'
+        +inp('reps',e.series[0]?e.series[0].reps:'','10-12')+inp('rir',e.series[0]?e.series[0].rir:'','1-2')
+        +'<input data-re="'+i+'|descanso" value="'+esc(var_('descanso')?'':reMin(e.series[0]?e.series[0].descanso:''))+'" placeholder="'+(var_('descanso')?'varía':'2:00')+'">'
+        +'<input data-re="'+i+'|aviso" value="'+esc(e.aviso)+'" placeholder="p. ej. 1 s de pausa abajo">'
+        +'<span class="men"><button data-rm="'+i+'" aria-label="Más opciones">···</button>'
+        +(RE.menu===i?'<span class="pop"><button data-ra="'+i+'|sube">Subir</button><button data-ra="'+i+'|baja">Bajar</button><button data-ra="'+i+'|det">'+(RE.det[i]?'Ocultar series':'Serie a serie')+'</button><button data-ra="'+i+'|dup">Duplicar</button>'
+          +(D.length>1?'<button data-ra="'+i+'|mueve">Pasar al día siguiente</button>':'')+'<button data-ra="'+i+'|quita"'+(hecha?' disabled title="Tiene series apuntadas"':'')+' class="bad">Quitar</button></span>':'')+'</span></div>';
+      if(RE.det[i]) e.series.forEach((x,j)=>{ h+='<div class="rer res"><span></span><span class="d">S'+(j+1)+(x.hecha?' · apuntada':'')+'</span><span></span>'
+        +'<input data-rx="'+i+'|'+j+'|reps" value="'+esc(x.reps)+'"><input data-rx="'+i+'|'+j+'|rir" value="'+esc(x.rir)+'"><input data-rx="'+i+'|'+j+'|descanso" value="'+esc(reMin(x.descanso))+'">'
+        +'<input data-rx="'+i+'|'+j+'|notas" value="'+esc(x.notas)+'" placeholder="nota de la serie"><span></span></div>'; });
+    });
+    h+='<div class="readd"><input id="reNuevo" list="reBibL" placeholder="+ Añadir ejercicio: escribe y elige de la biblioteca ('+((reBib||[]).length)+')"><input id="reNuevoB" list="reBlqL" placeholder="Bloque (auto)"><button id="reAnade">Añadir</button></div>';
+  }
+  h+='</div><div class="reside">';
+  h+='<div class="card gcard"><div class="lab">Cambios sin guardar</div>'+(n.length?'<div class="relist">'+n.slice(0,12).map(x=>'<div>'+esc(x)+'</div>').join('')+(n.length>12?'<div class="d">… y '+(n.length-12)+' más</div>':'')+'</div>':'<div class="d">Ninguno.</div>')+'</div>';
+  const porB={}; D.forEach(x=>x.ejercicios.forEach(e=>{ const k=e.bloque||'Sin bloque'; porB[k]=(porB[k]||0)+e.series.length; }));
+  const maxB=Math.max(1,...Object.values(porB));
+  h+='<div class="card gcard"><div class="lab">Series por vuelta del ciclo</div>'+Object.keys(porB).map(k=>'<div class="rev"><span>'+esc(k)+'</span><i><b style="width:'+Math.round(porB[k]/maxB*100)+'%"></b></i><b>'+porB[k]+'</b></div>').join('')
+    +'<div class="d" style="margin-top:6px">Este día: '+d.ejercicios.length+' ejercicios · '+ser+' series.</div></div>';
+  h+='<div class="card gcard"><div class="lab">Cómo se guarda</div><div class="d">Se cambia la rutina activa en la base, sin perder sus registros. Las series ya apuntadas no se pueden quitar, ni sus ejercicios ni los días con entrenos. Para un bloque nuevo de verdad, usa «Nuevo mesociclo».</div></div>';
+  h+='</div></div>';
+  h+='<datalist id="reBibL">'+(reBib||[]).map(b=>'<option value="'+esc(b.nombre)+'">').join('')+'</datalist>'
+    +'<datalist id="reBlqL">'+[...new Set(D.flatMap(x=>x.ejercicios.map(e=>e.bloque)).filter(Boolean))].map(b=>'<option value="'+esc(b)+'">').join('')+'</datalist>';
+  $('gBody').innerHTML=h; reEventos();
+}
+function reEventos(){
+  const D=RE.dias, d=D[RE.dia], re=()=>{ RE.msg=null; pintaRE(); }, B=$('gBody');
+  $('reVer').onclick=()=>{ if(reSucio()&&!RE.salir){ RE.salir=true; RE.msg=['avi','Tienes cambios sin guardar: vuelve a pulsar «Ver registros» para descartarlos.']; pintaRE(); return; } RE=null; gestCarga(gestP); };
+  $('reDeshaz').onclick=()=>{ RE.dias=JSON.parse(RE.orig); RE.dia=Math.min(RE.dia,RE.dias.length-1); RE.det={}; RE.menu=null; re(); };
+  $('reGuarda').onclick=reGuarda;
+  [...B.querySelectorAll('[data-rd]')].forEach(b=>b.onclick=()=>{ RE.dia=+b.dataset.rd; RE.det={}; RE.menu=null; re(); });
+  $('reDiaMas').onclick=()=>{ D.push({id:null,nombre:'DÍA '+(D.length+1),es_descanso:false,conSesiones:false,ejercicios:[]}); RE.dia=D.length-1; re(); };
+  $('reDiaNom').onchange=e=>{ d.nombre=e.target.value.trim()||d.nombre; re(); };
+  $('reDiaDesc').onchange=e=>{ d.es_descanso=e.target.checked; re(); };
+  $('reDiaQuita').onclick=()=>{ if(D.length<2||d.conSesiones) return; D.splice(RE.dia,1); RE.dia=Math.max(0,RE.dia-1); re(); };
+  const ej=i=>d.ejercicios[+i];
+  [...B.querySelectorAll('[data-re]')].forEach(inp=>inp.onchange=()=>{ const [i,k]=inp.dataset.re.split('|'), e=ej(i), v=inp.value.trim();
+    if(k==='nombre'){ if(!v){ inp.value=e.nombre; return; } e.nombre=v; const bb=(reBib||[]).find(x=>x.nombre.toLowerCase()===v.toLowerCase()); if(bb&&bb.enlace) e.enlace=bb.enlace; }
+    else if(k==='aviso') e.aviso=v;
+    else if(k==='descanso'){ if(!v) return; const s=reSeg(v); if(s===null){ inp.style.borderColor='var(--bad)'; return; } e.series.forEach(x=>x.descanso=s); }
+    else { if(!v) return; e.series.forEach(x=>x[k]=v); }
+    re(); });
+  [...B.querySelectorAll('[data-rx]')].forEach(inp=>inp.onchange=()=>{ const [i,j,k]=inp.dataset.rx.split('|'), x=ej(i).series[+j], v=inp.value.trim();
+    if(k==='descanso'){ const s=reSeg(v); if(s===null){ inp.style.borderColor='var(--bad)'; return; } x.descanso=s; } else x[k]=v; re(); });
+  [...B.querySelectorAll('[data-rb]')].forEach(inp=>inp.onchange=()=>{ const i=+inp.dataset.rb, viejo=d.ejercicios[i].bloque, v=inp.value.trim().toUpperCase();
+    for(let k=i;k<d.ejercicios.length&&d.ejercicios[k].bloque===viejo;k++) d.ejercicios[k].bloque=v; re(); });
+  [...B.querySelectorAll('[data-rs]')].forEach(b=>b.onclick=()=>{ const [i,op]=b.dataset.rs.split('|'), e=ej(i);
+    if(op==='+'){ const u=e.series[e.series.length-1]||{reps:'10-12',rir:'1-2',descanso:'120',notas:''}; e.series.push({id:null,reps:u.reps,rir:u.rir,descanso:u.descanso,notas:'',hecha:false}); }
+    else if(e.series.length>1&&!e.series[e.series.length-1].hecha) e.series.pop();
+    re(); });
+  [...B.querySelectorAll('[data-rm]')].forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); RE.menu=RE.menu===+b.dataset.rm?null:+b.dataset.rm; pintaRE(); });
+  [...B.querySelectorAll('[data-ra]')].forEach(b=>b.onclick=()=>{ const [i0,a]=b.dataset.ra.split('|'), i=+i0, L=d.ejercicios; RE.menu=null;
+    if(a==='sube'&&i>0) [L[i-1],L[i]]=[L[i],L[i-1]];
+    if(a==='baja'&&i<L.length-1) [L[i+1],L[i]]=[L[i],L[i+1]];
+    if(a==='det') RE.det[i]=!RE.det[i];
+    if(a==='dup') L.splice(i+1,0,{id:null,nombre:L[i].nombre,bloque:L[i].bloque,aviso:L[i].aviso,enlace:L[i].enlace,series:L[i].series.map(x=>({id:null,reps:x.reps,rir:x.rir,descanso:x.descanso,notas:x.notas,hecha:false}))});
+    if(a==='mueve'){ const sig=D[(RE.dia+1)%D.length]; if(!sig.es_descanso){ sig.ejercicios.push(L.splice(i,1)[0]); } else { RE.msg=['avi','El día siguiente es de descanso.']; } }
+    if(a==='quita'&&!L[i].series.some(x=>x.hecha)) L.splice(i,1);
+    pintaRE(); });
+  let arr=null;
+  [...B.querySelectorAll('[data-rr]')].forEach(r=>{ r.ondragstart=e=>{ arr=+r.dataset.rr; r.classList.add('arr'); try{ e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',String(arr)); }catch(x){} };
+    r.ondragend=()=>r.classList.remove('arr');
+    r.ondragover=e=>{ e.preventDefault(); r.classList.add('sob'); }; r.ondragleave=()=>r.classList.remove('sob');
+    r.ondrop=e=>{ e.preventDefault(); const a=arr, b=+r.dataset.rr; arr=null; if(a==null||a===b) return pintaRE(); const L=d.ejercicios, obj=L[b], m=L.splice(a,1)[0];
+      m.bloque=obj.bloque; L.splice(L.indexOf(obj)+(b>a?1:0),0,m); re(); }; });
+  const an=$('reAnade'); if(an) an.onclick=()=>{ const v=$('reNuevo').value.trim(); if(!v){ $('reNuevo').focus(); return; }
+    const bb=(reBib||[]).find(x=>x.nombre.toLowerCase()===v.toLowerCase()), ultB=d.ejercicios.length?d.ejercicios[d.ejercicios.length-1].bloque:'', blq=($('reNuevoB').value.trim()||(bb&&bb.grupo)||ultB||'').toUpperCase();
+    const ser=[1,2,3].map(()=>({id:null,reps:'10-12',rir:'1-2',descanso:'120',notas:'',hecha:false}));
+    let pos=d.ejercicios.length; for(let k=d.ejercicios.length-1;k>=0;k--) if(d.ejercicios[k].bloque===blq){ pos=k+1; break; }
+    d.ejercicios.splice(pos,0,{id:null,nombre:bb?bb.nombre:v,bloque:blq,aviso:'',enlace:bb&&bb.enlace||'',series:ser}); re(); };
+  const nv=$('reNuevo'); if(nv) nv.onkeydown=e=>{ if(e.key==='Enter') $('reAnade').click(); };
+  B.onclick=e=>{ if(RE&&RE.menu!=null&&!e.target.closest('.men')){ RE.menu=null; pintaRE(); } };
+}
+async function reGuarda(){
+  const T=window.TRACKER_SB, p=gestP; if(!RE||!T||!p||RE.guardando) return;
+  if(RE.dias.some(d=>!d.es_descanso&&d.ejercicios.some(e=>!e.nombre))){ RE.msg=['bad','Hay un ejercicio sin nombre.']; pintaRE(); return; }
+  RE.guardando=true; RE.msg=null; pintaRE();
+  try{ const r=await T.rutina.guarda(p.id,RE.rutina,RE.dias);
+    const nuevo=await T.rutina.lee(p.id); const dia=RE.dia;
+    RE={pid:p.id,rutina:nuevo.rutina,dias:nuevo.dias,orig:JSON.stringify(nuevo.dias),dia:Math.min(dia,nuevo.dias.length-1),det:{},msg:['ok','Guardada. '+(p.name||'')+' la verá al abrir la app.'],guardando:false};
+    void r; }
+  catch(e){ RE.guardando=false; RE.msg=['bad','No se ha guardado: '+errHumano(e)]; }
+  pintaRE();
 }
 function evoPuntos(e,d){
   const vars={};
@@ -2478,4 +2702,4 @@ function gestVolumen(D){
     +'«Esta semana»: series efectivas de lunes a hoy; escribe el rango que quieres para cada grupo (p. ej. 10–16) y se guarda en su ficha. La barra compara con el máximo de la tabla. «Cambio»: series efectivas del último microciclo frente al anterior. Cuentan todas las sesiones, también en otro gimnasio.</div></details>';
   return h;
 }
-window.__GESTOR=109;
+window.__GESTOR=110;

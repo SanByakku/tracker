@@ -839,7 +839,33 @@
       return (await rest('/rest/v1/consentimientos?select=version,aceptado_en&perfil_id=eq.' + pid + '&order=aceptado_en.desc')) || [];
     }
   };
-  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; },
+  /* Editar la rutina activa desde el gestor (039: guarda_rutina, todo en una transacción).
+     lee: la rutina tal cual está en la base, con los ids de las series ya apuntadas (no se pueden quitar). */
+  var rutinaEd = {
+    puede: async function (idApp) { if (!usaSB || !ses) return false; if (SB_PERFILES[idApp]) return true; return mapeaSinHoja(idApp); },
+    lee: async function (idApp) {
+      if (!(await rutinaEd.puede(idApp))) throw new Error('esta persona aún no tiene su entreno en la base');
+      var c = await DB.rutina(await pidDe(idApp)), hechas = {};
+      (c.sesiones || []).forEach(function (x) { (x.series || []).forEach(function (y) { if (y.serie_prescrita_id) hechas[y.serie_prescrita_id] = 1; }); });
+      var conSes = {}; (c.sesiones || []).forEach(function (x) { conSes[x.dia_id] = 1; });
+      return { rutina: c.rutina, dias: c.dias.map(function (d) {
+        return { id: d.id, nombre: d.nombre, es_descanso: !!d.es_descanso, conSesiones: !!conSes[d.id],
+          ejercicios: (d.ejercicios || []).slice().sort(function (a, b) { return a.orden - b.orden; }).map(function (e) {
+            var sp = (e.series_prescritas || []).slice().sort(function (a, b) { return a.orden - b.orden; });
+            return { id: e.id, nombre: e.nombre, bloque: e.bloque || '', aviso: e.aviso || '', enlace: e.enlace || '',
+              series: sp.map(function (x) { return { id: x.id, reps: x.reps || '', rir: x.rir || '', descanso: x.descanso == null ? '' : String(x.descanso), notas: x.notas || '', hecha: !!hechas[x.id] }; }) }; }) }; }) };
+    },
+    biblioteca: async function () { return (await rest('/rest/v1/biblioteca?select=nombre,enlace,grupo&order=nombre.asc&limit=2000')) || []; },
+    guarda: async function (idApp, rutinaId, dias) {
+      var limpio = dias.map(function (d) { return { id: d.id || null, nombre: d.nombre, es_descanso: !!d.es_descanso,
+        ejercicios: d.es_descanso ? [] : d.ejercicios.map(function (e) { return { id: e.id || null, nombre: e.nombre, bloque: e.bloque || '', aviso: e.aviso || '', enlace: e.enlace || '',
+          series: e.series.map(function (x) { return { id: x.id || null, reps: x.reps || '', rir: x.rir || '', descanso: x.descanso === '' || x.descanso == null ? '' : String(x.descanso), notas: x.notas || '' }; }) }; }) }; });
+      var r = await rest('/rest/v1/rpc/guarda_rutina', { method: 'POST', body: { p_rutina: rutinaId, p_dias: limpio } });
+      cache = {};
+      return r;
+    }
+  };
+  window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, rutina: rutinaEd,
     /* Correo con el que se entró en la base (para enseñarlo en la app) */
     correo: function () {
       if (!ses) return '';
