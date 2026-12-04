@@ -965,6 +965,66 @@
       return r;
     }
   };
+  /* ---------- avisos push (fin del descanso) ----------
+     En iPhone la app no puede programar un aviso por su cuenta cuando está
+     cerrada, así que lo manda el servidor. Aquí solo: pedir la clave, darse
+     de alta y pedir una prueba. La función vive en /functions/v1/push. */
+  function b64aBytes(s) {
+    var t = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+    t += '='.repeat((4 - t.length % 4) % 4);
+    var b = atob(t), a = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    return a;
+  }
+  var fn = function (accion, mas) {
+    return rest('/functions/v1/push', { method: 'POST', body: Object.assign({ accion: accion }, mas || {}) });
+  };
+  var push = {
+    /* Qué se puede hacer en este móvil, sin pedir ningún permiso todavía */
+    estado: async function () {
+      var e = { soporta: false, instalada: true, permiso: 'default', activa: false, endpoint: '' };
+      var ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      if (ios && navigator.standalone === false) e.instalada = false;
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return e;
+      e.soporta = true;
+      e.permiso = Notification.permission;
+      try {
+        var reg = await navigator.serviceWorker.ready;
+        var sub = await reg.pushManager.getSubscription();
+        if (sub) { e.activa = true; e.endpoint = sub.endpoint; }
+      } catch (err) {}
+      return e;
+    },
+    /* Pide permiso, se suscribe y lo guarda. Devuelve el estado nuevo. */
+    activa: async function () {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) throw new Error('este navegador no sabe recibir avisos');
+      var permiso = await Notification.requestPermission();
+      if (permiso !== 'granted') throw new Error(permiso === 'denied'
+        ? 'has dicho que no a los avisos: se cambia en los ajustes del móvil, en la ficha de la app'
+        : 'no se ha dado permiso para los avisos');
+      var reg = await navigator.serviceWorker.ready;
+      var sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        var c = await fn('clave');
+        if (!c || !c.publica) throw new Error('el servidor no ha dado la clave de avisos');
+        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64aBytes(c.publica) });
+      }
+      var j = sub.toJSON();
+      await fn('suscribe', { sub: { endpoint: j.endpoint, keys: j.keys }, agente: String(navigator.userAgent || '').slice(0, 200) });
+      return push.estado();
+    },
+    /* Aviso de prueba a este perfil */
+    prueba: function (texto) { return fn('prueba', texto ? { texto: texto } : {}); },
+    apaga: async function () {
+      try {
+        var reg = await navigator.serviceWorker.ready;
+        var sub = await reg.pushManager.getSubscription();
+        if (sub) { await fn('baja', { endpoint: sub.endpoint }); await sub.unsubscribe(); }
+      } catch (err) {}
+      return push.estado();
+    }
+  };
+
   window.TRACKER_SB = { activo: function () { return usaSB && !!ses; }, rutina: rutinaEd,
     /* Correo con el que se entró en la base (para enseñarlo en la app) */
     correo: function () {
@@ -973,6 +1033,6 @@
       try { var p = String(ses.access_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
         return String((JSON.parse(decodeURIComponent(escape(atob(p)))) || {}).email || ''); } catch (e) { return ''; }
     },
-    checks: checks, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, avisos: avisos, errores: errores, volumen: volumen, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+    checks: checks, push: push, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, avisos: avisos, errores: errores, volumen: volumen, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
