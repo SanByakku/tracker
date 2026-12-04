@@ -1087,8 +1087,8 @@
   body.pc #vHome:not(.dos) .homevol{flex-basis:100%}
   /* Dieta: columna lateral fija (fecha, totales, tipo de día, compra) y comidas en columnas */
   body.pc #vDiet:not(.hide){display:grid;grid-template-columns:340px minmax(0,1fr);column-gap:24px;align-items:start}
-  body.pc #vDiet>#regBar,body.pc #vDiet>#dietModo,body.pc #vDiet>#compraBox{grid-column:1}
-  body.pc #vDiet>#regBar{grid-row:1} body.pc #vDiet>#dietModo{grid-row:2} body.pc #vDiet>#compraBox{grid-row:3}
+  body.pc #vDiet>#regBar,body.pc #vDiet>#dietModo,body.pc #vDiet>#dietMas{grid-column:1}
+  body.pc #vDiet>#regBar{grid-row:1} body.pc #vDiet>#dietModo{grid-row:2} body.pc #vDiet>#dietMas{grid-row:3}
   body.pc #vDiet>#dietBody{grid-column:2;grid-row:1 / span 40;columns:2 330px;column-gap:16px;margin-top:10px}
   body.pc #vDiet>#dietBody>*{break-inside:avoid;margin-top:0}
   body.pc #regBar .rgm{grid-template-columns:repeat(2,1fr)}
@@ -1267,9 +1267,13 @@
 <div id="vDiet" class="wrap hide">
   <div id="regBar" class="hide"></div>
   <div class="prof" id="dietModo" style="margin-top:14px"></div>
-  <div class="dcomp" id="dietComp"></div>
-  <div id="compraBox"></div>
   <div id="dietBody"></div>
+  <!-- Al final: compra y exportar (se usan poco; arriba estorbaban) -->
+  <div id="dietMas">
+    <div class="lab hide" id="dietMasLab" style="margin:22px 2px 0">Compra y exportar</div>
+    <div id="compraBox"></div>
+    <div class="dcomp" id="dietComp"></div>
+  </div>
 </div>
 
 <!-- BIENVENIDA (primera vez de un asesorado) -->
@@ -1354,6 +1358,7 @@
     "f": "04/12/2026",
     "c": [
       "Cardio: apunta los minutos que has hecho; se guardan con lo que marcas (por ejemplo «Bici · 25 min»). «Paseo» pasa a llamarse «Caminar», hay una opción nueva, «Correr», y las escaleras pasan a ser «Stairmaster».",
+      "DIETA: «Lista de la compra», «Descargar PDF» y «Copiar dieta» pasan al final, después de las comidas.",
       "Elegir día: fuera el «Hoy toca» de arriba; lo dice la tarjeta grande.",
       "Elegir día: si hoy ya has entrenado, el día sale arriba en grande («Hoy · hecho ✓») y al tocarlo abre su resumen.",
       "Entreno: la flecha ‹ de arriba a la izquierda vuelve al inicio, como en el resto de pantallas.",
@@ -1602,7 +1607,7 @@
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.16';
-const BUILD=101;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=102;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -6977,7 +6982,9 @@ function dietaPdfHtml(M){
 }
 function pintaDietComp(){
   const c=$('dietComp'); if(!c) return;
-  if(!dietRows||!dietRows.length){ c.innerHTML=''; return; }
+  const ml=$('dietMasLab');
+  if(!dietRows||!dietRows.length){ c.innerHTML=''; if(ml) ml.classList.add('hide'); return; }
+  if(ml) ml.classList.remove('hide');
   c.innerHTML='<button id="dcPdf">Descargar PDF</button><button id="dcCopia">Copiar dieta</button>';
   $('dcPdf').onclick=()=>{ const html=dietaPdfHtml(dietaModelo()), w=window.open('','_blank');
     if(w){ w.document.open(); w.document.write(html); w.document.close(); setTimeout(()=>{ try{ w.focus(); w.print(); }catch(e){} },400); return; }
