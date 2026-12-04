@@ -237,6 +237,8 @@
   .homeses b{font-weight:700} .homeses small{color:var(--dim2);font-size:12px;margin-left:6px}
   .homeses .hsp{width:9px;height:9px;border-radius:50%;background:var(--dim2)} .homeses.ok .hsp{background:var(--acc)} .homeses.mal .hsp{background:var(--warn,#e0a030)}
   .homeses.mal{border-color:#6a5420}
+  #vHome:not(.dos) .homeses{flex:0 0 auto;min-height:40px;font-size:13px}
+  body.pc #vHome:not(.dos) .homeses{flex:0 0 100%;align-self:center;height:auto;max-height:52px}
   body.elige{max-width:980px}
   body.home{padding-bottom:0}
   /* El aviso de versión nueva tapa el inicio: hay que leerlo y darle a
@@ -299,7 +301,7 @@
   .dn .dnfrm .dnmenuc{width:400px} .dn .dnfrl{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:3px}
   .dn .dnmenuc .dnfr{margin:0;flex-wrap:nowrap} .dn .dnmenuc .dnfr button:first-child{flex:1;text-align:left;white-space:normal;padding:5px 9px;height:auto} .dn .dnmenuc .dnfr button.ya{color:var(--acc);border-color:var(--acc)}
   .dn .dnfrn{display:flex;gap:6px} .dn .dnfrn input{flex:1}
-  .dn .dnres{position:sticky;top:0;z-index:20;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0f1218f2;backdrop-filter:blur(6px)}
+  .dn .dnres{position:sticky;top:var(--topH,0px);z-index:20;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0f1218f2;backdrop-filter:blur(6px)}
   .dn .dnresd{display:flex;flex-wrap:wrap;gap:10px 24px} .dn .dnrd{flex:1 1 260px;font-size:13px} .dn .dnrk{margin-bottom:4px} .dn .dnigual{color:var(--dim);align-self:center}
   .dn .dnbr{display:grid;grid-template-columns:24px 1fr 120px;gap:6px;align-items:center;font-size:12px;margin:2px 0} .dn .dnbl{color:var(--dim)}
   .dn .dnbt{position:relative;height:7px;border-radius:4px;background:#232836;overflow:hidden} .dn .dnbt i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:currentColor}
@@ -320,7 +322,7 @@
   .dn .dninstr textarea{width:100%;background:#12151b;border:1px solid var(--line);border-radius:9px;color:var(--txt);padding:8px 10px;font:inherit;font-size:14px;line-height:1.5}
   .dn .dncmp td,.dn .dncmp th{padding:6px 8px;vertical-align:top;border-bottom:1px solid var(--line);text-align:left;font-size:12.5px}
   .dn.ancho{display:grid;grid-template-columns:minmax(400px,460px) minmax(0,1fr);gap:16px;align-items:start}
-  .dn.ancho .dnizq{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;padding-right:4px}
+  .dn.ancho .dnizq{position:sticky;top:calc(var(--topH,0px) + 8px);max-height:calc(100vh - var(--topH,0px) - 16px);overflow:auto;padding-right:4px}
   .dn.ancho .dnrd{flex-basis:100%}
   .dn .dnhead{font-size:10px;letter-spacing:.9px;text-transform:uppercase;color:var(--dim2);font-weight:800;
     margin:8px 0 2px;padding-bottom:4px;border-bottom:1px solid var(--line)}
@@ -341,7 +343,7 @@
   .dn .dnpctv b{font-weight:800}
   .dn .dnpctv .dnfij{color:var(--acc);font-size:10.5px;letter-spacing:.8px;text-transform:uppercase}
   /* Barra del día, fija arriba de la Dieta */
-  .dnbarw{position:sticky;top:0;z-index:30;margin:0 0 12px;background:#0f1218f2;backdrop-filter:blur(6px);
+  .dnbarw{position:sticky;top:var(--topH,0px);z-index:29;margin:0 0 12px;background:#0f1218f2;backdrop-filter:blur(6px);
     border:1px solid var(--line);border-radius:12px}
   .dncnt{padding:9px 13px}
   .dnfila{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -388,6 +390,9 @@
   .dzobj .ggcalc{min-height:38px;display:flex;align-items:center;padding:0 10px}
   .dzoft{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
   .dzoft .dzosp{flex:1}
+  .dzoft button{min-height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-size:13px;font-weight:650}
+  .dzoft button:hover{border-color:#4e6318}
+  .dzoft .msg{margin:0}
   .dzobj button.go2{background:var(--acc);border-color:var(--acc);color:#10140a;font-weight:800}
   .dn .dnpb{display:flex;gap:6px;justify-content:flex-end;padding:6px 4px 2px}
   .dn .dnpb button{font-size:11.5px;padding:3px 8px;white-space:nowrap}
@@ -1322,6 +1327,7 @@
     "c": [
       "Elegir día: si hoy ya has entrenado, el día sale arriba en grande («Hoy · hecho ✓») y al tocarlo abre su resumen.",
       "Entreno: la flecha ‹ de arriba a la izquierda vuelve al inicio, como en el resto de pantallas.",
+      "Inicio: abajo, con qué cuenta has entrado; al tocarlo puedes cambiar de usuario o cerrar la sesión.",
       "La app elige sola cómo se ve en el móvil o en el ordenador; ya no hay selector de pantalla.",
       "«EJ alternativo» está en todos los ejercicios y ya no desaparece al abrir otro.",
       "Mejoras técnicas."
@@ -1566,7 +1572,7 @@
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.16 beta';
-const BUILD=96;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=97;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -3932,7 +3938,7 @@ function pintaResumen(p){
   }
   h+='<div><label>Días de entrenamiento</label><div class="rv'+(dias.length?'':' rvmal')+'">'
       +(dias.length?dias.length+' · '+esc(dias.join(' · ')):'sin rutina')+'</div></div>'
-    +'</div></div>'+rsAvisos(p,F,dias)+rsDatos(p)+'</div><div id="rsB"></div></div>'
+    +'</div></div>'+rsAvisos(p,F,dias)+rsDatos(p)+(F&&!F.fijo?'<div class="card gcard gpriv" id="gfPriv" style="margin-top:10px"></div>':'')+'</div><div id="rsB"></div></div>'
     +'<div class="pacc">'
       +(servicioDe(p)!=='dieta'?'<button class="go2" data-ir="entreno">Ver su entreno</button><button data-ir="meso">Nuevo mesociclo</button>'+((fichaDe(p.id)||{}).hoja&&p.dias&&p.dias.length?'<button data-ir="mesoEd">Editar mesociclo</button>':''):'')
       +(servicioDe(p)!=='entreno'?'<button data-ir="dieta">Editar su dieta</button>':'')
@@ -3946,6 +3952,7 @@ function pintaResumen(p){
     if(k==='meso'||k==='mesoEd'){ const F2=fichaDe(p.id); if(F2) mesoAbre(F2,k==='mesoEd'?'editar':''); return; }
     gestPersona(p,k);
   });
+  if(F&&$('gfPriv')) pintaPriv(F);   // descargar o borrar sus datos, también desde el Resumen
 }
 /* ---- Usuarios: quién tiene acceso, alta y baja. Todo lo decide el script;
         aquí solo se pide y se pinta. ---- */
@@ -7378,7 +7385,7 @@ function pintaHome(){
       a.className='homevol'; a.textContent='‹ Gestor o tracker';
       a.onclick=()=>{ homeElegido=''; pintaHome(); ajustaHome(); };
       v.appendChild(a);
-    }
+    } else pintaSesHome(v);   // con qué cuenta has entrado: cambiar de usuario o cerrar sesión
   }
 }
 /* Reparte entre los tres botones lo que queda de pantalla por debajo de la
@@ -7396,6 +7403,9 @@ function ajustaHome(){
   const libre=(window.innerHeight||600)-h(document.querySelector('.top'))-quita($('rest'))-quita($('pendBar'));
   v.style.height=Math.max(240,Math.round(libre))+'px';
 }
+/* Alto de la cabecera fija, para que las barras pegadas arriba (dieta del gestor, registro) queden debajo y no encima */
+(function(){ const t=document.querySelector('.top'); if(!t) return; const pon=()=>{ try{ document.documentElement.style.setProperty('--topH',t.offsetHeight+'px'); }catch(e){} };
+  pon(); try{ new ResizeObserver(pon).observe(t); }catch(e){ window.addEventListener('resize',pon); } })();
 window.addEventListener('resize',()=>{ const c=ponModo(); if(c) pintaModoSel(); if(enInicio()) pintaHome(); ajustaHome(); });
 ponModo();
 window.addEventListener('orientationchange',()=>setTimeout(ajustaHome,250));
