@@ -237,6 +237,9 @@
   .homeses b{font-weight:700} .homeses small{color:var(--dim2);font-size:12px;margin-left:6px}
   .homeses .hsp{width:9px;height:9px;border-radius:50%;background:var(--dim2)} .homeses.ok .hsp{background:var(--acc)} .homeses.mal .hsp{background:var(--warn,#e0a030)}
   .homeses.mal{border-color:#6a5420}
+  .homeav{display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex:0 0 auto;width:100%;padding:12px 16px;border-radius:14px;border:1px solid #6a5420;background:#2a2312;color:var(--txt);text-align:left;cursor:pointer}
+  .homeav b{color:#f2b84b;font-size:15px} .homeav span{font-size:12.5px;color:var(--dim)}
+  body.pc #vHome:not(.dos) .homeav{flex:0 0 100%;max-height:70px}
   #vHome:not(.dos) .homeses{flex:0 0 auto;min-height:40px;font-size:13px}
   body.pc #vHome:not(.dos) .homeses{flex:0 0 100%;align-self:center;height:auto;max-height:52px}
   body.elige{max-width:980px}
@@ -1364,6 +1367,7 @@
     "v": "v1.4.16",
     "f": "04/12/2026",
     "c": [
+      "Día de check: tu entrenador fija el día; ese día, al abrir la app, verás arriba «Hoy toca check» hasta que apuntes tu peso (y «Te falta el check» si se te pasa).",
       "Cardio: apunta los minutos que has hecho; se guardan con lo que marcas (por ejemplo «Bici · 25 min»). «Paseo» pasa a llamarse «Caminar», hay una opción nueva, «Correr», y las escaleras pasan a ser «Stairmaster».",
       "Cardio: debajo, lo que llevas esta semana frente a tu pauta («Esta semana 75 / 175 min»). También en Progreso.",
       "Un «?» junto a Microciclo, RIR y EJ alternativo explica qué es cada cosa.",
@@ -1613,11 +1617,11 @@
   }
 ]
 </script>
-<script src="./datos-supabase.js?r=26"></script>
+<script src="./datos-supabase.js?r=27"></script>
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.16 beta';
-const BUILD=103;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=104;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -1962,6 +1966,26 @@ function setSyn(cls,txt){ const e=$('syn'); e.className='syn '+(cls||''); e.text
   // a quien no gestiona solo le enseñamos lo que le importa: pendiente de subir o sin conexión
   if(!ESGESTOR){ const t=String(txt||''); e.textContent=/pend/.test(t)?t.replace(/pend\.?$/,'sin subir'):/conexi/.test(t)?'sin conexión':cls==='err'?'sin conexión':'';
     e.classList.toggle('hide',!e.textContent); } else e.classList.remove('hide'); }
+/* ---- Día de check (lo fija el gestor en la Ficha): 1 = lunes … 7 = domingo ---- */
+const DIAS_SEM=['','lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+/* ¿Le falta el check? Devuelve null, 'hoy' (toca hoy y no lo ha hecho) o 'atras' (ya pasó el día esta semana y no consta) */
+function checkPendiente(dia,ult){
+  if(!dia) return null;
+  const hoy=new Date(Date.now()); hoy.setHours(0,0,0,0);
+  const dh=((hoy.getDay()+6)%7)+1, atras=(dh-dia+7)%7, debido=new Date(hoy.getTime()-atras*86400000);
+  if(ult&&String(ult)>=isoDia(debido)) return null;
+  return atras===0?'hoy':(atras<=3?'atras':null);   // pasados 3 días ya no se insiste
+}
+let misAvisos=null, gestAvisos=null;
+async function cargaMisAvisos(){
+  const T=window.TRACKER_SB; if(!T||!T.avisos||!(T.activo&&T.activo())||!P||!P.id) return;
+  try{ misAvisos=Object.assign({pid:P.id},await T.avisos.mios(P.id)); }catch(e){ return; }
+  if(!$('vHome').classList.contains('hide')) pintaHome();
+}
+async function cargaGestAvisos(){
+  const T=window.TRACKER_SB; if(!T||!T.avisos||!(T.activo&&T.activo())) return;
+  try{ gestAvisos=await T.avisos.todos(); }catch(e){}
+}
 /* «?» al lado de las palabras de entrenador: una línea de explicación */
 const QQ={micro:['Microciclo','Una vuelta completa a todos tus días de entrenamiento. Al acabar el último día empieza el siguiente microciclo y la app compara con lo que hiciste en el anterior.'],
   rir:['RIR','Repeticiones en reserva: las que te quedaban antes de no poder hacer ni una más. RIR 2 = podrías haber hecho 2 más. RIR 0 = al fallo.'],
@@ -3526,6 +3550,7 @@ async function goGest(aUsuarios){
   $('gProf').innerHTML=''; $('gModo').innerHTML=''; $('gDias').innerHTML='';
   $('gBody').innerHTML='<div class="msg">Leyendo los usuarios…</div>'; window.scrollTo(0,0);
   setTimeout(avisoSesionGestor,1500);   // cuando el script ya ha dicho si la base está encendida
+  if(!gestAvisos) setTimeout(()=>cargaGestAvisos().then(()=>{ if(gestVista==='personas'&&!gestP&&gestAvisos&&gestU) try{ pintaUsuarios(); }catch(e){} }),900);
   // Rápido: se pinta al momento con la última lista guardada y las dos lecturas
   // (perfiles y fichas) van a la vez; al llegar, se pone al día por detrás.
   const pU=api({action:'g_usuarios'}).then(u=>({u}),e=>({e}));
@@ -3985,6 +4010,8 @@ function rsAvisos(p,F,dias){
     av.push(['mal','No tiene rutina: móntale un mesociclo para que pueda entrenar','meso','Crear mesociclo']);
   if(F&&!F.correos.length) av.push(['mal','Sin correo de Google: no puede entrar en la app','ficha','Ponerle el correo']);
   if(F&&F.estado==='pausa') av.push(['avi','En pausa: no puede entrar hasta que lo actives','ficha','Activarlo']);
+  { const a=gestAvisos&&gestAvisos[p.id], pe=a&&checkPendiente(a.dia,a.ult); if(pe) av.push(['avi',pe==='hoy'?'Hoy le toca check y aún no ha apuntado su peso':'No ha hecho el check del '+DIAS_SEM[a.dia]+(a.ult?' (último peso: '+a.ult.split('-').reverse().join('/')+')':''),'progreso','Ver su progreso']); }
+  { const r=(panelDat||[]).find(x=>x.p&&x.p.id===p.id&&!x.error); if(r&&r.hace!==null&&r.hace>=4) av.push(['mal','Lleva '+r.hace+' días sin entrenar','entreno','Ver su entreno']); }
   if(!av.length) return '';
   return '<div class="rsav">'+av.map(a=>'<div class="rsa '+a[0]+'"><span>'+esc(a[1])+'</span>'
     +'<button data-ir="'+a[2]+'">'+esc(a[3])+'</button></div>').join('')+'</div>';
@@ -4099,6 +4126,8 @@ function pintaUsuarios(){
     const r=dePanel(p.id), al=[];
     if(!p.correos.length) al.push('<span class="mal">sin correo: no puede entrar</span>');
     if(p.estado==='pausa') al.push('<span class="avi">esperando que lo actives</span>');
+    { const a=gestAvisos&&gestAvisos[p.id], pe=a&&checkPendiente(a.dia,a.ult); if(pe) al.push('<span class="avi">'+(pe==='hoy'?'hoy toca check':'falta el check del '+DIAS_SEM[a.dia])+'</span>'); }
+    if(r&&r.hace!==null&&r.hace>=4&&p.estado==='activo') al.push('<span class="mal">'+r.hace+' días sin entrenar</span>');
     if(r){
       al.push(r.ult===null?'<span class="mal">sin entrenar todavía</span>'
         :'entrenó <b>'+(r.hace===0?'hoy':r.hace===1?'ayer':'hace '+r.hace+' días')+'</b>');
@@ -4136,6 +4165,7 @@ function pintaUsuarios(){
       +'<div><label>Saludo</label><select id="gfSex">'+opts(SEXO,F.sexo||'')+'</select></div>'
       +(F.fijo?'':'<div><label>Estado</label><select id="gfEst">'+opts(EST,F.estado)+'</select></div>')
       +'<div><label>Inicio</label><input type="text" id="gfIni" maxlength="20" value="'+esc(F.inicio)+'" placeholder="dd/mm/aaaa"></div>'
+      +'<div><label>Día de check</label><select id="gfDck"><option value="">Sin aviso</option>'+DIAS_SEM.slice(1).map((d,i)=>'<option value="'+(i+1)+'">'+d.charAt(0).toUpperCase()+d.slice(1)+'</option>').join('')+'</select></div>'
       +'<div style="grid-column:1/-1"><label>Objetivo</label><input type="text" id="gfObj" maxlength="160" value="'+esc(F.objetivo)+'"></div>'
       +'<div style="grid-column:1/-1"><label>Notas privadas · el cliente no las ve nunca</label><textarea id="gfNot" rows="5">'+esc(F.notas)+'</textarea></div>'
       +(F.fijo?'':'<div class="chk" style="grid-column:1/-1"><input type="checkbox" id="gfCom"'+(/^s/i.test(F.compartida)?' checked':'')+'><span>Compartir su hoja de cálculo con su correo (no hace falta para usar la app)</span></div>')
@@ -4199,7 +4229,12 @@ function pintaUsuarios(){
     if($('gfPriv')) pintaPriv(F);
     api({action:'g_planes',id:F.id}).then(r=>{ const c=$('gfPlanes'); if(!c||gestFicha!==F.id) return;
       c.innerHTML=(r.planes||[]).length?'<b>Historial de planes</b><br>'+r.planes.slice().reverse().map(x=>esc(x.fecha)+' · '+esc(x.tipo)+' · '+esc(x.plan)+(x.comentario?' — '+esc(x.comentario):'')).join('<br>'):'Sin planes anotados todavía.'; }).catch(()=>{});
+    { const T=window.TRACKER_SB, sel=$('gfDck');
+      if(sel){ if(T&&T.avisos&&T.activo&&T.activo()){ sel.disabled=true; T.avisos.diaLee(F.id).then(d=>{ sel.value=d?String(d):''; sel.dataset.ini=sel.value; sel.disabled=false; }).catch(()=>{ sel.disabled=false; sel.dataset.ini=''; }); }
+        else { sel.disabled=true; sel.title='Hace falta la base de datos'; } } }
     $('gfOk').onclick=async()=>{
+      { const sel=$('gfDck'), T=window.TRACKER_SB; if(sel&&!sel.disabled&&sel.value!==(sel.dataset.ini||'')&&T&&T.avisos){
+          try{ await T.avisos.diaPon(F.id,sel.value?+sel.value:null); sel.dataset.ini=sel.value; gestAvisos=null; }catch(e){ gestUmsg=['bad','No se ha podido guardar el día de check: '+esc((e&&e.message)||e)+'.']; } } }
       if(gestU&&gestU.deCopia){ $('gBody').querySelector('#gfOk').textContent='Un momento, poniendo al día…'; return; }
       const campos={ servicio:$('gfSrv').value, sexo:$('gfSex').value, inicio:$('gfIni').value.trim(), objetivo:$('gfObj').value.trim(), notas:$('gfNot').value };
       if(!F.fijo){
@@ -7427,6 +7462,7 @@ function goHome(){
   $('ttl').textContent=TITULO; $('sub').textContent=VERSION;
   sueltaWL(); pintaHome(); renderNov(); window.scrollTo(0,0);
   ajustaHome(); setTimeout(ajustaHome,60);
+  if(!misAvisos||misAvisos.pid!==P.id||Date.now()-(misAvisos.ts||0)>10*60000) setTimeout(()=>cargaMisAvisos().then(()=>{ if(misAvisos) misAvisos.ts=Date.now(); }),400);
   miraFicha();
 }
 function enInicio(){ const e=$('vHome'); return !!e&&!e.classList.contains('hide'); }
@@ -7479,6 +7515,11 @@ function pintaHome(){
   const v=$('vHome'); if(!v) return;
   [...v.querySelectorAll('.homebtn,.homevol,.homeses')].forEach(e=>e.remove());
   if(!v.classList.contains('hide')){ const bk=$('back'); if(bk) bk.classList.add('hide'); }   // en el inicio no hay a dónde volver
+  [...v.querySelectorAll('.homeav')].forEach(e=>e.remove());
+  { const a=misAvisos&&P&&misAvisos.pid===P.id?misAvisos:null, pe=a&&checkPendiente(a.dia,a.ult);
+    if(pe&&!(v.classList.contains('dos'))){ const b=document.createElement('button'); b.className='homeav'; b.id='hAviso';
+      b.innerHTML='<b>'+(pe==='hoy'?'Hoy toca check':'Te falta el check del '+DIAS_SEM[a.dia])+'</b><span>Apunta tu peso en ayunas · toca aquí</span>';
+      b.onclick=()=>goCheck(); v.insertBefore(b,v.firstChild); } }
   const eligiendo=gestPuede()&&homeElegido!=='tracker';
   v.classList.toggle('dos',eligiendo);
   document.body.classList.toggle('elige',eligiendo);
@@ -7861,6 +7902,7 @@ async function guardaPeso(){
     await window.TRACKER_SB.peso.pon(pid,hoyISO(),n);
     $('chPeso').value=kgTxt(n);
     $('chMsg').className='msg'; $('chMsg').textContent='Guardado: '+kgTxt(n)+' kg.'; cargaChkHist();
+    if(misAvisos&&misAvisos.pid===pid) misAvisos.ult=hoyISO();   // ya no falta el check
   }catch(e){
     $('chMsg').className='msg bad';
     $('chMsg').textContent='No he podido guardarlo: '+errHumano(e).replace(/\.$/,'')+'. Inténtalo otra vez.';
