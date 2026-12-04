@@ -1632,7 +1632,7 @@
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.16';
-const BUILD=108;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=109;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -3840,6 +3840,12 @@ const ETIQUETAS=['lácteo','lactosa','gluten','huevo','pescado','marisco','fruto
 
 const dnCompraTxt=l=>l.map(x=>'· '+x.nombre+': '+(x.ud==='ud'||x.ud==='ración'?n1(x.q,1)+' '+(x.ud==='ud'?'ud':'raciones'):(x.q>=1000?n1(x.q/1000,2)+(x.ud==='ml'?' l':' kg'):n1(x.q)+' '+x.ud))).join('\n');
 /* ---- PDF de la dieta: vista imprimible; «Guardar como PDF» del navegador ---- */
+/* Exportar la dieta para el asesorado (PDF y texto). Lo que ve él: su dieta y lo que suma,
+   sin el objetivo del gestor. Si entreno y descanso son iguales, una sola línea de totales.
+   Alternativas debajo de la principal, cada una en su línea. */
+
+const dnCantTxt=a=>a.alim.por==='ración'?'':(String(a.cant).replace('.',',')+' '+dnUd(a.alim)+' ');
+const dnDiaEt=l=>l.dia==='ambos'?'':l.dia==='entreno'?'Entreno':l.dia==='descanso'?'Descanso':'Día alto';
 
 /* Copiar entreno → descanso: las líneas de entreno se duplican como descanso.
    Si ya había de descanso, se sustituyen (el aviso lo da la pantalla). */
@@ -6054,10 +6060,10 @@ if('serviceWorker' in navigator){
 /* ---- Gestor aparte (gestor.js): se carga la primera vez que hace falta ---- */
 let _gestCarga=null;
 function cargaGestor(){
-  if(window.__GESTOR===108) return Promise.resolve();
+  if(window.__GESTOR===109) return Promise.resolve();
   return _gestCarga||(_gestCarga=new Promise((ok,ko)=>{
-    const s=document.createElement('script'); s.src='./gestor.js?b=108';
-    s.onload=()=>{ if(window.__GESTOR===108) ok(); else { _gestCarga=null; ko(new Error('el gestor no es de esta versión: recarga la página')); } };
+    const s=document.createElement('script'); s.src='./gestor.js?b=109';
+    s.onload=()=>{ if(window.__GESTOR===109) ok(); else { _gestCarga=null; ko(new Error('el gestor no es de esta versión: recarga la página')); } };
     s.onerror=()=>{ _gestCarga=null; s.remove(); ko(new Error('no se ha podido cargar el gestor: revisa la conexión')); };
     document.head.appendChild(s);
   }));

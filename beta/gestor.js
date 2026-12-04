@@ -1,4 +1,4 @@
-/* Gestor de TRACKER XLIV (BUILD 108). Se carga solo al entrar en el gestor. */
+/* Gestor de TRACKER XLIV (BUILD 109). Se carga solo al entrar en el gestor. */
 async function cargaGestAvisos(){
   const T=window.TRACKER_SB; if(!T||!T.avisos||!(T.activo&&T.activo())) return;
   try{ gestAvisos=await T.avisos.todos(); }catch(e){}
@@ -1336,19 +1336,45 @@ function dnCompra(d,dias){
       const k=a.alim.id; (tot[k]=tot[k]||{nombre:a.alim.nombre,ud:dnUd(a.alim),q:0}).q+=dnNum(a.cant)*n; })); });
   return Object.values(tot).sort((x,y)=>x.nombre.localeCompare(y.nombre,'es'));
 }
+function dnExpDias(d,obj){
+  const hay=k=>d.comidas.some(c=>c.lineas.some(l=>l.dia===k));
+  const dias=[['entreno','Día de entreno'],['descanso','Día de descanso']].concat(hay('alto')||(obj&&obj.alto&&+obj.alto.kcal)?[['alto','Día alto']]:[]);
+  const igual=!hay('entreno')&&!hay('descanso')&&!hay('alto');
+  return {dias,igual};
+}
 function dnPdfHtml(nombre,d,obj,desde){
-  const dias=[['entreno','Día de entreno'],['descanso','Día de descanso']].concat(d.comidas.some(c=>c.lineas.some(l=>l.dia==='alto'))||(obj.alto&&+obj.alto.kcal)?[['alto','Día alto']]:[]);
-  const mac=t=>'<b style="color:#7a4fd6">'+n1(t.k)+' kcal</b> · <span style="color:#b0652b">P '+n1(t.p)+' g</span> · <span style="color:#2a78c9">HC '+n1(t.hc)+' g</span> · <span style="color:#a4810f">G '+n1(t.g)+' g</span>';
-  const cant=a=>a.alim.por==='ración'?'':(String(a.cant).replace('.',',')+' '+dnUd(a.alim)+' ');
-  let h='<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Dieta · '+esc(nombre)+'</title><style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:28px;font-size:13px}h1{font-size:20px;margin:0}h2{font-size:15px;margin:18px 0 6px;border-bottom:1px solid #ccc;padding-bottom:3px}table{border-collapse:collapse;width:100%}td{padding:4px 6px;border-bottom:1px solid #eee;vertical-align:top}.d{color:#666;font-size:11px}.o{color:#555}@media print{body{margin:12mm}}</style></head><body>'
-    +'<h1>Dieta de '+esc(nombre)+'</h1><div class="d">Rige desde el '+new Date(desde||Date.now()).toLocaleDateString('es-ES')+'</div>';
-  h+='<h2>Objetivo</h2><table>'+dias.map(x=>'<tr><td>'+x[1]+'</td><td>'+(obj[x[0]]&&+obj[x[0]].kcal?mac({k:+obj[x[0]].kcal,p:+obj[x[0]].prot||0,hc:+obj[x[0]].hc||0,g:+obj[x[0]].grasa||0}):'—')+'</td></tr>').join('')+'</table>';
-  d.comidas.forEach(c=>{ h+='<h2>'+esc(c.nombre)+(c.hora?' <span class="d">· '+esc(c.hora)+'</span>':'')+'</h2><table>';
-    c.lineas.forEach(l=>{ const v=l.alts.filter(a=>a.alim); if(!v.length) return;
-      h+='<tr><td>'+v.map(a=>cant(a)+esc(a.alim.nombre)).join(' <span class="o">o</span> ')+'</td><td class="d" style="width:90px">'+(l.dia==='ambos'?'':l.dia==='entreno'?'Entreno':l.dia==='descanso'?'Descanso':'Día alto')+'</td></tr>'; });
-    h+='</table>'; });
-  h+='<h2>Totales</h2><table>'+dias.map(x=>'<tr><td>'+x[1]+'</td><td>'+mac(dnTotDia(d,x[0]))+'</td></tr>').join('')+'</table>';
-  if((d.notas||'').trim()) h+='<h2>Instrucciones</h2><div>'+esc(d.notas).replace(/\n/g,'<br>')+'</div>';
+  const {dias,igual}=dnExpDias(d,obj);
+  const mac=(t,peq)=>'<span class="k">'+n1(t.k)+' kcal</span>'+(peq?'':'')+'<span class="m"><i class="p">P '+n1(t.p)+'</i><i class="h">HC '+n1(t.hc)+'</i><i class="g">G '+n1(t.g)+'</i></span>';
+  const fecha=new Date(desde||Date.now()).toLocaleDateString('es-ES');
+  let h='<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Dieta · '+esc(nombre)+'</title><style>'
+    +'@page{size:A4;margin:0}*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#15161a;margin:0;padding:12mm 13mm;font-size:12px;line-height:1.35}'
+    +'.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #15161a;padding-bottom:6px}.top h1{font-size:21px;margin:0;letter-spacing:-.01em}.top .marca{font-size:10px;font-weight:800;letter-spacing:.14em;color:#6b6f7a}.top .f{font-size:11px;color:#6b6f7a;text-align:right}'
+    +'.tot{display:flex;gap:8px;margin:10px 0 12px}.tot div{flex:1;border:1px solid #e2e3e8;border-radius:8px;padding:7px 10px}.tot b{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#6b6f7a;margin-bottom:2px}'
+    +'.k{font-weight:800;color:#15161a;margin-right:8px}.m i{font-style:normal;margin-right:7px;font-size:11px}.p{color:#b0652b}.h{color:#2a78c9}.g{color:#a4810f}'
+    +'.grid{columns:2;column-gap:12px}.c{break-inside:avoid;border:1px solid #e2e3e8;border-radius:8px;margin:0 0 10px;overflow:hidden}'
+    +'.c header{display:flex;justify-content:space-between;align-items:baseline;gap:6px;background:#f3f4f7;padding:6px 10px}.c header b{font-size:13px}.c header small{font-size:10.5px}'
+    +'.l{padding:5px 10px;border-top:1px solid #eef0f3}.l:first-of-type{border-top:0}.l .a,.l .o{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.l .a>span:first-child{font-weight:600}.l .o{color:#5b5f6a;font-size:11px;padding-left:12px}.l .o>span:first-child:before{content:"o ";color:#9a9ea8}.mc{white-space:nowrap;font-size:9.5px;color:#7a7e88;font-weight:400}.mc b{color:#15161a;font-weight:700}'
+    +'.et{display:inline-block;font-size:9.5px;font-weight:700;border:1px solid #c9ccd4;border-radius:4px;padding:0 4px;margin-left:5px;color:#5b5f6a;vertical-align:1px}'
+    +'.ins{break-inside:avoid;border:1px solid #e2e3e8;border-radius:8px;padding:8px 12px;margin-top:2px}.ins b{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#6b6f7a;margin-bottom:4px}.ins ul{margin:0;padding-left:16px}.ins li{margin:2px 0}'
+    +'.pie{margin-top:10px;font-size:10px;color:#8a8e98;text-align:center}'
+    +'</style></head><body>'
+    +'<div class="top"><div><div class="marca">TRACKER XLIV</div><h1>Dieta · '+esc(nombre)+'</h1></div><div class="f">Desde el '+fecha+'</div></div>';
+  // Lo que suma la dieta (por tipo de día; uno solo si son iguales)
+  h+='<div class="tot">'+(igual?'<div><b>Cada día</b>'+mac(dnTotDia(d,'entreno'))+'</div>'
+      :dias.map(x=>'<div><b>'+x[1]+'</b>'+mac(dnTotDia(d,x[0]))+'</div>').join(''))+'</div>';
+  h+='<div class="grid">';
+  d.comidas.forEach(c=>{ const ls=c.lineas.filter(l=>l.alts.some(a=>a.alim)); if(!ls.length) return;
+    const t=dnTotComida(c,'entreno');
+    h+='<section class="c"><header><b>'+esc(c.nombre)+(c.hora?' <small style="font-weight:400;color:#6b6f7a">· '+esc(c.hora)+'</small>':'')+'</b><small>'+mac(t)+'</small></header>';
+    const mc=a=>{ const m=dnMac(a); return m&&m.k>0?'<span class="mc"><b>'+n1(m.k)+'</b> · P '+n1(m.p)+' · HC '+n1(m.hc)+' · G '+n1(m.g)+'</span>':''; };
+    ls.forEach(l=>{ const v=l.alts.filter(a=>a.alim), et=dnDiaEt(l);
+      h+='<div class="l"><div class="a"><span>'+esc(dnCantTxt(v[0])+v[0].alim.nombre)+(et?'<span class="et">'+et+'</span>':'')+'</span>'+mc(v[0])+'</div>'
+        +v.slice(1).map(a=>'<div class="o"><span>'+esc(dnCantTxt(a)+a.alim.nombre)+'</span>'+mc(a)+'</div>').join('')+'</div>'; });
+    h+='</section>'; });
+  h+='</div>';
+  const ins=String(d.notas||'').split('\n').map(x=>x.replace(/^\s*[-•·*]\s*/,'').trim()).filter(Boolean);
+  if(ins.length) h+='<div class="ins"><b>Instrucciones</b><ul>'+ins.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
+  h+='<div class="pie">Pesos en crudo. Las alternativas de cada línea son equivalentes: elige una.</div>';
   return h+'</body></html>';
 }
 function dnCopiaED(d){
@@ -1652,14 +1678,19 @@ function dnCompraSecc(d,dias){
   return DN_SECC.filter(s=>g[s]).map(s=>[s,g[s]]);
 }
 function dnTexto(nombre,d,obj){
-  const dias=[['entreno','Entreno'],['descanso','Descanso']].concat(d.comidas.some(c=>c.lineas.some(l=>l.dia==='alto'))?[['alto','Día alto']]:[]);
+  // Para WhatsApp: solo la opción principal de cada línea (la que cuentan los totales), con sus kcal y macros
+  const {dias,igual}=dnExpDias(d,obj);
   const mac=t=>n1(t.k)+' kcal · P '+n1(t.p)+' · HC '+n1(t.hc)+' · G '+n1(t.g);
-  let s='DIETA · '+nombre+'\n';
-  dias.forEach(x=>{ s+=x[1]+': '+mac(dnTotDia(d,x[0]))+(obj[x[0]]&&+obj[x[0]].kcal?' (objetivo '+n1(+obj[x[0]].kcal)+')':'')+'\n'; });
-  d.comidas.forEach(c=>{ s+='\n'+c.nombre.toUpperCase()+(c.hora?' · '+c.hora:'')+'\n';
-    c.lineas.forEach(l=>{ const v=l.alts.filter(a=>a.alim); if(!v.length) return;
-      s+='- '+v.map(a=>(a.alim.por==='ración'?'':String(a.cant).replace('.',',')+' '+dnUd(a.alim)+' ')+a.alim.nombre).join(' o ')+(l.dia!=='ambos'?' ('+(l.dia==='alto'?'día alto':l.dia)+')':'')+'\n'; }); });
-  if((d.notas||'').trim()) s+='\nINSTRUCCIONES\n'+d.notas.trim()+'\n';
+  let s='*DIETA · '+nombre+'*\n';
+  if(igual) s+='Cada día: '+mac(dnTotDia(d,'entreno'))+'\n';
+  else dias.forEach(x=>{ s+=x[1]+': '+mac(dnTotDia(d,x[0]))+'\n'; });
+  d.comidas.forEach(c=>{ const ls=c.lineas.filter(l=>l.alts.some(a=>a.alim)); if(!ls.length) return;
+    s+='\n*'+c.nombre.toUpperCase()+'*'+(c.hora?' · '+c.hora:'')+' — '+mac(dnTotComida(c,'entreno'))+'\n';
+    ls.forEach(l=>{ const a=l.alts.find(x=>x.alim), et=dnDiaEt(l), m=dnMac(a);
+      s+='• '+dnCantTxt(a)+a.alim.nombre+(et?' ('+et.toLowerCase()+')':'')+(m&&m.k>0?' — '+mac(m):'')+'\n'; }); });
+  const ins=String(d.notas||'').split('\n').map(x=>x.replace(/^\s*[-•·*]\s*/,'').trim()).filter(Boolean);
+  if(ins.length) s+='\n*INSTRUCCIONES*\n'+ins.map(x=>'• '+x).join('\n')+'\n';
+  s+='\n_Pesos en crudo._\n';
   return s;
 }
 function dnTeclas(){
@@ -2447,4 +2478,4 @@ function gestVolumen(D){
     +'«Esta semana»: series efectivas de lunes a hoy; escribe el rango que quieres para cada grupo (p. ej. 10–16) y se guarda en su ficha. La barra compara con el máximo de la tabla. «Cambio»: series efectivas del último microciclo frente al anterior. Cuentan todas las sesiones, también en otro gimnasio.</div></details>';
   return h;
 }
-window.__GESTOR=108;
+window.__GESTOR=109;
