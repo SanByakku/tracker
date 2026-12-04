@@ -265,6 +265,43 @@
   .dcard.plegada>:not(.dhead){display:none}
   .dcard.rok .dhead h3{cursor:pointer} .dcard.rok .dhead h3::after{content:' ▾';font-size:.8em;color:var(--dim2)} .dcard.rok:not(.plegada) .dhead h3::after{content:' ▴'}
   .semnota{font-size:13px;font-style:italic;margin-top:6px;opacity:.85}
+  .gfobj{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:10px}
+  .gfobj small{display:block;font-size:11px;color:var(--dim2);margin-bottom:4px}
+  .gfobj select,.gfobj input{width:100%}
+  .chip.fase{color:var(--acc);border-color:#4e6318;background:var(--accd);margin-left:8px;vertical-align:middle;font-size:11.5px}
+  .gfhead .tx b{display:inline}
+  /* Resumen de una persona */
+  .rs2{display:flex;flex-direction:column;gap:14px}
+  .rshead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;margin:0}
+  .rshead .av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#0b0d12;font-weight:800;font-size:17px;flex:none}
+  .rshead .tx{display:flex;flex-direction:column;gap:3px;min-width:0}.rshead .tx b{font-size:18px;display:inline} .rshead .d{font-size:12.5px;opacity:.72}
+  .rshead .sp{flex:1} .rshead .chip{font-size:12px;padding:3px 10px;border-radius:99px;border:1px solid var(--line)}
+  .rshead .chip.ok{color:#9fe870;border-color:rgba(159,232,112,.4)} .rshead .chip.avi{color:#f0b23c;border-color:rgba(240,178,60,.4)}
+  .rshead .chip.fase{color:var(--acc);border-color:#4e6318;background:var(--accd);margin-left:8px;font-size:11.5px}
+  .rsacc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-left:6px}
+  .rsacc button,.rsacc .minibtn{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;font-size:13px;font-weight:700;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);text-decoration:none}
+  .rsacc button:first-child{background:var(--acc);border-color:var(--acc);color:#0b0d12}
+  .rskpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+  .rsk{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 14px;display:flex;flex-direction:column;gap:3px;min-width:0}
+  .rsk .l{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--dim2)}
+  .rsk b{font-size:21px} .rsk small{font-size:12px;color:var(--dim)} .rsk.mal b{color:#ff6b5e}
+  .rsk .up{color:#4ade80} .rsk .avi{color:#f2b84b}
+  .rsbar{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px} .rsbar i{display:block;height:100%;background:var(--acc)}
+  .rs2 .rsgrid.dos{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+  .rs2 #rsA,.rs2 #rsB{display:flex;flex-direction:column;gap:14px} .rs2 .gcard{margin:0}
+  .rs2 .lab{display:flex;align-items:center;gap:8px} .rs2 .lab .sp{flex:1} .rs2 .lab a{color:var(--acc);font-size:12.5px;letter-spacing:0;text-transform:none;font-weight:700;cursor:pointer}
+  .rsdias{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+  .rsdia{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:12.5px;color:var(--dim)} .rsdia b{display:block;font-size:14px;color:var(--txt);margin-bottom:2px}
+  .rsdia.ok span{color:#4ade80} .rsdia.now{border-color:var(--acc)} .rsdia.now span{color:var(--acc);font-weight:700}
+  .rsses{display:grid;grid-template-columns:110px minmax(0,1fr) 170px 90px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+  .rsses:first-of-type{border-top:0} .rsses .mu{color:var(--dim2)} .rsses .up{color:#4ade80}
+  .rschart{display:flex;align-items:flex-end;gap:10px;height:130px}
+  .rschart>div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:11.5px;color:var(--dim)}
+  .rschart i{display:block;width:100%;border-radius:6px 6px 0 0;background:var(--line)} .rschart i.h{background:var(--acc)} .rschart em{font-style:normal;font-size:11px;color:var(--dim2)}
+  .rscqg{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+  .rscqg>div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13px} .rscqg>div>span:first-child{color:var(--dim)} .rscqg>div>span:last-child{text-align:right}
+  .rsnota{font-size:13.5px;white-space:pre-wrap;line-height:1.5}
+  @media (max-width:1250px){ .rskpis{grid-template-columns:repeat(3,minmax(0,1fr))} .rs2 .rsgrid.dos{grid-template-columns:1fr} }
   /* Check por pasos */
   .chpasos{display:flex;gap:8px;margin:0 0 12px}
   .chpasos button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);font-size:13px;font-weight:750}
@@ -595,6 +632,7 @@
   .prow .pn{display:flex;align-items:center;gap:10px;font-weight:750;font-size:14px}
   .prow .pn::before{content:attr(data-ini);width:32px;height:32px;border-radius:50%;background:var(--line);color:var(--txt);display:grid;place-items:center;font-size:11.5px;font-weight:800;flex:none}
   .prow .psv{font-size:12.5px;color:var(--dim)}
+  .pnt{display:flex;flex-direction:column;gap:2px}.pnt small{font-size:11.5px;font-weight:600;color:var(--dim)}.pnt small:empty{display:none}.pnt em{font-style:normal;color:var(--acc);margin-right:6px}
   .prow .chip{display:inline-block;font-size:11px;font-weight:750;border-radius:999px;padding:3px 8px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);margin:1px 4px 1px 0}
   .prow .chip.ok{color:#4ade80;border-color:#1f4a2c;background:#13271a} .prow .chip.avi{color:#f2b84b;border-color:#4d3a17;background:#2a2112} .prow .chip.bad{color:#ff6b5e;border-color:#4d2420;background:#2a1513}
   .prow .mu{color:var(--dim2)} .prow .dn{color:#ff6b5e} .prow .up{color:#4ade80} .prow .avi{color:#f2b84b}
@@ -1543,6 +1581,13 @@
 <script type="application/json" id="cambiosData">
 [
   {
+    "v": "v1.4.18",
+    "f": "04/12/2026",
+    "c": [
+      "Mejoras técnicas."
+    ]
+  },
+  {
     "v": "v1.4.17",
     "f": "04/12/2026",
     "c": [
@@ -1807,11 +1852,11 @@
     ]
   }
 ]
-</script><script src="./datos-supabase.js?r=32"></script>
+</script><script src="./datos-supabase.js?r=33"></script>
 <script>
 /* ============ PERFILES ============ */
-const VERSION='v1.4.17 beta';
-const BUILD=111;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const VERSION='v1.4.18 beta';
+const BUILD=112;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -3824,6 +3869,15 @@ const datosGasto=r=>{ const f=(r&&r.ficha)||{};
 
 /* Ficha rediseñada: cabecera con lo esencial, barra de guardar arriba (llamativa cuando hay cambios),
    día de check con L-D y abajo los accesos, la hoja y los datos. Se monta sobre las tarjetas de siempre. */
+/* Fase y objetivo de la Ficha: dos desplegables y un detalle. La fase es ficha.fase de la base (la misma del cuestionario);
+   el objetivo y el detalle se guardan juntos en el campo «Objetivo» del registro: «Ganar músculo · detalle». */
+const METAS=['Ganar músculo','Perder grasa','Mantener','Preparar competición','Salud y rendimiento'];
+const FOBJ={pid:'',perfil:'',fase:'',antes:'',cambio:false};
+
+const objJunta=(m,d)=>[m,(d||'').trim()].filter(Boolean).join(' · ');
+const faseTxt=f=>(FASES.find(x=>x[0]===f)||['',''])[1];
+
+
 
 
 /* Tarjeta de la Ficha: datos, gasto desglosado y objetivo a mano */
@@ -3844,8 +3898,22 @@ const fichaDe=id=>((gestU&&gestU.perfiles)||[]).find(x=>x.id===id)||null;
 /* Lo que hay que arreglar de esta persona, antes que nada. */
 
 /* Último entreno, microciclo y peso: lo que antes había que buscar entrando. */
+function rsDatos(p){
+  const r=(panelDat||[]).find(x=>x.p&&x.p.id===p.id&&!x.error);
+  const ult=r?(r.ult===null?'—':(r.hace===0?'hoy':r.hace===1?'ayer':'hace '+r.hace+' días')):'—';
+  const mic=r&&r.mic?('Microciclo '+r.mic):'—';
+  const adh=r&&r.adh!=null&&r.ult!==null?(r.adh+' %'):'—';
+  const c=(k,v)=>'<div><div class="k">'+k+'</div><div class="v'+(v==='—'?' dim':'')+'">'+esc(v)+'</div></div>';
+  const car=r&&r.cardio?(r.cardio.ses?r.cardio.min+' min':'0 min'):'—';
+  return '<div class="rsmini">'+c('Último entreno',ult)+c('En curso',mic)+c('Adherencia · 4 semanas',adh)+c('Cardio · esta semana',car)+'</div>'
+    +(r?'':'<div class="gley" style="margin:6px 2px 0">Para ver aquí cómo va, abre antes el «Panel de todos».</div>');
+}
+/* Resumen: cabecera con lo esencial y los accesos, seis datos de la semana (de la base y de su rutina, sin pasar por el Panel),
+   y debajo el microciclo, las últimas sesiones y el peso (izquierda) y el cuestionario y las notas (derecha). */
 
-/* Resumen: lo justo para saber por dónde anda, con los accesos de siempre. */
+
+
+/* Qué día de su microciclo le toca: el primero sin hacer del microciclo en curso */
 
 /* ---- Usuarios: quién tiene acceso, alta y baja. Todo lo decide el script;
         aquí solo se pide y se pinta. ---- */
@@ -6374,10 +6442,10 @@ if('serviceWorker' in navigator){
 /* ---- Gestor aparte (gestor.js): se carga la primera vez que hace falta ---- */
 let _gestCarga=null;
 function cargaGestor(){
-  if(window.__GESTOR===111) return Promise.resolve();
+  if(window.__GESTOR===112) return Promise.resolve();
   return _gestCarga||(_gestCarga=new Promise((ok,ko)=>{
-    const s=document.createElement('script'); s.src='./gestor.js?b=111';
-    s.onload=()=>{ if(window.__GESTOR===111) ok(); else { _gestCarga=null; ko(new Error('el gestor no es de esta versión: recarga la página')); } };
+    const s=document.createElement('script'); s.src='./gestor.js?b=112';
+    s.onload=()=>{ if(window.__GESTOR===112) ok(); else { _gestCarga=null; ko(new Error('el gestor no es de esta versión: recarga la página')); } };
     s.onerror=()=>{ _gestCarga=null; s.remove(); ko(new Error('no se ha podido cargar el gestor: revisa la conexión')); };
     document.head.appendChild(s);
   }));
