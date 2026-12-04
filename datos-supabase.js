@@ -563,14 +563,16 @@
       var r = await Promise.all([
         rest('/rest/v1/sesiones?select=perfil_id,fecha&fecha=gte.' + desde + '&order=fecha.desc&limit=5000'),
         rest('/rest/v1/dia_dieta?select=perfil_id,fecha&fecha=gte.' + L + '&limit=5000'),
-        rest('/rest/v1/medidas?select=perfil_id,fecha,peso&peso=not.is.null&fecha=gte.' + A + '&limit=5000')]);
+        rest('/rest/v1/medidas?select=perfil_id,fecha,peso&peso=not.is.null&fecha=gte.' + A + '&limit=5000'),
+        rest('/rest/v1/ficha?select=perfil_id,fase').catch(function () { return []; })]);
       var porPid = {}, de = function (pid) { return porPid[pid] || (porPid[pid] = { ult: null, ses: 0, dieta: 0, ps: [], pa: [] }); };
       (r[0] || []).forEach(function (x) { var o = de(x.perfil_id); if (!o.ult || x.fecha > o.ult) o.ult = x.fecha; if (x.fecha >= L) o.ses++; });
       (r[1] || []).forEach(function (x) { de(x.perfil_id).dieta++; });
       (r[2] || []).forEach(function (x) { var o = de(x.perfil_id); (x.fecha >= L ? o.ps : o.pa).push(+x.peso); });
+      (r[3] || []).forEach(function (x) { if (x.fase) de(x.perfil_id).fase = x.fase; });
       var med = function (l) { return l.length ? l.reduce(function (a, b) { return a + b; }, 0) / l.length : null; };
       var out = {}; Object.keys(SB_PERFILES).forEach(function (id) { var o = porPid[SB_PERFILES[id]]; if (!o) return;
-        out[id] = { ult: o.ult, ses: o.ses, dieta: o.dieta, peso: med(o.ps), pesoAnt: med(o.pa) }; });
+        out[id] = { ult: o.ult, ses: o.ses, dieta: o.dieta, peso: med(o.ps), pesoAnt: med(o.pa), fase: o.fase || '' }; });
       return out;
     },
     diaLee: async function (idApp) { var f = await rest('/rest/v1/ficha?select=dia_check&perfil_id=eq.' + (await pidDe(idApp))); return (f && f[0] && f[0].dia_check) || null; },
