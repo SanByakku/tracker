@@ -489,6 +489,53 @@
     finally { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {}; try { localStorage.removeItem(MAPK); localStorage.removeItem(PERFK); } catch (e) {} }
   }
   /* El perfil que la app llama «id» es el del script; en la base tiene otro */
+  /* Registro de errores de la app y estado del sistema (comprobación diaria) */
+  var errores = {
+    pon: async function (idApp, e) {
+      var pid = null; try { pid = idApp ? await pidDe(idApp) : null; } catch (x) {}
+      await rest('/rest/v1/errores_app', { method: 'POST', body: [{ perfil_id: pid, version: e.version || null, donde: e.donde || null,
+        mensaje: String(e.mensaje || '').slice(0, 500), detalle: e.detalle ? String(e.detalle).slice(0, 2000) : null, ua: String(navigator.userAgent || '').slice(0, 300) }],
+        headers: { Prefer: 'return=minimal' } });
+    },
+    lista: async function (dias) {
+      var desde = new Date(Date.now() - (dias || 7) * 86400000).toISOString();
+      return (await rest('/rest/v1/errores_app?select=creado_en,version,donde,mensaje,detalle,ua,perfiles(nombre)&creado_en=gte.' + desde + '&order=creado_en.desc&limit=200')) || [];
+    },
+    borra: async function () { await rest('/rest/v1/errores_app?id=gt.0', { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); },
+    estado: async function () { var l = await rest('/rest/v1/estado_sistema?select=fecha,creado_en,ok,avisos&order=fecha.desc&limit=1'); return (l && l[0]) || null; }
+  };
+  /* Rangos de volumen por grupo (series efectivas por semana): ficha.volumen_obj = { grupo: [min, max] } */
+  var volumen = {
+    lee: async function (idApp) { var f = await rest('/rest/v1/ficha?select=volumen_obj&perfil_id=eq.' + (await pidDe(idApp))); return (f && f[0] && f[0].volumen_obj) || {}; },
+    pon: async function (idApp, obj) {
+      await rest('/rest/v1/ficha?on_conflict=perfil_id', { method: 'POST', body: [{ perfil_id: await pidDe(idApp), volumen_obj: obj || {} }],
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
+    }
+  };
+  /* Avisos al abrir: día de check (ficha.dia_check, 1 = lunes … 7 = domingo) y último peso apuntado */
+  var avisos = {
+    mios: async function (idApp) {
+      var pid = await pidDe(idApp);
+      var f = await rest('/rest/v1/ficha?select=dia_check&perfil_id=eq.' + pid);
+      var m = await rest('/rest/v1/medidas?select=fecha&perfil_id=eq.' + pid + '&peso=not.is.null&order=fecha.desc&limit=1');
+      return { dia: (f && f[0] && f[0].dia_check) || null, ult: (m && m[0] && m[0].fecha) || null };
+    },
+    /* Para el gestor: los que tienen día de check, con su último peso (por id de la app) */
+    todos: async function () {
+      var f = (await rest('/rest/v1/ficha?select=perfil_id,dia_check&dia_check=not.is.null')) || [];
+      var desde = new Date(Date.now() - 21 * 86400000).toISOString().slice(0, 10);
+      var m = (await rest('/rest/v1/medidas?select=perfil_id,fecha&peso=not.is.null&fecha=gte.' + desde + '&order=fecha.desc&limit=5000')) || [];
+      var ult = {}; m.forEach(function (x) { if (!ult[x.perfil_id]) ult[x.perfil_id] = x.fecha; });
+      var porPid = {}; f.forEach(function (x) { porPid[x.perfil_id] = { dia: x.dia_check, ult: ult[x.perfil_id] || null }; });
+      var out = {}; Object.keys(SB_PERFILES).forEach(function (id) { var p = SB_PERFILES[id]; if (porPid[p]) out[id] = porPid[p]; });
+      return out;
+    },
+    diaLee: async function (idApp) { var f = await rest('/rest/v1/ficha?select=dia_check&perfil_id=eq.' + (await pidDe(idApp))); return (f && f[0] && f[0].dia_check) || null; },
+    diaPon: async function (idApp, dia) {
+      await rest('/rest/v1/ficha?on_conflict=perfil_id', { method: 'POST', body: [{ perfil_id: await pidDe(idApp), dia_check: dia || null }],
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
+    }
+  };
   var peso = {
     lee: async function (idApp, fecha) { return DB.pesoLee(await pidDe(idApp), fecha); },
     pon: async function (idApp, fecha, kg) { return DB.pesoPon(await pidDe(idApp), fecha, kg); },
@@ -776,6 +823,6 @@
       try { var p = String(ses.access_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
         return String((JSON.parse(decodeURIComponent(escape(atob(p)))) || {}).email || ''); } catch (e) { return ''; }
     },
-    consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+    consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, avisos: avisos, errores: errores, volumen: volumen, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();

@@ -237,6 +237,9 @@
   .homeses b{font-weight:700} .homeses small{color:var(--dim2);font-size:12px;margin-left:6px}
   .homeses .hsp{width:9px;height:9px;border-radius:50%;background:var(--dim2)} .homeses.ok .hsp{background:var(--acc)} .homeses.mal .hsp{background:var(--warn,#e0a030)}
   .homeses.mal{border-color:#6a5420}
+  .homeav{display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex:0 0 auto;width:100%;padding:12px 16px;border-radius:14px;border:1px solid #6a5420;background:#2a2312;color:var(--txt);text-align:left;cursor:pointer}
+  .homeav b{color:#f2b84b;font-size:15px} .homeav span{font-size:12.5px;color:var(--dim)}
+  body.pc #vHome:not(.dos) .homeav{flex:0 0 100%;max-height:70px}
   #vHome:not(.dos) .homeses{flex:0 0 auto;min-height:40px;font-size:13px}
   body.pc #vHome:not(.dos) .homeses{flex:0 0 100%;align-self:center;height:auto;max-height:52px}
   body.elige{max-width:980px}
@@ -694,6 +697,13 @@
     font-size:12px;font-weight:650}
   .pendbar .pb2 .dz{background:#3a1a16;color:var(--bad)}
   .syn{cursor:pointer}
+  .qq{display:inline-grid;place-items:center;width:17px;height:17px;min-height:0;padding:0;margin-left:6px;border-radius:50%;border:1px solid #3a4150;background:transparent;color:var(--dim);font-size:10.5px;font-weight:800;line-height:1;vertical-align:middle;cursor:pointer}
+  .qqpop{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:80;background:#1c2029;border:1px solid #3a4150;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:520px;margin:0 auto}
+  .qqpop b{display:block;margin-bottom:4px;color:var(--acc)}
+  #chProg .cardio .csem{margin-top:0;padding-top:0;border-top:0}
+  .cardio .csem{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
+  .cardio .csem:empty{display:none} .cardio .csem b{color:var(--txt);font-size:15px}
+  .cardio .csem i{flex:1 0 100%;height:6px;border-radius:4px;background:#2a2f3a;overflow:hidden} .cardio .csem u{display:block;height:100%;background:var(--acc);text-decoration:none}
   .pick{position:relative}
   .soloAncho{display:none}
   @media (min-width:900px){ .soloAncho{display:block} }
@@ -706,6 +716,16 @@
   .gseg button.on{background:var(--accd);border-color:var(--acc);color:var(--acc)}
   #gDias{display:flex;flex-wrap:wrap;gap:6px}
   .gvol .gcmb{width:1%;white-space:nowrap;padding-right:14px} .gvol .gcmb .dim{color:var(--dim2)}
+  .gvol .gsem{white-space:nowrap} .gvol .gsem b{font-size:15px;margin-right:6px} .gvol .gsem.bajo b{color:var(--warn)} .gvol .gsem.alto b{color:var(--bad)} .gvol .gsem.ok b{color:var(--acc)}
+  .gvol .grg{width:64px;min-height:26px;padding:2px 6px;font-size:12px;border-radius:7px;border:1px solid var(--line);background:#12151b;color:var(--txt);text-align:center}
+  .gest-est{margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px solid #6a5420;background:#2a2312;font-size:13.5px}
+  .gest-est.ok{border-color:var(--line);background:var(--panel);color:var(--dim)} .gest-est summary{cursor:pointer} .gest-est ul{margin:8px 0 0 18px;padding:0} .gest-est li{margin:3px 0}
+  .gerr pre{white-space:pre-wrap;font-size:11px;color:var(--dim);margin:6px 0 0;max-width:640px} .gerr summary{cursor:pointer}
+  #semTxt{box-sizing:border-box;background:#12151b;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:13px;line-height:1.5}
+  .semgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start;margin-bottom:12px}
+  .sem .sf{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #1f242e;font-size:13.5px} .sem .sf:last-child{border-bottom:0}
+  .sem .sf span{color:var(--dim)} .sem .sf b.up{color:var(--acc)} .sem .sf b.down{color:var(--warn)} .sem .sf small{color:var(--dim2);font-weight:500}
+  .semses{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px} .semses span{font-size:11.5px;padding:3px 8px;border-radius:8px;background:var(--panel2);color:var(--dim)}
   .gleyd{margin:8px 2px 4px} .gleyd summary{cursor:pointer;font-size:12px;color:var(--dim);list-style:none} .gleyd summary::before{content:'▸ '} .gleyd[open] summary::before{content:'▾ '}
   .gleyd summary::-webkit-details-marker{display:none} .gleyd .gley{margin:6px 0 0}
   /* B2: los días van en su propia fila, debajo de las pestañas, y su «activo» no es verde */
@@ -1357,7 +1377,11 @@
     "v": "v1.4.16",
     "f": "04/12/2026",
     "c": [
+      "Día de check: tu entrenador fija el día; ese día, al abrir la app, verás arriba «Hoy toca check» hasta que apuntes tu peso (y «Te falta el check» si se te pasa).",
       "Cardio: apunta los minutos que has hecho; se guardan con lo que marcas (por ejemplo «Bici · 25 min»). «Paseo» pasa a llamarse «Caminar», hay una opción nueva, «Correr», y las escaleras pasan a ser «Stairmaster».",
+      "Cardio: debajo, lo que llevas esta semana frente a tu pauta («Esta semana 75 / 175 min»). También en Progreso.",
+      "Un «?» junto a Microciclo, RIR y EJ alternativo explica qué es cada cosa.",
+      "Si falla la conexión, la app lo dice claro y deja reintentar; fuera la etiqueta «hoja ok» de arriba.",
       "DIETA: «Lista de la compra», «Descargar PDF» y «Copiar dieta» pasan al final, después de las comidas.",
       "Elegir día: fuera el «Hoy toca» de arriba; lo dice la tarjeta grande.",
       "Elegir día: si hoy ya has entrenado, el día sale arriba en grande («Hoy · hecho ✓») y al tocarlo abre su resumen.",
@@ -1603,11 +1627,11 @@
   }
 ]
 </script>
-<script src="./datos-supabase.js?r=26"></script>
+<script src="./datos-supabase.js?r=28"></script>
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.16';
-const BUILD=102;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=105;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -1775,7 +1799,8 @@ let reintentar=null;
 function mostrarErrorDias(titulo,detalle){
   const b=$('dayErr'); if(!b) return;
   b.querySelector('b').textContent=titulo;
-  $('dayErrTxt').textContent=detalle||'';
+  // el detalle técnico solo lo ve el gestor; los demás, en cristiano
+  $('dayErrTxt').textContent=detalle?(ESGESTOR?detalle:errHumano(detalle)):'';
   b.classList.remove('hide');
 }
 /* ============ COPIA LOCAL (IndexedDB) ============ */
@@ -1947,7 +1972,82 @@ const enSesion=()=>!!S&&$('vPick').classList.contains('hide')&&$('vHome').classL
 /* Portada: la pantalla de inicio o la de elegir día. En las dos se sigue
    leyendo la hoja por detrás, para que al entrar ya esté todo cargado. */
 const enPortada=()=>!$('vPick').classList.contains('hide')||!$('vHome').classList.contains('hide');
-function setSyn(cls,txt){ const e=$('syn'); e.className='syn '+(cls||''); e.textContent=txt; }
+function setSyn(cls,txt){ const e=$('syn'); e.className='syn '+(cls||''); e.textContent=txt;
+  // a quien no gestiona solo le enseñamos lo que le importa: pendiente de subir o sin conexión
+  if(!ESGESTOR){ const t=String(txt||''); e.textContent=/pend/.test(t)?t.replace(/pend\.?$/,'sin subir'):/conexi/.test(t)?'sin conexión':cls==='err'?'sin conexión':'';
+    e.classList.toggle('hide',!e.textContent); } else e.classList.remove('hide'); }
+/* ---- Registro de errores: lo que falla en el móvil de cada uno llega al gestor (máx. 5 por sesión, sin repetir) ---- */
+const ERRS={vistos:{},n:0,cola:[]};
+function apuntaError(msg,detalle,donde){
+  const m=String(msg||'').slice(0,300); if(!m||/ResizeObserver loop|Script error\.?$|extension:\/\//i.test(m)) return;
+  if(ERRS.vistos[m]||ERRS.n>=5) return; ERRS.vistos[m]=1; ERRS.n++;
+  ERRS.cola.push({mensaje:m,detalle:detalle?String(detalle).slice(0,1500):null,donde:donde||'',version:VERSION+' · '+BUILD}); mandaErrores();
+}
+async function mandaErrores(){
+  const T=window.TRACKER_SB; if(!T||!T.errores||!(T.activo&&T.activo())||!ERRS.cola.length) return;
+  while(ERRS.cola.length){ const e=ERRS.cola.shift(); try{ await T.errores.pon((P&&P.id)||null,e); }catch(x){ break; } }
+}
+window.addEventListener('error',ev=>{ try{ apuntaError(ev.message||(ev.error&&ev.error.message),ev.error&&ev.error.stack,(ev.filename||'').split('/').pop()+':'+(ev.lineno||'')); }catch(e){} });
+window.addEventListener('unhandledrejection',ev=>{ try{ const r=ev.reason; apuntaError((r&&r.message)||String(r),r&&r.stack,'promesa'); }catch(e){} });
+setInterval(()=>{ try{ mandaErrores(); }catch(e){} },60000);
+/* ---- Día de check (lo fija el gestor en la Ficha): 1 = lunes … 7 = domingo ---- */
+const DIAS_SEM=['','lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+/* ¿Le falta el check? Devuelve null, 'hoy' (toca hoy y no lo ha hecho) o 'atras' (ya pasó el día esta semana y no consta) */
+function checkPendiente(dia,ult){
+  if(!dia) return null;
+  const hoy=new Date(Date.now()); hoy.setHours(0,0,0,0);
+  const dh=((hoy.getDay()+6)%7)+1, atras=(dh-dia+7)%7, debido=new Date(hoy.getTime()-atras*86400000);
+  if(ult&&String(ult)>=isoDia(debido)) return null;
+  return atras===0?'hoy':(atras<=3?'atras':null);   // pasados 3 días ya no se insiste
+}
+let misAvisos=null, gestAvisos=null;
+async function cargaMisAvisos(){
+  const T=window.TRACKER_SB; if(!T||!T.avisos||!(T.activo&&T.activo())||!P||!P.id) return;
+  try{ misAvisos=Object.assign({pid:P.id},await T.avisos.mios(P.id)); }catch(e){ return; }
+  if(!$('vHome').classList.contains('hide')) pintaHome();
+}
+async function cargaGestAvisos(){
+  const T=window.TRACKER_SB; if(!T||!T.avisos||!(T.activo&&T.activo())) return;
+  try{ gestAvisos=await T.avisos.todos(); }catch(e){}
+  try{ if(T.errores) gestEstado=await T.errores.estado(); }catch(e){}
+}
+let gestEstado=null;
+/* Estado del sistema (comprobación diaria y copia semanal) arriba de Personas */
+function estadoHtml(){
+  const e=gestEstado; if(!e) return '';
+  const av=e.avisos||[], f=String(e.fecha||'').split('-').reverse().join('/');
+  if(e.ok) return '<div class="gest-est ok">Sistema al día · comprobado el '+esc(f)+'</div>';
+  return '<details class="gest-est"><summary><b>Comprobación del '+esc(f)+'</b>: '+av.length+(av.length===1?' cosa que mirar':' cosas que mirar')+'</summary>'
+    +'<ul>'+av.map(a=>'<li>'+esc(a.texto)+(a.tipo==='errores'?' — <button class="lnk" data-err="1">ver errores</button>':'')+'</li>').join('')+'</ul></details>';
+}
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-err]'); if(b){ e.preventDefault(); gestIr('panel'); } });
+/* Errores de la app de los últimos 7 días, agrupados por mensaje */
+async function pintaErrores(caja){
+  const T=window.TRACKER_SB; if(!caja) return;
+  if(!T||!T.errores||!(T.activo&&T.activo())){ caja.innerHTML=''; return; }
+  caja.innerHTML='<div class="lab">Errores de la app · 7 días</div><div class="msg">Leyendo…</div>';
+  let l=[]; try{ l=await T.errores.lista(7); }catch(e){ caja.innerHTML='<div class="lab">Errores de la app · 7 días</div><div class="msg bad">No he podido leerlos: '+esc((e&&e.message)||e)+'.</div>'; return; }
+  if(!l.length){ caja.innerHTML='<div class="lab">Errores de la app · 7 días</div><div class="gley">Ninguno. 👍</div>'; return; }
+  const g={}; l.forEach(x=>{ const k=x.mensaje; (g[k]=g[k]||{n:0,quien:{},ult:x.creado_en,x:x}).n++; g[k].quien[(x.perfiles&&x.perfiles.nombre)||'sin sesión']=1; });
+  caja.innerHTML='<div class="lab">Errores de la app · 7 días</div><table class="gt gerr"><thead><tr><th>Error</th><th>Veces</th><th>Quién</th><th>Último</th></tr></thead><tbody>'
+    +Object.keys(g).map(k=>{ const v=g[k]; return '<tr><td class="ej"><details><summary>'+esc(k)+'</summary><pre>'+esc((v.x.donde?v.x.donde+'\n':'')+(v.x.detalle||'')+'\n'+(v.x.version||'')+'\n'+(v.x.ua||''))+'</pre></details></td><td>'+v.n+'</td><td>'+esc(Object.keys(v.quien).join(', '))+'</td><td>'+new Date(v.ult).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</td></tr>'; }).join('')
+    +'</tbody></table><div class="gform" style="margin-top:8px"><div><button id="gErrBorra">Borrar la lista</button></div></div>';
+  $('gErrBorra').onclick=async()=>{ if(!confirm('¿Borrar todos los errores apuntados?')) return; try{ await T.errores.borra(); }catch(e){} pintaErrores(caja); };
+}
+/* «?» al lado de las palabras de entrenador: una línea de explicación */
+const QQ={micro:['Microciclo','Una vuelta completa a todos tus días de entrenamiento. Al acabar el último día empieza el siguiente microciclo y la app compara con lo que hiciste en el anterior.'],
+  rir:['RIR','Repeticiones en reserva: las que te quedaban antes de no poder hacer ni una más. RIR 2 = podrías haber hecho 2 más. RIR 0 = al fallo.'],
+  ejalt:['EJ alternativo','Si la máquina está ocupada o no la hay en tu gimnasio, cambias el ejercicio solo por hoy. Tu rutina no cambia.']};
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-qq]'); const v=document.querySelector('.qqpop');
+  if(!b){ if(v&&!e.target.closest('.qqpop')) v.remove(); return; }
+  e.preventDefault(); e.stopPropagation(); if(v) v.remove(); const t=QQ[b.dataset.qq]; if(!t) return;
+  const d=document.createElement('div'); d.className='qqpop'; d.innerHTML='<b>'+t[0]+'</b>'+t[1]; d.onclick=()=>d.remove(); document.body.appendChild(d);
+  clearTimeout(window.__qqT); window.__qqT=setTimeout(()=>d.remove(),9000); },true);
+/* Un error técnico dicho en cristiano: lo que ve quien usa la app */
+function errHumano(e){ const m=String((e&&e.message)||e||'');
+  if(/Unexpected token|JSON|Failed to fetch|NetworkError|Load failed|network|timeout|abort|<!DOCTYPE|HTTP 5\d\d/i.test(m)) return 'No hay conexión con tus datos. Comprueba la cobertura y vuelve a intentarlo.';
+  if(/permiso|permission|401|403|token|sesi[oó]n/i.test(m)) return 'Tu sesión ha caducado. Vuelve a entrar con Google.';
+  return ESGESTOR?m:'Algo ha fallado al leer tus datos. Vuelve a intentarlo en un momento.'; }
 
 /* ============ LAYOUT AUTODETECTADO ============ */
 /* Lee fila 1 (cabeceras MICROCICLO n) y fila 2 (PESO/REPS/RIR/AJUSTE) y deduce
@@ -2069,7 +2169,7 @@ function botonesDias(ds){
   // Arriba: cuánto llevas del microciclo y el día que toca, en grande.
   const reales=ds.filter(d=>!esRest(d));
   const hechos=reales.filter(d=>diaHecho(d,R)).length;
-  if(R) h+='<div class="mcbar"><span class="pill">Microciclo <b>'+R+'</b></span>'
+  if(R) h+='<div class="mcbar"><span class="pill">Microciclo <b>'+R+'</b><span class="qq" role="button" tabindex="0" data-qq="micro" aria-label="Qué es">?</span></span>'
     +'<span class="pill"><b>'+hechos+'</b> de '+reales.length+'</span>'
     +'<span class="bar"><u style="width:'+Math.round(100*hechos/Math.max(1,reales.length))+'%"></u></span></div>';
   if(ds[sd]&&!esRest(ds[sd])&&!diaHecho(ds[sd],R)){
@@ -2245,7 +2345,7 @@ async function scanRolls(){
     setSyn('err','error');
     $('rollMsg').textContent = /sin cabeceras/.test(String(e&&e.message))
       ? 'No encuentro cabeceras «MICROCICLO n» en esta pestaña.'
-      : 'No he podido leer la pestaña: '+((e&&e.message)||e);
+      : errHumano(e);
   }
   renderPick();
 }
@@ -2348,7 +2448,7 @@ function pintaSust(e){
     +(x?'<div class="sn">Hoy haces <span class="sx">'+esc(x)+'</span> en lugar de '+esc(e.name)+'. No se compara con el ejercicio de la rutina.</div>':'')
     +(sustAbierto?'<div class="sf"><input id="iSust" maxlength="40" placeholder="Ejercicio que haces hoy" value="'+esc(x)+'"><button id="bSustOk">Guardar</button></div>'
         +(x?'<div class="sf"><button id="bSustNo">Volver al ejercicio de la rutina</button></div>':'')
-      :'<button id="bSust" class="sustchip">'+(x?'Cambiar EJ alt.':'EJ alternativo')+'</button>')
+      :'<button id="bSust" class="sustchip">'+(x?'Cambiar EJ alt.':'EJ alternativo')+'</button><span class="qq" role="button" tabindex="0" data-qq="ejalt" aria-label="Qué es">?</span>')
     +'</div>';
   if($('bSust')) $('bSust').onclick=()=>{ sustAbierto=true; pintaSust(e); const i=$('iSust'); if(i) i.focus(); };
   if($('bSustOk')) $('bSustOk').onclick=()=>ponSust(e,$('iSust').value);
@@ -2527,8 +2627,8 @@ async function loadSession(forzar){
   }catch(e){
     if(sLoc){ setSyn('pend','sin conexión'); if(S&&S.pid===p.id&&S.day===day) notaLocal(loc.ts); return; }
     setSyn('err','error');
-    $('pickMsg').className='msg bad'; $('pickMsg').textContent='Error al cargar: '+(e.message||e)
-      +'. Aún no hay copia de este día en el móvil.';
+    $('pickMsg').className='msg bad'; $('pickMsg').innerHTML=esc(errHumano(e))+' Aún no hay copia de este día en el móvil. <button class="mini" id="pmRe" style="margin-left:6px">Reintentar</button>';
+    const re=$('pmRe'); if(re) re.onclick=()=>{ $('pickMsg').textContent='Cargando…'; loadSession(false); };
   }
 }
 /* Lo registrado se aplica también a la copia local, sin esperar a la hoja. */
@@ -2707,7 +2807,7 @@ function renderSess(){
   }));
   const gl=gymLista(), gnom=S.gym||gl[0]||'El de siempre';
   $('sessMeta').innerHTML=`<button class="chip gymchip" id="chipGym">${esc(gnom)} ▾</button>
-    <span class="chip">Microciclo <b>${S.roll}</b></span>
+    <span class="chip">Microciclo <b>${S.roll}</b><span class="qq" role="button" tabindex="0" data-qq="micro" aria-label="Qué es">?</span></span>
     <span class="chip">Series <b>${tot}</b></span>
     <span class="chip">Tonelaje <b>${numfmt(Math.round(ton))} kg</b></span>`;
   const gb=$('gymBox'); if(gb) gb.classList.toggle('hide',!gymAbierto);
@@ -2983,7 +3083,7 @@ function renderEx(){
       ${draft.bl?'':`<div class="field vf"><div class="k">Reps</div>
         <button data-a="r+">+</button><input id="iR" inputmode="text" value="${esc(draft.r)}"><button data-a="r-">−</button>
         <div class="u">obj. ${esc(s.reps)}</div></div>`}
-      ${L.f.rir!==null?`<div class="field vf"><div class="k">RIR</div>
+      ${L.f.rir!==null?`<div class="field vf"><div class="k">RIR<span class="qq" role="button" tabindex="0" data-qq="rir" aria-label="Qué es">?</span></div>
         <button data-a="i+">+</button><input id="iRir" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(draft.rir==null?'':draft.rir)}"><button data-a="i-">−</button>
         <div class="u">${hasVal(s.rir)?'obj. '+esc(s.rir):'RIR'}</div></div>`:''}
     </div>
@@ -3498,6 +3598,7 @@ async function goGest(aUsuarios){
   $('gProf').innerHTML=''; $('gModo').innerHTML=''; $('gDias').innerHTML='';
   $('gBody').innerHTML='<div class="msg">Leyendo los usuarios…</div>'; window.scrollTo(0,0);
   setTimeout(avisoSesionGestor,1500);   // cuando el script ya ha dicho si la base está encendida
+  if(!gestAvisos) setTimeout(()=>cargaGestAvisos().then(()=>{ if(gestVista==='personas'&&!gestP&&gestAvisos&&gestU) try{ pintaUsuarios(); }catch(e){} }),900);
   // Rápido: se pinta al momento con la última lista guardada y las dos lecturas
   // (perfiles y fichas) van a la vez; al llegar, se pone al día por detrás.
   const pU=api({action:'g_usuarios'}).then(u=>({u}),e=>({e}));
@@ -3554,7 +3655,7 @@ function salGest(){
 }
 /* ---- La barra de arriba del gestor. Dos niveles y nada más: la lista de
         personas, o una persona con sus pestañas. ---- */
-const GTABS=[['resumen','Resumen'],['entreno','Entreno'],['dieta','Dieta'],['progreso','Progreso'],['ficha','Ficha']];
+const GTABS=[['resumen','Resumen'],['semana','Semana'],['entreno','Entreno'],['dieta','Dieta'],['progreso','Progreso'],['ficha','Ficha']];
 function gestBarra(){
   const V=gestVista, P2=gestP;
   if(V==='personas'||V==='alta'||V==='panel'){
@@ -3608,6 +3709,7 @@ async function gestPersona(p,tab){
   if(gestTab==='ficha'){ gestVista='persona'; pintaUsuarios2Ficha(); fichaRejilla(); pintaGasto(p); pintaCuestionario(p); pintaHistorial(p); return; }
   if(gestTab==='dieta'){ const F=fichaDe(p.id); if(F){ dietaAbre(F); } else goDieta('gest',p); return; }
   if(gestTab==='resumen'){ pintaResumen(p); pintaCuestionario(p); return; }
+  if(gestTab==='semana'){ pintaSemana(p); return; }
   gestModo=(gestTab==='progreso')?(gestModo==='vol'?'vol':'graf'):'tabla';
   await gestCarga(p);
 }
@@ -3947,6 +4049,55 @@ async function pintaCuestionario(p){
 const fichaDe=id=>((gestU&&gestU.perfiles)||[]).find(x=>x.id===id)||null;
 /* La ficha se pinta con el mismo molde de siempre, pero sola en su pestaña. */
 function pintaUsuarios2Ficha(){ const g=gestVista; gestVista='ficha'; pintaUsuarios(); gestVista=g; gestBarra(); }
+/* ---- Revisión semanal: lo de esta semana de una persona, para preparar su feedback ---- */
+async function pintaSemana(p){
+  const B=$('gBody'); B.innerHTML='<div class="msg"><span class="spin"></span> Juntando su semana…</div>';
+  const T=window.TRACKER_SB, enBase=!!(T&&T.activo&&T.activo()), ini=inicioSemana(), hoy=Date.now();
+  const fL=ts=>new Date(ts).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'});
+  const [ent,pesos,diet]=await Promise.all([
+    servicioDe(p)==='dieta'?Promise.resolve(null):api({action:'todo',perfil:p.id},90000).then(t=>({r:panelDe(p,t.pestanas,t.leyenda),t})).catch(e=>({err:errHumano(e)})),
+    enBase?T.peso.historial(p.id).catch(()=>null):Promise.resolve(null),
+    enBase&&servicioDe(p)!=='entreno'?T.registro.dias(p.id).catch(()=>null):Promise.resolve(null)]);
+  if(!gestP||gestP.id!==p.id||gestTab!=='semana') return;
+  const card=(t,body)=>'<div class="card gcard sem"><div class="lab">'+t+'</div>'+body+'</div>', fila=(k,v,c)=>'<div class="sf"><span>'+k+'</span><b'+(c?' class="'+c+'"':'')+'>'+v+'</b></div>';
+  const txt=[]; let h='<div class="semgrid">';
+  // Entreno
+  if(ent){ if(ent.err) h+=card('Entreno','<div class="msg bad">'+esc(ent.err)+'</div>');
+    else { const r=ent.r, ses=[]; (ent.t.pestanas||[]).filter(x=>x&&x.filas&&!esRest(x.nombre)).forEach(x=>{ const L=detect(x.filas); if(!L) return;
+        for(let n=1;n<=L.n;n++){ const ts=fechaTs((x.filas[0]||[])[rollCol(L,n)+1]); if(ts!==null&&ts>=ini) ses.push({d:x.nombre,ts,n}); } });
+      ses.sort((a,b)=>a.ts-b.ts);
+      const toca=r.ciclo?Math.round(7*r.dias/Math.max(r.ciclo,1)):null;
+      h+=card('Entreno',fila('Sesiones esta semana',ses.length+(toca?' de ~'+toca:''),toca&&ses.length<toca-1?'down':'')
+        +fila('Última',r.ult===null?'—':(r.hace===0?'hoy':r.hace===1?'ayer':'hace '+r.hace+' días'),r.hace>=4?'down':'')
+        +fila('Microciclo en curso',r.mic?r.mic+' · '+r.hechosMic+' de '+r.dias+' días':'—')
+        +fila('Récords del microciclo',r.mic?String(r.recs):'—',r.recs?'up':'')+fila('Ejercicios estancados',r.mic?String(r.estanca):'—',r.estanca?'down':'')
+        +(ses.length?'<div class="semses">'+ses.map(x=>'<span>'+esc(x.d)+' · '+fL(x.ts)+'</span>').join('')+'</div>':''));
+      txt.push('Entreno: '+ses.length+(toca?' de ~'+toca:'')+' sesiones esta semana'+(r.recs?', '+r.recs+' récords':'')+(r.estanca?', '+r.estanca+' ejercicios estancados':'')+'.');
+      const c=r.cardio||{min:0,ses:0};
+      h+=card('Cardio',fila('Esta semana',c.min+' min')+fila('Sesiones con cardio',String(c.ses)));
+      txt.push('Cardio: '+c.min+' min esta semana.'); } }
+  // Peso
+  if(pesos){ const sp=semanasPeso(pesos), lun=nDia(lunes(diaN(isoDia(new Date(hoy))))), a=sp.find(x=>x.lunes===lun), pre=sp.filter(x=>x.lunes<lun).slice(-1)[0];
+    const dif=a&&pre?a.media-pre.media:null, ul=pesos.filter(x=>+x.peso>0).slice(-1)[0];
+    const ck=gestAvisos&&gestAvisos[p.id], pe=ck&&checkPendiente(ck.dia,ck.ult);
+    h+=card('Peso',fila('Media esta semana',a?n1(a.media,1)+' kg <small>('+a.dias+(a.dias===1?' día':' días')+')</small>':'sin pesos')
+      +fila('Semana anterior',pre?n1(pre.media,1)+' kg':'—')+fila('Cambio',dif===null?'—':(dif>0?'+':'')+n1(dif,1)+' kg')
+      +fila('Último peso',ul?n1(+ul.peso,1)+' kg · '+String(ul.fecha).split('-').reverse().join('/'):'—')
+      +(ck?fila('Check ('+DIAS_SEM[ck.dia]+')',pe?(pe==='hoy'?'toca hoy':'no lo ha hecho'):'hecho',pe?'down':'up'):''));
+    txt.push('Peso: '+(a?n1(a.media,1)+' kg de media':'sin pesos esta semana')+(dif!==null?' ('+(dif>0?'+':'')+n1(dif,1)+' kg frente a la anterior)':'')+'.'); }
+  // Dieta
+  if(diet){ const sd=semanasDieta(diet), lun=nDia(lunes(diaN(isoDia(new Date(hoy))))), w=sd.find(x=>x.lunes===lun);
+    h+=card('Dieta',w?fila('Días registrados',String(w.dias))+fila('Kcal media',Math.round(w.t[0])+(w.p[0]?' / '+Math.round(w.p[0]):''))
+        +fila('Proteína media',Math.round(w.t[1])+(w.p[1]?' / '+Math.round(w.p[1]):'')+' g')+fila('Cumple el plan',w.cumple!=null?Math.round(w.cumple*100)+' %':'—',w.cumple!=null?(w.cumple>=.85?'up':w.cumple<.6?'down':''):'')
+      :'<div class="gley">No ha registrado comidas esta semana.</div>');
+    txt.push('Dieta: '+(w?w.dias+' días registrados, '+Math.round(w.t[0])+' kcal de media'+(w.cumple!=null?', '+Math.round(w.cumple*100)+' % del plan':''):'sin registrar esta semana')+'.'); }
+  if(!enBase) h+=card('Peso y dieta','<div class="gley">Hace falta la base de datos para ver el peso y la dieta.</div>');
+  h+='</div><div class="card gcard"><div class="lab">Para su feedback</div><textarea id="semTxt" rows="5" style="width:100%">'+esc(p.name+' · semana del '+new Date(ini).toLocaleDateString('es-ES')+'\n'+txt.join('\n'))+'</textarea>'
+    +'<div class="gform" style="margin-top:8px"><div><button id="semCop">Copiar</button></div><div><button id="semRe">Volver a leer</button></div></div></div>';
+  B.innerHTML=h;
+  $('semCop').onclick=async()=>{ try{ await navigator.clipboard.writeText($('semTxt').value); $('semCop').textContent='Copiado'; }catch(e){ $('semTxt').select(); } };
+  $('semRe').onclick=()=>pintaSemana(p);
+}
 /* Resumen: dos columnas solo si la derecha tiene algo que enseñar. */
 function rsColumnas(){ const g=$('gBody')&&$('gBody').querySelector('.rsgrid'), b=$('rsB'); if(!g||!b) return;
   const algo=[...b.children].some(e=>!e.classList.contains('hide')&&e.offsetHeight>0); g.classList.toggle('dos',algo); }
@@ -3957,6 +4108,8 @@ function rsAvisos(p,F,dias){
     av.push(['mal','No tiene rutina: móntale un mesociclo para que pueda entrenar','meso','Crear mesociclo']);
   if(F&&!F.correos.length) av.push(['mal','Sin correo de Google: no puede entrar en la app','ficha','Ponerle el correo']);
   if(F&&F.estado==='pausa') av.push(['avi','En pausa: no puede entrar hasta que lo actives','ficha','Activarlo']);
+  { const a=gestAvisos&&gestAvisos[p.id], pe=a&&checkPendiente(a.dia,a.ult); if(pe) av.push(['avi',pe==='hoy'?'Hoy le toca check y aún no ha apuntado su peso':'No ha hecho el check del '+DIAS_SEM[a.dia]+(a.ult?' (último peso: '+a.ult.split('-').reverse().join('/')+')':''),'progreso','Ver su progreso']); }
+  { const r=(panelDat||[]).find(x=>x.p&&x.p.id===p.id&&!x.error); if(r&&r.hace!==null&&r.hace>=4) av.push(['mal','Lleva '+r.hace+' días sin entrenar','entreno','Ver su entreno']); }
   if(!av.length) return '';
   return '<div class="rsav">'+av.map(a=>'<div class="rsa '+a[0]+'"><span>'+esc(a[1])+'</span>'
     +'<button data-ir="'+a[2]+'">'+esc(a[3])+'</button></div>').join('')+'</div>';
@@ -3968,7 +4121,8 @@ function rsDatos(p){
   const mic=r&&r.mic?('Microciclo '+r.mic):'—';
   const adh=r&&r.adh!=null&&r.ult!==null?(r.adh+' %'):'—';
   const c=(k,v)=>'<div><div class="k">'+k+'</div><div class="v'+(v==='—'?' dim':'')+'">'+esc(v)+'</div></div>';
-  return '<div class="rsmini">'+c('Último entreno',ult)+c('En curso',mic)+c('Adherencia · 4 semanas',adh)+'</div>'
+  const car=r&&r.cardio?(r.cardio.ses?r.cardio.min+' min':'0 min'):'—';
+  return '<div class="rsmini">'+c('Último entreno',ult)+c('En curso',mic)+c('Adherencia · 4 semanas',adh)+c('Cardio · esta semana',car)+'</div>'
     +(r?'':'<div class="gley" style="margin:6px 2px 0">Para ver aquí cómo va, abre antes el «Panel de todos».</div>');
 }
 /* Resumen: lo justo para saber por dónde anda, con los accesos de siempre. */
@@ -4070,6 +4224,8 @@ function pintaUsuarios(){
     const r=dePanel(p.id), al=[];
     if(!p.correos.length) al.push('<span class="mal">sin correo: no puede entrar</span>');
     if(p.estado==='pausa') al.push('<span class="avi">esperando que lo actives</span>');
+    { const a=gestAvisos&&gestAvisos[p.id], pe=a&&checkPendiente(a.dia,a.ult); if(pe) al.push('<span class="avi">'+(pe==='hoy'?'hoy toca check':'falta el check del '+DIAS_SEM[a.dia])+'</span>'); }
+    if(r&&r.hace!==null&&r.hace>=4&&p.estado==='activo') al.push('<span class="mal">'+r.hace+' días sin entrenar</span>');
     if(r){
       al.push(r.ult===null?'<span class="mal">sin entrenar todavía</span>'
         :'entrenó <b>'+(r.hace===0?'hoy':r.hace===1?'ayer':'hace '+r.hace+' días')+'</b>');
@@ -4088,7 +4244,7 @@ function pintaUsuarios(){
     const pasa=p=>!q||String(p.nombre||'').toLowerCase().includes(q)||String(p.objetivo||'').toLowerCase().includes(q);
     const casaF=casa.filter(pasa), asesF=ases.filter(pasa), bajF=baj.filter(pasa);
     const ojo=act.filter(p=>p.estado==='pausa'||!p.correos.length).length;
-    h+='<div class="pbusca"><input type="search" id="pBusca" placeholder="Buscar persona…" value="'+esc(gestBusca||'')+'">'
+    h+=estadoHtml()+'<div class="pbusca"><input type="search" id="pBusca" placeholder="Buscar persona…" value="'+esc(gestBusca||'')+'">'
       +(ojo?'<span class="pojo">'+ojo+(ojo===1?' cosa que mirar':' cosas que mirar')+'</span>':'')+'</div>';
     h+=(casaF.length?'<div class="lab plab">Los tuyos</div><div class="plist casa">'+casaF.map(tarjeta).join('')+'</div>':'')
       +(asesF.length?'<div class="lab plab"'+(casaF.length?' style="margin-top:22px"':'')+'>Asesorados</div><div class="plist">'+asesF.map(tarjeta).join('')+'</div>':'')
@@ -4107,6 +4263,7 @@ function pintaUsuarios(){
       +'<div><label>Saludo</label><select id="gfSex">'+opts(SEXO,F.sexo||'')+'</select></div>'
       +(F.fijo?'':'<div><label>Estado</label><select id="gfEst">'+opts(EST,F.estado)+'</select></div>')
       +'<div><label>Inicio</label><input type="text" id="gfIni" maxlength="20" value="'+esc(F.inicio)+'" placeholder="dd/mm/aaaa"></div>'
+      +'<div><label>Día de check</label><select id="gfDck"><option value="">Sin aviso</option>'+DIAS_SEM.slice(1).map((d,i)=>'<option value="'+(i+1)+'">'+d.charAt(0).toUpperCase()+d.slice(1)+'</option>').join('')+'</select></div>'
       +'<div style="grid-column:1/-1"><label>Objetivo</label><input type="text" id="gfObj" maxlength="160" value="'+esc(F.objetivo)+'"></div>'
       +'<div style="grid-column:1/-1"><label>Notas privadas · el cliente no las ve nunca</label><textarea id="gfNot" rows="5">'+esc(F.notas)+'</textarea></div>'
       +(F.fijo?'':'<div class="chk" style="grid-column:1/-1"><input type="checkbox" id="gfCom"'+(/^s/i.test(F.compartida)?' checked':'')+'><span>Compartir su hoja de cálculo con su correo (no hace falta para usar la app)</span></div>')
@@ -4170,7 +4327,12 @@ function pintaUsuarios(){
     if($('gfPriv')) pintaPriv(F);
     api({action:'g_planes',id:F.id}).then(r=>{ const c=$('gfPlanes'); if(!c||gestFicha!==F.id) return;
       c.innerHTML=(r.planes||[]).length?'<b>Historial de planes</b><br>'+r.planes.slice().reverse().map(x=>esc(x.fecha)+' · '+esc(x.tipo)+' · '+esc(x.plan)+(x.comentario?' — '+esc(x.comentario):'')).join('<br>'):'Sin planes anotados todavía.'; }).catch(()=>{});
+    { const T=window.TRACKER_SB, sel=$('gfDck');
+      if(sel){ if(T&&T.avisos&&T.activo&&T.activo()){ sel.disabled=true; T.avisos.diaLee(F.id).then(d=>{ sel.value=d?String(d):''; sel.dataset.ini=sel.value; sel.disabled=false; }).catch(()=>{ sel.disabled=false; sel.dataset.ini=''; }); }
+        else { sel.disabled=true; sel.title='Hace falta la base de datos'; } } }
     $('gfOk').onclick=async()=>{
+      { const sel=$('gfDck'), T=window.TRACKER_SB; if(sel&&!sel.disabled&&sel.value!==(sel.dataset.ini||'')&&T&&T.avisos){
+          try{ await T.avisos.diaPon(F.id,sel.value?+sel.value:null); sel.dataset.ini=sel.value; gestAvisos=null; }catch(e){ gestUmsg=['bad','No se ha podido guardar el día de check: '+esc((e&&e.message)||e)+'.']; } } }
       if(gestU&&gestU.deCopia){ $('gBody').querySelector('#gfOk').textContent='Un momento, poniendo al día…'; return; }
       const campos={ servicio:$('gfSrv').value, sexo:$('gfSex').value, inicio:$('gfIni').value.trim(), objetivo:$('gfObj').value.trim(), notas:$('gfNot').value };
       if(!F.fijo){
@@ -5927,6 +6089,19 @@ function guiaAuto(){
    la fecha que la app escribe junto a «MICROCICLO n» y de lo registrado. */
 let panelDat=null;
 const DIA_MS=86400000;
+/* Cardio de la semana (lunes a hoy): minutos apuntados en «Cardio: … · N min» de cada microciclo */
+const inicioSemana=()=>{ const d=new Date(Date.now()); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); return d.getTime(); };
+const minCardioCelda=t=>{ const l=(String(t||'').split('\n')[1]||'').trim(); if(!/^cardio\s*:/i.test(l)) return null; const m=l.match(/(\d+(?:[.,]\d+)?)\s*min/i); return m?+m[1].replace(',','.'):0; };
+function cardioSemanaDe(listaRows){
+  const ini=inicioSemana(); let min=0, ses=0;
+  (listaRows||[]).forEach(rows=>{ const L=rows&&detect(rows); if(!L) return;
+    for(let n=1;n<=L.n;n++){ const c=(rows[0]||[])[rollCol(L,n)+1], m=minCardioCelda(c); if(m===null) continue;
+      const ts=fechaTs(c); if(ts===null||ts<ini) continue; ses++; min+=m; } });
+  return {min:Math.round(min),ses};
+}
+/* Objetivo semanal de cardio sacado de la pauta: «25 minutos diarios» = 175; «150 min a la semana» = 150 */
+function cardioObjSemana(rx){ for(const t of rx||[]){ const m=String(t).match(/(\d+)\s*(?:min|')/i); if(!m) continue;
+    if(/diari|al día|cada día|todos los días/i.test(t)) return +m[1]*7; if(/semana/i.test(t)) return +m[1]; const v=String(t).match(/(\d+)\s*(?:d[ií]as|veces)/i); if(v) return +m[1]*(+v[1]); return +m[1]*7; } return 0; }
 function panelDe(p,pest,ley){
   const dias=(pest||[]).filter(x=>x&&x.filas), entreno=dias.filter(x=>!esRest(x.nombre));
   let descansos=dias.filter(x=>esRest(x.nombre)).length;
@@ -5953,6 +6128,7 @@ function panelDe(p,pest,ley){
   // lo que toca en 4 semanas: días de entreno de un ciclo repartidos en su duración
   const cicloDias=Math.max(r.ciclo,r.dias+Math.max(1,Math.round(r.dias/3)));
   r.toca28=r.dias?Math.round(28*r.dias/cicloDias):0;
+  r.cardio=cardioSemanaDe(dias.map(x=>x.filas));
   r.adh=r.toca28?Math.min(100,Math.round(r.ses28/r.toca28*100)):null;
   r.hace=r.ult===null?null:Math.floor((ahora-r.ult)/DIA_MS);
   r.estado=r.ult===null?(r.mic?'sinfecha':'nada'):(r.hace<=2?'ok':(r.hace<=5?'ojo':'mal'));
@@ -5978,9 +6154,9 @@ function pintaPanel(){
   const R=(panelDat||[]).slice().sort((a,b)=>((a.error?-1:orden[a.estado])-(b.error?-1:orden[b.estado]))||((b.hace||0)-(a.hace||0)));
   const EST={ok:['ok','Al día'],ojo:['ojo','Atención'],mal:['mal','Atrasado'],sinfecha:['ojo','Sin fechas'],nada:['nada','Sin empezar']};
   const fechaTxt=ts=>{ const d=new Date(ts); return d.getDate()+' '+MESES[d.getMonth()].toLowerCase(); };
-  let h='<div class="gscroll"><table class="gt gpan"><thead><tr><th>Persona</th><th>Estado</th><th>Última sesión</th><th>Microciclo en curso</th><th>Últimos 7 días<small>sesiones</small></th><th>Adherencia · 4 semanas</th><th>Récords<small>en el microciclo en curso</small></th><th>Estancados<small>ejercicios</small></th></tr></thead><tbody>';
+  let h='<div class="gscroll"><table class="gt gpan"><thead><tr><th>Persona</th><th>Estado</th><th>Última sesión</th><th>Microciclo en curso</th><th>Últimos 7 días<small>sesiones</small></th><th>Adherencia · 4 semanas</th><th>Récords<small>en el microciclo en curso</small></th><th>Estancados<small>ejercicios</small></th><th>Cardio<small>min esta semana</small></th></tr></thead><tbody>';
   R.forEach(r=>{
-    if(r.error){ h+='<tr><td class="ej"><button class="lnk" data-pv="'+esc(r.p.id)+'">'+esc(r.p.name)+'</button></td><td colspan="7" class="bad">No se ha podido leer: '+esc(r.error)+'</td></tr>'; return; }
+    if(r.error){ h+='<tr><td class="ej"><button class="lnk" data-pv="'+esc(r.p.id)+'">'+esc(r.p.name)+'</button></td><td colspan="8" class="bad">No se ha podido leer: '+esc(r.error)+'</td></tr>'; return; }
     const e=EST[r.estado];
     h+='<tr><td class="ej"><button class="lnk" data-pv="'+esc(r.p.id)+'">'+esc(r.p.name)+'</button><small>'+r.dias+(r.dias===1?' día':' días')+' de entreno'+(r.pausa?' · en pausa':'')+'</small></td>'
       +'<td><span class="pe pe-'+e[0]+'">'+e[1]+'</span></td>'
@@ -5989,13 +6165,15 @@ function pintaPanel(){
       +'<td>'+(r.ult===null?'—':'<b>'+r.ses7+'</b>')+'</td>'
       +'<td>'+(r.adh===null||r.ult===null?'—':'<b class="'+(r.adh>=85?'up':r.adh>=60?'':'down')+'">'+r.adh+' %</b><small>'+r.ses28+' de ~'+r.toca28+' sesiones</small>')+'</td>'
       +'<td>'+(r.mic?'<b>'+r.recs+'</b>':'—')+'</td>'
-      +'<td>'+(r.mic?'<b class="'+(r.estanca?'down':'')+'">'+r.estanca+'</b>':'—')+'</td></tr>';
+      +'<td>'+(r.mic?'<b class="'+(r.estanca?'down':'')+'">'+r.estanca+'</b>':'—')+'</td>'
+      +'<td>'+(r.cardio&&r.cardio.ses?'<b>'+r.cardio.min+'</b><small>'+r.cardio.ses+(r.cardio.ses===1?' sesión':' sesiones')+'</small>':'—')+'</td></tr>';
   });
   h+='</tbody></table></div><details class="gleyd"><summary>Cómo se calcula</summary><div class="gley">Ordenado por quién necesita atención. «Al día»: ha entrenado en los últimos 2 días; «Atención»: hace 3–5; «Atrasado»: más de 5. '
     +'Las sesiones salen de la fecha que la app apunta junto a cada microciclo; lo escrito a mano sin fecha cuenta para el microciclo pero no para la adherencia. '
     +'Lo que toca en 4 semanas se calcula con sus días de entreno y de descanso. Las personas con solo dieta no salen. Pulsa un nombre para ver su rutina.</div></details>'
-    +'<div class="gform" style="margin-bottom:18px"><div><button id="gPanRe">Volver a leer</button></div></div>';
-  $('gBody').innerHTML=h;
+    +'<div class="gform" style="margin-bottom:18px"><div><button id="gPanRe">Volver a leer</button></div></div>'
+    +'<div class="card gcard" id="gErr" style="margin-bottom:18px"></div>';
+  $('gBody').innerHTML=h; pintaErrores($('gErr'));
   [...$('gBody').querySelectorAll('[data-pv]')].forEach(b=>b.onclick=()=>{ const p=gestLista.find(x=>x.id===b.dataset.pv); if(p){ gestDia=0; gestPersona(p,'resumen'); } });
   $('gPanRe').onclick=()=>gestPanel();
 }
@@ -6073,6 +6251,13 @@ function renderGest(){
   if(!gestFresco) h='<div class="gmsg bad" style="margin:8px 2px 4px"><b>Copia guardada en este ordenador</b>: no he podido leer su hoja ahora ('+esc(refrescoErr||'sin respuesta')+'). Puede estar desactualizada. Si dice «código incorrecto», vuelve a entrar desde la pantalla inicial («Sesión iniciada · cambiar»).</div>'+h;
   $('gBody').innerHTML=h;
   [...$('gBody').querySelectorAll('[data-gm]')].forEach(b=>b.onclick=()=>{ gestModo=b.dataset.gm; renderGest(); });
+  [...$('gBody').querySelectorAll('[data-grg]')].forEach(inp=>{ inp.onkeydown=e=>{ if(e.key==='Enter') inp.blur(); };
+    inp.onchange=async()=>{ const T=window.TRACKER_SB, pid=gestP&&gestP.id; if(!T||!T.volumen||!pid) return;
+      const m=inp.value.match(/^\s*(\d{1,2})\s*[-–a]\s*(\d{1,2})\s*$/), obj=Object.assign({},(gestVolObj&&gestVolObj.pid===pid&&gestVolObj.obj)||{});
+      if(m){ const a2=+m[1], b2=+m[2]; obj[inp.dataset.grg]=[Math.min(a2,b2),Math.max(a2,b2)]; } else if(!inp.value.trim()) delete obj[inp.dataset.grg]; else { inp.style.borderColor='var(--bad)'; return; }
+      inp.disabled=true;
+      try{ await T.volumen.pon(pid,obj); gestVolObj={pid,obj}; }catch(e){ inp.disabled=false; inp.style.borderColor='var(--bad)'; inp.title='No se ha podido guardar'; return; }
+      renderGest(); }; });
   [...$('gBody').querySelectorAll('[data-gd]')].forEach(b=>b.onclick=()=>{ gestDia=+b.dataset.gd; renderGest(); });
 }
 
@@ -6157,8 +6342,16 @@ function evoEjercicio(e,d){
   return h+'</div>';
 }
 /* Volumen por grupo muscular y microciclo, sumando todos los días */
+/* Rangos de series efectivas por semana y grupo (los fija el gestor por persona) */
+let gestVolObj=null;   // {pid, obj:{grupo:[min,max]}}
+async function cargaVolObj(pid){
+  const T=window.TRACKER_SB; if(!T||!T.volumen||!(T.activo&&T.activo())){ gestVolObj={pid,obj:{},sin:true}; return; }
+  try{ gestVolObj={pid,obj:await T.volumen.lee(pid)}; }catch(e){ gestVolObj={pid,obj:{},sin:true}; }
+}
+const rangoTxt=r=>r&&r.length===2?r[0]+'–'+r[1]:'';
 function gestVolumen(D){
-  const G={}, ns={};
+  const G={}, ns={}, SEM={}, ini=inicioSemana();
+  if(!gestVolObj||gestVolObj.pid!==(gestP&&gestP.id)){ const pid=gestP&&gestP.id; if(pid) cargaVolObj(pid).then(()=>{ if(gestModo==='vol'&&gestP&&gestP.id===pid) renderGest(); }); }
   D.forEach(d=>d.ex.forEach(e=>{
     const g=(e.group||'Sin bloque').trim();
     e.sets.forEach(s=>s.hist.forEach(c=>{
@@ -6166,26 +6359,32 @@ function gestVolumen(D){
       const o=(G[g]=G[g]||{}), x=(o[c.n]=o[c.n]||{ef:0,se:0,ton:0}); ns[c.n]=1;
       x.se++; x.ton+=tonSet(c);
       const t=String(hasVal(c.rir)?c.rir:s.rir).toUpperCase(), rv=parseFloat(t.replace(',','.'));
-      if(/FALLO|RP|DS|DROP/.test(t)||(!isNaN(rv)&&rv<=3)) x.ef++;
+      const ef=/FALLO|RP|DS|DROP/.test(t)||(!isNaN(rv)&&rv<=3); if(ef) x.ef++;
+      // esta semana (lunes a hoy), por la fecha que la app apunta en cada microciclo
+      const ts=d.gy&&d.gy[c.n]?fechaTs(d.gy[c.n].f||''):null; if(ef&&ts!==null&&ts>=ini) SEM[g]=(SEM[g]||0)+1;
     }));
   }));
+  const OBJ=(gestVolObj&&gestVolObj.pid===(gestP&&gestP.id)&&gestVolObj.obj)||{}, editable=!(gestVolObj&&gestVolObj.sin);
   const mic=Object.keys(ns).map(Number).sort((a,b)=>a-b);
   if(!mic.length) return '<div class="msg">Aún no hay series registradas.</div>';
   const grupos=Object.keys(G).sort((a,b)=>{ const t=k=>mic.reduce((s,n)=>s+((G[k][n]||{}).ef||0),0); return t(b)-t(a); });
   const maxEf=Math.max.apply(null,[1].concat([].concat.apply([],grupos.map(g=>mic.map(n=>(G[g][n]||{}).ef||0)))));
   const fmtT=t=>t>=1000?numfmt(Math.round(t/100)/10)+' t':numfmt(Math.round(t))+' kg';
-  let h='<div class="gscroll"><table class="gt gvol"><thead><tr><th>Grupo</th>'+mic.map(n=>'<th>Microciclo '+n+'<small>efectivas · hechas · tonelaje</small></th>').join('')+'<th class="gcmb">Cambio</th></tr></thead><tbody>';
+  let h='<div class="gscroll"><table class="gt gvol"><thead><tr><th>Grupo</th><th class="gsem">Esta semana<small>efectivas · rango</small></th>'+mic.map(n=>'<th>Microciclo '+n+'<small>efectivas · hechas · tonelaje</small></th>').join('')+'<th class="gcmb">Cambio</th></tr></thead><tbody>';
   const tot={};
   grupos.forEach(g=>{
     const fila=mic.map(n=>{ const x=G[g][n]||{ef:0,se:0,ton:0}; const t=(tot[n]=tot[n]||{ef:0,se:0,ton:0}); t.ef+=x.ef; t.se+=x.se; t.ton+=x.ton;
       return '<td class="v"><div class="vb"><i style="width:'+(x.ef/maxEf*100).toFixed(0)+'%"></i></div><b>'+x.ef+'</b><small>'+x.se+' · '+fmtT(x.ton)+'</small></td>'; });
     const a=G[g][mic[mic.length-1]], b=mic.length>1?G[g][mic[mic.length-2]]:null;
     const dd=(a&&b&&b.ef)?pct(a.ef,b.ef):null;
-    h+='<tr><td class="ej">'+esc(g)+'</td>'+fila.join('')+'<td class="gcmb '+marca(dd)+'">'+(dd===null?'—':Math.round(dd)===0?'<span class="dim">0 %</span>':signo(dd))+'</td></tr>';
+    const rg=OBJ[g], sv=SEM[g]||0, est=rg&&rg.length===2?(sv<rg[0]?'bajo':sv>rg[1]?'alto':'ok'):'';
+    h+='<tr><td class="ej">'+esc(g)+'</td><td class="gsem '+est+'"><b>'+sv+'</b>'
+      +(editable?'<input class="grg" data-grg="'+esc(g)+'" value="'+esc(rangoTxt(rg))+'" placeholder="mín–máx" maxlength="7" title="Rango de series efectivas por semana (p. ej. 10–16)">':(rg?'<small>'+esc(rangoTxt(rg))+'</small>':''))
+      +(est==='bajo'?'<small>por debajo</small>':est==='alto'?'<small>por encima</small>':'')+'</td>'+fila.join('')+'<td class="gcmb '+marca(dd)+'">'+(dd===null?'—':Math.round(dd)===0?'<span class="dim">0 %</span>':signo(dd))+'</td></tr>';
   });
-  h+='</tbody><tfoot><tr><td>Total</td>'+mic.map(n=>'<td>'+tot[n].ef+'<small>'+tot[n].se+' · '+fmtT(tot[n].ton)+'</small></td>').join('')+'<td></td></tr></tfoot></table></div>'
+  h+='</tbody><tfoot><tr><td>Total</td><td>'+Object.values(SEM).reduce((a,b)=>a+b,0)+'</td>'+mic.map(n=>'<td>'+tot[n].ef+'<small>'+tot[n].se+' · '+fmtT(tot[n].ton)+'</small></td>').join('')+'<td></td></tr></tfoot></table></div>'
     +'<details class="gleyd"><summary>Cómo se calcula</summary><div class="gley">Series efectivas (RIR ≤ 3, o FALLO, RP o DS) de cada grupo en cada microciclo, sumando todos los días; el número pequeño son todas las series hechas y el tonelaje es carga × reps. '
-    +'La barra compara con el máximo de la tabla. «Cambio»: series efectivas del último microciclo frente al anterior. Cuentan todas las sesiones, también en otro gimnasio.</div></details>';
+    +'«Esta semana»: series efectivas de lunes a hoy; escribe el rango que quieres para cada grupo (p. ej. 10–16) y se guarda en su ficha. La barra compara con el máximo de la tabla. «Cambio»: series efectivas del último microciclo frente al anterior. Cuentan todas las sesiones, también en otro gimnasio.</div></details>';
   return h;
 }
 function salProg(){ $('vProg').classList.add('hide'); $('bPick').click(); }
@@ -6671,6 +6870,15 @@ let cardioRx=[];
 let cardioK='', cardioSel=[], cardioMin='';
 const cardioIgual=(a,b)=>a.map(x=>x.toLowerCase()).sort().join('|')===b.map(x=>x.toLowerCase()).sort().join('|');
 const cardioNumMin=v=>{ const n=parseFloat(String(v||'').replace(',','.')); return n>0?String(Math.round(n)):''; };
+/* «Esta semana: 75 / 175 min» con las copias locales de todos los días */
+async function cardioSemanaPinta(){
+  const el=$('cdSem'); if(!el||!P||!P.id) return; const pid=P.id;
+  const lista=[];
+  for(const d of (days[pid]||[])){ try{ const loc=await dbGet(dkey(pid,d)); if(loc&&loc.rows) lista.push(S&&S.pid===pid&&S.day===d?S.rows:loc.rows); }catch(e){} }
+  if(S&&S.pid===pid&&!(days[pid]||[]).includes(S.day)) lista.push(S.rows);
+  const w=cardioSemanaDe(lista), ob=cardioObjSemana(cardioRx), e2=$('cdSem'); if(!e2) return;
+  e2.innerHTML='<span>Esta semana</span><b>'+w.min+(ob?' / '+ob:'')+' min</b>'+(ob?'<i><u style="width:'+Math.min(100,Math.round(w.min/ob*100))+'%"></u></i>':'');
+}
 function pintaCardioBox(){
   const box=$('cardioBox'); if(!box) return;
   if(!S||!S.L){ box.innerHTML=''; cardioK=''; return; }
@@ -6688,7 +6896,9 @@ function pintaCardioBox(){
     +(pend?(algo?'Guardar cardio':'Guardar: sin cardio'):(guardado?'Cardio guardado ✓':'Sin cardio marcado'))+'</button>'
     +'<div class="cn">'+(pend?'Marca lo que hayas hecho, apunta los minutos y pulsa Guardar.'
                              :'Toca uno para marcarlo o quitarlo. Puedes marcar más de uno.')+'</div>'
+    +'<div class="csem" id="cdSem"></div>'
     +'</div></div>';
+  cardioSemanaPinta();
   [...box.querySelectorAll('[data-cd]')].forEach(b=>b.onclick=()=>{
     const v=CARDIOS[+b.dataset.cd][0];
     cardioSel=cardioSel.some(x=>x.toLowerCase()===v.toLowerCase())
@@ -7213,7 +7423,7 @@ const rxQtxt=x=>String(x.q).replace('.',',')+' '+rxUd(x.por);
 async function rxPinta(){
   const box=$('rxPanel'), A=REG.add; if(!box||!A) return;
   if(!REG.alim){ box.innerHTML='<div class="msg"><span class="spin"></span> Cargando alimentos…</div>';
-    try{ REG.alim=await window.TRACKER_SB.registro.alimentos(P.id); }catch(e){ box.innerHTML='<div class="msg bad">No he podido leer los alimentos: '+esc((e&&e.message)||e)+'.</div><button class="rxadd" id="rxX">Cerrar</button>'; $('rxX').onclick=()=>{ REG.add=null; renderDieta(); }; return; }
+    try{ REG.alim=await window.TRACKER_SB.registro.alimentos(P.id); }catch(e){ box.innerHTML='<div class="msg bad">No he podido leer los alimentos: '+esc(errHumano(e).replace(/\.$/,''))+'.</div><button class="rxadd" id="rxX">Cerrar</button>'; $('rxX').onclick=()=>{ REG.add=null; renderDieta(); }; return; }
     if(REG.add!==A) return; }
   const nrm=t=>sinTilde(String(t||'')).toLowerCase().trim();
   if(A.nuevo){
@@ -7229,7 +7439,7 @@ async function rxPinta(){
       if(!a.nombre||[a.kcal,a.hc,a.prot,a.grasa].some(v=>isNaN(v)||v<0||v>1000)){ $('rxNmsg').className='msg bad'; $('rxNmsg').textContent='Pon nombre y kcal, HC, P y G (números).'; return; }
       $('rxNok').disabled=true;
       try{ const n=await window.TRACKER_SB.registro.alimentoNuevo(P.id,a); REG.alim.push(n); A.nuevo=false; A.sel=n; rxPinta(); }
-      catch(e){ $('rxNok').disabled=false; $('rxNmsg').className='msg bad'; $('rxNmsg').textContent='No se ha guardado: '+((e&&e.message)||e)+'.'; }
+      catch(e){ $('rxNok').disabled=false; $('rxNmsg').className='msg bad'; $('rxNmsg').textContent='No se ha guardado: '+errHumano(e).replace(/\.$/,'')+'.'; }
     };
     return;
   }
@@ -7311,12 +7521,13 @@ function pintaProgreso(dias,hist){
   const sd=semanasDieta(dias), sp=semanasPeso(hist).slice(-12), sdv=sd.slice(-12);
   const fx=l=>new Date(l+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'});
   const c=(v,o)=>'<b>'+Math.round(v)+'</b>'+(o>0?' <small style="color:var(--dim2)">/ '+Math.round(o)+'</small>':'');
-  box.innerHTML='<div class="lab">Progreso</div>'+svgPesoKcal(sp,sdv)
+  box.innerHTML='<div class="lab">Progreso</div><div class="cardio" style="margin:0 0 10px"><div class="csem" id="cdSem"></div></div>'+svgPesoKcal(sp,sdv)
     +(sdv.length?'<div class="prg" style="overflow-x:auto;margin-top:10px"><table><tr><td><b>Semana</b></td><td><b>Días</b></td><td class="kc"><b>Kcal</b></td><td class="mp"><b>P</b></td><td class="mh"><b>HC</b></td><td class="mg"><b>G</b></td><td><b>Plan</b></td><td><b>Peso</b></td></tr>'
       +sdv.slice().reverse().map(w=>{ const p=sp.find(x=>x.lunes===w.lunes);
         return '<tr><td>'+fx(w.lunes)+'</td><td>'+w.dias+'</td><td>'+c(w.t[0],w.p[0])+'</td><td>'+c(w.t[1],w.p[1])+'</td><td>'+c(w.t[2],w.p[2])+'</td><td>'+c(w.t[3],w.p[3])+'</td><td>'+(w.cumple!=null?Math.round(w.cumple*100)+' %':'—')+'</td><td>'+(p?n1(p.media,1)+' <small>('+p.dias+')</small>':'—')+'</td></tr>'; }).join('')
       +'</table></div><div class="gley" style="margin-top:6px">Medias de los días registrados de cada semana frente al plan (lo que pone tu dieta). «Plan»: líneas hechas o cambiadas de las del plan. Los días sin registrar no cuentan.</div>'
       :'<div class="gley" style="margin-top:8px">Cuando marques comidas en DIETA, aquí saldrán tus medias semanales.</div>');
+  cardioSemanaPinta();   // cardio de esta semana, también aquí
 }
 async function goProgreso(){
   if(!$('vDiet').classList.contains('hide')) $('vDiet').classList.add('hide');
@@ -7326,7 +7537,7 @@ async function goProgreso(){
   try{
     const T=window.TRACKER_SB, [dias,hist]=await Promise.all([T.registro.dias(P.id),T.peso.historial(P.id)]);
     pintaProgreso(dias,hist);
-  }catch(e){ box.innerHTML='<div class="lab">Progreso</div><div class="msg bad">No he podido leerlo: '+esc((e&&e.message)||e)+'.</div>'; }
+  }catch(e){ box.innerHTML='<div class="lab">Progreso</div><div class="msg bad">No he podido leerlo: '+esc(errHumano(e).replace(/\.$/,''))+'.</div>'; }
 }
 
 /* ============ COLA PENDIENTE ============ */
@@ -7371,6 +7582,7 @@ function goHome(){
   $('ttl').textContent=TITULO; $('sub').textContent=VERSION;
   sueltaWL(); pintaHome(); renderNov(); window.scrollTo(0,0);
   ajustaHome(); setTimeout(ajustaHome,60);
+  if(!misAvisos||misAvisos.pid!==P.id||Date.now()-(misAvisos.ts||0)>10*60000) setTimeout(()=>cargaMisAvisos().then(()=>{ if(misAvisos) misAvisos.ts=Date.now(); }),400);
   miraFicha();
 }
 function enInicio(){ const e=$('vHome'); return !!e&&!e.classList.contains('hide'); }
@@ -7423,6 +7635,11 @@ function pintaHome(){
   const v=$('vHome'); if(!v) return;
   [...v.querySelectorAll('.homebtn,.homevol,.homeses')].forEach(e=>e.remove());
   if(!v.classList.contains('hide')){ const bk=$('back'); if(bk) bk.classList.add('hide'); }   // en el inicio no hay a dónde volver
+  [...v.querySelectorAll('.homeav')].forEach(e=>e.remove());
+  { const a=misAvisos&&P&&misAvisos.pid===P.id?misAvisos:null, pe=a&&checkPendiente(a.dia,a.ult);
+    if(pe&&!(v.classList.contains('dos'))){ const b=document.createElement('button'); b.className='homeav'; b.id='hAviso';
+      b.innerHTML='<b>'+(pe==='hoy'?'Hoy toca check':'Te falta el check del '+DIAS_SEM[a.dia])+'</b><span>Apunta tu peso en ayunas · toca aquí</span>';
+      b.onclick=()=>goCheck(); v.insertBefore(b,v.firstChild); } }
   const eligiendo=gestPuede()&&homeElegido!=='tracker';
   v.classList.toggle('dos',eligiendo);
   document.body.classList.toggle('elige',eligiendo);
@@ -7639,7 +7856,7 @@ async function abAdelante(){
     abPaso++; $('abMsg').textContent=''; pintaAlta(); window.scrollTo(0,0);
   }catch(e){
     abYendo=false; $('abMsg').className='msg bad';
-    $('abMsg').textContent='No se ha podido guardar: '+((e&&e.message)||e)+'. Inténtalo otra vez.';
+    $('abMsg').textContent='No se ha podido guardar: '+errHumano(e).replace(/\.$/,'')+'. Inténtalo otra vez.';
     $('abSig').disabled=false;
   }
 }
@@ -7684,7 +7901,7 @@ async function miraConsent(){
   $('consNo').onclick=()=>{ $('consMsg').className='msg bad'; $('consMsg').textContent='Sin tu consentimiento la app no puede guardar tus datos. Si tienes dudas, háblalo con tu entrenador; cuando quieras, vuelve aquí y acéptalo.'; };
   $('consSi').onclick=async()=>{ const b=$('consSi'); b.disabled=true; b.textContent='Guardando…';
     try{ await T.consent.pon(CONSENT_V); box.remove(); document.body.classList.remove('consOn'); sigue(); }
-    catch(e){ b.disabled=false; b.textContent='Acepto y continúo'; $('consMsg').className='msg bad'; $('consMsg').textContent='No se ha podido guardar: '+((e&&e.message)||e)+'. Comprueba la conexión y vuelve a intentarlo.'; } };
+    catch(e){ b.disabled=false; b.textContent='Acepto y continúo'; $('consMsg').className='msg bad'; $('consMsg').textContent='No se ha podido guardar: '+errHumano(e).replace(/\.$/,'')+'. Comprueba la conexión y vuelve a intentarlo.'; } };
 }
 async function verPrivacidad(){
   const T=window.TRACKER_SB; let fecha='';
@@ -7756,7 +7973,7 @@ async function guardaPer(){
   if(!Object.keys(per).length){ m.className='msg bad'; m.textContent='Escribe al menos un perímetro.'; return; }
   $('bChPer').disabled=true; m.className='msg'; m.innerHTML='<span class="spin"></span> Guardando…';
   try{ await window.TRACKER_SB.peso.perimetros(P.id,hoyISO(),per); m.textContent='Guardados.'; await cargaChkHist(); }
-  catch(e){ m.className='msg bad'; m.textContent='No he podido guardarlos: '+((e&&e.message)||e)+'.'; }
+  catch(e){ m.className='msg bad'; m.textContent='No he podido guardarlos: '+errHumano(e).replace(/\.$/,'')+'.'; }
   $('bChPer').disabled=false;
 }
 function goCheck(){
@@ -7790,7 +8007,7 @@ async function cargaPeso(){
   }catch(e){
     if(!sigue()) return;
     $('chMsg').className='msg bad';
-    $('chMsg').textContent='No he podido leerlo: '+((e&&e.message)||e)+'.';
+    $('chMsg').textContent='No he podido leerlo: '+errHumano(e).replace(/\.$/,'')+'.';
   }
 }
 async function guardaPeso(){
@@ -7805,9 +8022,10 @@ async function guardaPeso(){
     await window.TRACKER_SB.peso.pon(pid,hoyISO(),n);
     $('chPeso').value=kgTxt(n);
     $('chMsg').className='msg'; $('chMsg').textContent='Guardado: '+kgTxt(n)+' kg.'; cargaChkHist();
+    if(misAvisos&&misAvisos.pid===pid) misAvisos.ult=hoyISO();   // ya no falta el check
   }catch(e){
     $('chMsg').className='msg bad';
-    $('chMsg').textContent='No he podido guardarlo: '+((e&&e.message)||e)+'. Inténtalo otra vez.';
+    $('chMsg').textContent='No he podido guardarlo: '+errHumano(e).replace(/\.$/,'')+'. Inténtalo otra vez.';
   }
   $('bChSave').disabled=!sbPeso();
 }
@@ -8124,7 +8342,7 @@ function arranca(){
   setSyn('pend','conectando');
   traePerfiles().then(()=>{ renderProf(); loadDays(); }).catch(e=>{
     setSyn('err','sin conexión');
-    mostrarErrorDias('No he podido conectar con tus hojas.',(e&&e.message)||String(e));
+    mostrarErrorDias(ESGESTOR?'No he podido conectar con tus hojas.':'No he podido cargar tu entrenamiento.',(e&&e.message)||String(e));
   });
 }
 reintentar=()=>{ if(PROFILES.length) reintentarDias(); else arranca(); };
