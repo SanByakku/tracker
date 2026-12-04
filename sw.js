@@ -30,3 +30,29 @@ self.addEventListener('fetch', e => {
     return red.catch(() => caches.match('./index.html'));
   }));
 });
+
+/* ---- Avisos push (fin del descanso) ----
+   El aviso lo manda el servidor: en iPhone la app no puede programar nada
+   por su cuenta cuando está cerrada. Aquí solo se pinta lo que llega. */
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { cuerpo: e.data ? e.data.text() : '' }; }
+  const titulo = d.titulo || 'Tracker';
+  e.waitUntil(self.registration.showNotification(titulo, {
+    body: d.cuerpo || '',
+    tag: d.tag || 'tracker',
+    renotify: true,
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    data: { url: d.url || './' }
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const destino = new URL((e.notification.data && e.notification.data.url) || './', self.location.href).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    for (const c of cs) if (c.url.startsWith(self.registration.scope) && 'focus' in c) return c.focus();
+    return self.clients.openWindow(destino);
+  }));
+});
