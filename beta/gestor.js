@@ -1,9 +1,4 @@
-/* Gestor de TRACKER XLIV (BUILD 110). Se carga solo al entrar en el gestor. */
-async function cargaGestAvisos(){
-  const T=window.TRACKER_SB; if(!T||!T.avisos||!(T.activo&&T.activo())) return;
-  try{ gestAvisos=await T.avisos.todos(); }catch(e){}
-  try{ if(T.errores) gestEstado=await T.errores.estado(); }catch(e){}
-}
+/* Gestor de TRACKER XLIV (BUILD 111). Se carga solo al entrar en el gestor. */
 function estadoHtml(){
   const e=gestEstado; if(!e) return '';
   const av=e.avisos||[], f=String(e.fecha||'').split('-').reverse().join('/');
@@ -518,6 +513,12 @@ async function pintaSemana(p){
       +fila('Último peso',ul?n1(+ul.peso,1)+' kg · '+String(ul.fecha).split('-').reverse().join('/'):'—')
       +(ck?fila('Check ('+DIAS_SEM[ck.dia]+')',pe?(pe==='hoy'?'toca hoy':'no lo ha hecho'):'hecho',pe?'down':'up'):''));
     txt.push('Peso: '+(a?n1(a.media,1)+' kg de media':'sin pesos esta semana')+(dif!==null?' ('+(dif>0?'+':'')+n1(dif,1)+' kg frente a la anterior)':'')+'.'); }
+  // Sensaciones del check (hambre, energía, dieta; nota)
+  if(pesos){ const ss=pesos.filter(x=>x&&x.datos&&x.datos.sens).slice(-1)[0];
+    if(ss){ const v=ss.datos.sens, f=String(ss.fecha).split('-').reverse().join('/'), est=String(ss.fecha)>=isoDia(new Date(ini));
+      h+=card('Sensaciones'+(est?'':' · última, del '+f),fila('Hambre',v.hambre?v.hambre+' / 5':'—',v.hambre>=4?'down':'')+fila('Energía en el gimnasio',v.energia?v.energia+' / 5':'—',v.energia&&v.energia<=2?'down':'')
+        +fila('Cumplimiento de la dieta',v.dieta?v.dieta+' / 5':'—',v.dieta&&v.dieta<=2?'down':v.dieta>=4?'up':'')+(v.nota?'<div class="semnota">«'+esc(v.nota)+'»</div>':'')+(est?'<div class="d" style="font-size:12px;opacity:.7">Del '+f+'</div>':''));
+      if(est) txt.push('Sensaciones: hambre '+(v.hambre||'—')+', energía '+(v.energia||'—')+', dieta '+(v.dieta||'—')+' (de 5).'); } }
   // Dieta
   if(diet){ const sd=semanasDieta(diet), lun=nDia(lunes(diaN(isoDia(new Date(hoy))))), w=sd.find(x=>x.lunes===lun);
     h+=card('Dieta',w?fila('Días registrados',String(w.dias))+fila('Kcal media',Math.round(w.t[0])+(w.p[0]?' / '+Math.round(w.p[0]):''))
@@ -661,16 +662,53 @@ function pintaUsuarios(){
   if(V==='personas'){
     const q=(gestBusca||'').trim().toLowerCase();
     const pasa=p=>!q||String(p.nombre||'').toLowerCase().includes(q)||String(p.objetivo||'').toLowerCase().includes(q);
-    const casaF=casa.filter(pasa), asesF=ases.filter(pasa), bajF=baj.filter(pasa);
-    const ojo=act.filter(p=>p.estado==='pausa'||!p.correos.length).length;
+    // Avisos de cada persona: los mismos de la tarjeta, en corto
+    const avisos=p=>{ const o=[], r=dePanel(p.id), x=gestRes&&gestRes[p.id];
+      if(!p.correos.length) o.push(['bad','Sin correo']);
+      if(p.estado==='pausa') o.push(['avi','Por activar']);
+      const a=gestAvisos&&gestAvisos[p.id], pe=a&&checkPendiente(a.dia,a.ult); if(pe) o.push(['avi',pe==='hoy'?'Check hoy':'Falta check']);
+      const hace=x&&x.ult?Math.round((diaN(isoDia(new Date()))-diaN(x.ult))):(r&&r.hace!=null?r.hace:null);
+      if(p.estado==='activo'&&servicioDe(p)!=='dieta'&&hace!=null&&hace>=4) o.push(['bad',hace+' días sin entrenar']);
+      return o; };
+    const F=gestFiltro||'todos', cuenta={todos:L.length,avisos:act.filter(p=>avisos(p).length).length,
+      check:act.filter(p=>{ const a=gestAvisos&&gestAvisos[p.id]; return checkPendiente(a&&a.dia,a&&a.ult)==='hoy'; }).length,
+      pausa:act.filter(p=>p.estado==='pausa').length,baja:baj.length};
+    const deF=p=>F==='todos'||(F==='avisos'&&p.estado!=='baja'&&avisos(p).length)||(F==='check'&&cuenta.check&&avisos(p).some(a=>a[1]==='Check hoy'))||(F==='pausa'&&p.estado==='pausa')||(F==='baja'&&p.estado==='baja');
+    const ok=p=>pasa(p)&&deF(p);
+    const casaF=casa.filter(ok), asesF=ases.filter(ok), bajF=baj.filter(ok);
+    const lista=gestPVista!=='tarjetas';
     h+=estadoHtml()+'<div class="pbusca"><input type="search" id="pBusca" placeholder="Buscar persona…" value="'+esc(gestBusca||'')+'">'
-      +(ojo?'<span class="pojo">'+ojo+(ojo===1?' cosa que mirar':' cosas que mirar')+'</span>':'')+'</div>';
-    h+=(casaF.length?'<div class="lab plab">Los tuyos</div><div class="plist casa">'+casaF.map(tarjeta).join('')+'</div>':'')
-      +(asesF.length?'<div class="lab plab"'+(casaF.length?' style="margin-top:22px"':'')+'>Asesorados</div><div class="plist">'+asesF.map(tarjeta).join('')+'</div>':'')
-      +(bajF.length?'<div class="lab plab" style="margin-top:22px">De baja</div><div class="plist">'+bajF.map(tarjeta).join('')+'</div>':'')
-      +(q&&!casaF.length&&!asesF.length&&!bajF.length?'<div class="gley">Nadie con «'+esc(gestBusca)+'».</div>':'')
-      +'<div class="pacc"><button class="go2" id="pAlta">Añadir persona</button>'
-        +'<button id="pPanel">Panel de todos</button></div>';
+      +'<div class="pfil">'+[['todos','Todos'],['avisos','Con avisos'],['check','Check hoy'],['pausa','En pausa'],['baja','De baja']].map(x=>'<button data-pf="'+x[0]+'" class="'+(F===x[0]?'on':'')+'">'+x[1]+'<em>'+cuenta[x[0]]+'</em></button>').join('')+'</div>'
+      +'<div class="pacts"><div class="pvis"><button data-pv="lista" class="'+(lista?'on':'')+'">Lista</button><button data-pv="tarjetas" class="'+(lista?'':'on')+'">Tarjetas</button></div>'
+      +'<button id="pPanel">Panel de todos</button><button class="go2" id="pAlta">Añadir persona</button></div></div>';
+    const hoyN=diaN(isoDia(new Date()));
+    const fila=p=>{ const x=gestRes&&gestRes[p.id], r=dePanel(p.id), av=avisos(p), sv=servicioDe(p);
+      const ini=String(p.nombre||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w.charAt(0).toUpperCase()).join('');
+      const ult=x&&x.ult?x.ult:(r&&r.ult!=null&&r.hace!=null?isoDia(new Date(Date.now()-r.hace*864e5)):null), hace=ult?hoyN-diaN(ult):null;
+      const ultT=sv==='dieta'?'<span class="mu">—</span>':hace==null?'<span class="mu">sin datos</span>':'<span class="'+(hace>=4&&p.estado==='activo'?'dn':'')+'">'+(hace===0?'hoy':hace===1?'ayer':'hace '+hace+' días')+'</span>';
+      const ses=x?x.ses:null, dias=(((gestLista||[]).find(z=>z.id===p.id)||{}).dias||[]).filter(t=>t&&!NODAY.test(t)&&!esRest(t)).length;
+      const semT=sv==='dieta'||ses==null?'<span class="mu">—</span>':'<div class="pmb"><div class="pbar"><i style="width:'+Math.min(100,dias?Math.round(ses/dias*100):ses*25)+'%"></i></div><span>'+ses+(dias?'/'+dias:'')+'</span></div>';
+      const dieT=sv==='entreno'||!x?'<span class="mu">—</span>':x.dieta?x.dieta+'/7 días':'<span class="mu">no registra</span>';
+      const dp=x&&x.peso!=null&&x.pesoAnt!=null?x.peso-x.pesoAnt:null;
+      const pesT=x&&x.peso!=null?n1(x.peso,1)+' kg'+(dp!=null?' <span class="'+(dp<=0?'up':'avi')+'">'+(dp>0?'+':'')+n1(dp,1)+'</span>':''):'<span class="mu">sin pesos</span>';
+      return '<button class="pcard prow'+(p.estado!=='activo'?' off':'')+'" data-ges="'+esc(p.id)+'">'
+        +'<span class="pn" data-ini="'+esc(ini)+'">'+esc(p.nombre)+'</span>'
+        +'<span class="psv"><span class="sv sv-'+esc(p.servicio)+'">'+esc((SRV.find(z=>z[0]===p.servicio)||['',''])[1])+'</span></span>'
+        +'<span><span class="chip '+(p.estado==='activo'?'ok':p.estado==='pausa'?'avi':'')+'">'+(p.gestor?'Gestor':esc((EST.find(z=>z[0]===p.estado)||['',''])[1]))+'</span></span>'
+        +'<span>'+ultT+'</span><span>'+semT+'</span><span>'+dieT+'</span><span>'+pesT+'</span>'
+        +'<span class="pav">'+(av.length?av.map(a=>'<span class="chip '+a[0]+'">'+esc(a[1])+'</span>').join(''):'<span class="mu">—</span>')+'</span></button>'; };
+    const grupo=(t,l,cls)=>l.length?(lista?'<div class="ptr pg">'+t+'</div>'+l.map(fila).join('')
+      :'<div class="lab plab">'+t+'</div><div class="plist'+(cls||'')+'">'+l.map(tarjeta).join('')+'</div>'):'';
+    let cuerpo=lista?'<div class="ptabla"><div class="ptr ph"><span>Persona</span><span>Servicio</span><span>Estado</span><span>Último entreno</span><span>Entrenos semana</span><span>Dieta semana</span><span>Peso semana</span><span>Avisos</span></div>'
+        +grupo('Los tuyos',casaF)+grupo('Asesorados',asesF)+grupo('De baja',bajF)+'</div>'
+      :grupo('Los tuyos',casaF,' casa')+grupo('Asesorados',asesF)+grupo('De baja',bajF);
+    if(!casaF.length&&!asesF.length&&!bajF.length) cuerpo='<div class="gley">'+(q?'Nadie con «'+esc(gestBusca)+'».':'Nadie en este filtro.')+'</div>';
+    // A la derecha: lo que pide algo hoy y cómo va la semana
+    const hoyL=[]; act.forEach(p=>avisos(p).forEach(a=>hoyL.push('<div class="pit"><i class="'+a[0]+'"></i><span><b>'+esc(p.nombre)+'</b>: '+esc(a[1].toLowerCase())+'</span></div>')));
+    const R=gestRes||{}, sesT=act.reduce((a,p)=>a+((R[p.id]&&R[p.id].ses)||0),0), dieT=act.filter(p=>servicioDe(p)!=='entreno').reduce((a,p)=>a+((R[p.id]&&R[p.id].dieta)||0),0), nDie=act.filter(p=>servicioDe(p)!=='entreno').length;
+    const lado='<div class="pside"><div class="card"><div class="lab">Para hoy</div>'+(hoyL.length?hoyL.join(''):'<div class="gley" style="margin:0">Nada pendiente. 👍</div>')+'</div>'
+      +(gestRes?'<div class="card"><div class="lab">Esta semana</div><div class="pit"><span>Entrenos apuntados: <b>'+sesT+'</b></span></div><div class="pit"><span>Días de dieta registrados: <b>'+dieT+'</b> de '+(nDie*((new Date().getDay()+6)%7+1))+'</span></div></div>':'')+'</div>';
+    h+='<div class="pgrid'+(lista?'':' tarj')+'"><div>'+cuerpo+'</div>'+lado+'</div>';
   }
   h+=(gestUmsg?'<div class="gmsg '+gestUmsg[0]+'" id="gUmsg">'+gestUmsg[1]+'</div>':'');
   const F=L.find(p=>p.id===gestFicha);
@@ -742,6 +780,8 @@ function pintaUsuarios(){
     const x=bq.selectionStart; pintaUsuarios();
     const n=$('pBusca'); if(n){ n.focus(); try{ n.setSelectionRange(x,x); }catch(e){} } }; }
   if($('pPanel')) $('pPanel').onclick=()=>gestPanel();
+  B.querySelectorAll('[data-pf]').forEach(x=>x.onclick=()=>{ gestFiltro=x.dataset.pf; pintaUsuarios(); });
+  B.querySelectorAll('[data-pv]').forEach(x=>x.onclick=()=>{ gestPVista=x.dataset.pv; try{ localStorage.setItem('trackerb.gestor.vista',gestPVista); }catch(e){} pintaUsuarios(); });
   if(F&&V==='ficha'){
     if($('gfPriv')) pintaPriv(F);
     api({action:'g_planes',id:F.id}).then(r=>{ const c=$('gfPlanes'); if(!c||gestFicha!==F.id) return;
@@ -2702,4 +2742,4 @@ function gestVolumen(D){
     +'«Esta semana»: series efectivas de lunes a hoy; escribe el rango que quieres para cada grupo (p. ej. 10–16) y se guarda en su ficha. La barra compara con el máximo de la tabla. «Cambio»: series efectivas del último microciclo frente al anterior. Cuentan todas las sesiones, también en otro gimnasio.</div></details>';
   return h;
 }
-window.__GESTOR=110;
+window.__GESTOR=111;

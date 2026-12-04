@@ -261,6 +261,58 @@
   .homebtn .hk{display:block;font-size:10px;letter-spacing:1.4px;font-weight:850;
     text-transform:uppercase;color:var(--acc);margin-bottom:2px}
   .homevol{flex:0 0 auto;background:none;border:0;color:var(--dim2);font-size:12.5px;padding:4px}
+  /* Dieta: comida hecha, plegada (se abre tocando el título) */
+  .dcard.plegada>:not(.dhead){display:none}
+  .dcard.rok .dhead h3{cursor:pointer} .dcard.rok .dhead h3::after{content:' ▾';font-size:.8em;color:var(--dim2)} .dcard.rok:not(.plegada) .dhead h3::after{content:' ▴'}
+  .semnota{font-size:13px;font-style:italic;margin-top:6px;opacity:.85}
+  /* Check por pasos */
+  .chpasos{display:flex;gap:8px;margin:0 0 12px}
+  .chpasos button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);font-size:13px;font-weight:750}
+  .chpasos button i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:var(--line);color:var(--txt)}
+  .chpasos button.ok{color:var(--txt);border-color:#4e6318} .chpasos button.ok i{background:var(--acc);color:#0b0d12}
+  .sensf{margin:0 0 12px} .sensl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px} .sensl b{font-size:14px} .sensl small{font-size:11.5px;color:var(--dim2)}
+  .sensb{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .sensb button{min-height:40px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);font-weight:800;font-size:15px}
+  .sensb button.on{background:var(--acc);border-color:var(--acc);color:#0b0d12}
+  #chSensN{margin:4px 0 10px;resize:vertical;min-height:54px;font-size:15px}
+  /* Elegir gestor o tracker, con datos */
+  #vHome.dos .homebtn{justify-content:center;gap:10px}
+  .hkpis{display:flex;gap:10px;margin-top:10px;text-transform:none;letter-spacing:0}
+  .hkpi{display:flex;flex-direction:column;align-items:center;min-width:86px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:11.5px;font-weight:650;color:var(--dim)}
+  .hkpi b{font-size:24px;color:var(--txt)} .hkpi.ok b{color:#4ade80} .hkpi.avi b{color:#f2b84b}
+  .hlist{display:flex;flex-direction:column;gap:5px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--dim);text-align:left;margin-top:4px}
+  .hlist span{display:flex;align-items:center;gap:8px} .hlist b{color:var(--txt);font-weight:700} .hlist i{width:7px;height:7px;border-radius:50%;background:var(--dim2)} .hlist i.avi{background:#f2b84b} .hlist i.bad{background:#ff6b5e}
+  .hhoy{display:flex;flex-direction:column;align-items:center;margin-top:8px;font-size:26px;letter-spacing:1px;color:var(--acc)} .hhoy em{font-style:normal;font-size:10.5px;letter-spacing:1.4px;color:var(--dim)}
+  /* Barra de abajo del móvil */
+  #tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(12,13,16,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  #tabbar.hide{display:none}
+  #tabbar button{background:none;border:0;color:var(--dim2);font-size:10.5px;font-weight:750;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;min-height:46px}
+  #tabbar button.on{color:var(--acc)}
+  #tabbar .ti{width:22px;height:22px;display:block;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+  .ti-h{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'/%3E%3C/svg%3E")}
+  .ti-e{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12'/%3E%3C/svg%3E")}
+  .ti-d{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M7 3v8a3 3 0 0 0 3 3v7M7 3v5M10 3v5M4 3v5a3 3 0 0 0 3 3M17 3c-2 0-3 3-3 6s1 4 3 4v8'/%3E%3C/svg%3E")}
+  .ti-c{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='16' height='16' rx='4'/%3E%3Cpath d='M8.5 12.5l2.5 2.5 4.5-5'/%3E%3C/svg%3E")}
+  .ti-p{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19l5-6 4 3 7-9'/%3E%3C/svg%3E")}
+  body.contab{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  body.contab.home{padding-bottom:0}
+  body.contab #vPick .pie2{display:none}
+  body.contab #bChHome,body.contab #bChProg{display:none}
+  /* Inicio del tracker: el que toca en grande; los otros dos en fila, con su dato */
+  #vHome:not(.dos) .homebtn.hbig{font-size:clamp(26px,8vw,36px)}
+  .homebtn .hgo{margin-top:12px;font-size:15px;letter-spacing:.3px;text-transform:none;font-weight:800;background:var(--acc);color:#0b0d12;border-radius:12px;padding:11px 22px}
+  .hrow{display:flex;gap:10px;flex:.62 1 0;min-height:0}
+  .hrow .homebtn{flex:1 1 0;font-size:clamp(17px,5vw,22px);letter-spacing:1.4px;padding:8px}
+  .hrow .homebtn small{font-size:11px}
+  .homebtn.hav{border-color:#6a5420} .homebtn.hav small{color:#f2b84b}
+  .homebtn .hmet{display:block;width:78%;margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.2px;text-transform:none;color:var(--txt)}
+  .homebtn .hmet i{display:block;height:5px;border-radius:3px;background:var(--acc);margin-top:5px;max-width:100%}
+  .homepeso{flex:0 0 auto;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;width:100%;padding:11px 16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);text-align:left;cursor:pointer}
+  .homepeso span{font-size:12px;color:var(--dim);flex:1 1 auto} .homepeso b{font-size:17px} .homepeso em{font-style:normal;font-size:13px;font-weight:800}
+  .homepeso em.baja{color:var(--ok,#4ade80)} .homepeso em.sube{color:#f2b84b} .homepeso small{font-size:11.5px;color:var(--dim2)}
+  body.pc #vHome:not(.dos) .hrow{flex:2 1 0;height:280px;max-height:280px;align-self:center}
+  body.pc #vHome:not(.dos) .hrow .homebtn{height:100%}
+  body.pc #vHome:not(.dos) .homepeso{flex:0 0 100%}
   /* Gestor · nivel 1: a quién gestionamos */
   .plist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));align-items:stretch}
   .plist .pcard{height:100%;box-sizing:border-box} .plist .pcard .pal{margin-top:auto}
@@ -519,6 +571,36 @@
   .rsmini .v{font-size:17px;font-weight:850;margin-top:4px;letter-spacing:-.3px}
   .rsmini .v.dim{color:var(--dim2)}
   .pacc{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+  /* Personas en lista: una línea por persona con lo que importa; a la derecha, lo de hoy */
+  .pbusca{flex-wrap:wrap} .pbusca .sp{flex:1} .pbusca input{flex:0 1 190px}
+  .pacts{display:flex;gap:8px;align-items:center;margin-left:auto}
+  .pacts>button{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-weight:700}
+  .pacts>button.go2{background:var(--acc);border-color:var(--acc);color:#0b0d12;font-weight:800}
+  .pfil{display:flex;gap:6px;flex-wrap:wrap}
+  .pfil button{min-height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--dim);font-size:12.5px;font-weight:750}
+  .pfil button em{font-style:normal;opacity:.6;margin-left:5px} .pfil button.on{background:var(--accd);border-color:var(--acc);color:var(--acc)}
+  .pvis{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .pvis button{min-height:36px;padding:0 12px;background:var(--panel2);border:0;color:var(--dim);font-size:12.5px;font-weight:750} .pvis button.on{background:var(--line);color:var(--txt)}
+  .pgrid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}
+  .pgrid.tarj{grid-template-columns:minmax(0,1fr) 260px}
+  .pside{display:flex;flex-direction:column;gap:12px} .pside .card{margin:0}
+  .pit{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.45;margin:4px 0}
+  .pit i{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none;background:var(--dim2)} .pit i.bad{background:#ff6b5e} .pit i.avi{background:#f2b84b}
+  .ptabla{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .ptr{display:grid;grid-template-columns:minmax(170px,2fr) .9fr .8fr 1fr 1fr .9fr 1fr minmax(120px,1.4fr);gap:10px;align-items:center;padding:11px 16px;border-top:1px solid var(--line)}
+  .ptr.ph{border-top:0;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--dim2);background:var(--panel2)}
+  .ptr.pg{display:block;font-size:10.5px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);background:var(--panel2);padding:7px 16px}
+  button.prow{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;color:var(--txt);font-size:13px;cursor:pointer;display:grid;grid-template-columns:minmax(170px,2fr) .9fr .8fr 1fr 1fr .9fr 1fr minmax(120px,1.4fr);gap:10px;align-items:center;padding:10px 16px;min-height:0}
+  button.prow:hover{background:var(--panel2)} button.prow.off{opacity:.5}
+  .prow .pn{display:flex;align-items:center;gap:10px;font-weight:750;font-size:14px}
+  .prow .pn::before{content:attr(data-ini);width:32px;height:32px;border-radius:50%;background:var(--line);color:var(--txt);display:grid;place-items:center;font-size:11.5px;font-weight:800;flex:none}
+  .prow .psv{font-size:12.5px;color:var(--dim)}
+  .prow .chip{display:inline-block;font-size:11px;font-weight:750;border-radius:999px;padding:3px 8px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);margin:1px 4px 1px 0}
+  .prow .chip.ok{color:#4ade80;border-color:#1f4a2c;background:#13271a} .prow .chip.avi{color:#f2b84b;border-color:#4d3a17;background:#2a2112} .prow .chip.bad{color:#ff6b5e;border-color:#4d2420;background:#2a1513}
+  .prow .mu{color:var(--dim2)} .prow .dn{color:#ff6b5e} .prow .up{color:#4ade80} .prow .avi{color:#f2b84b}
+  .pmb{display:flex;align-items:center;gap:7px} .pbar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden;max-width:80px} .pbar i{display:block;height:100%;background:var(--acc)}
+  .pav{display:flex;flex-wrap:wrap}
+  @media (max-width:1180px){ .pgrid{grid-template-columns:1fr} }
   .pacc button,.pacc .minibtn{padding:12px 16px;border-radius:11px;background:var(--panel2);
     border:1px solid var(--line);color:var(--txt);font-size:13.5px;font-weight:600;text-decoration:none;
     display:inline-flex;align-items:center;width:auto}
@@ -1241,6 +1323,14 @@
     <button id="pbDrop" class="dz">Descartar</button>
   </div>
 </div>
+<!-- Barra de abajo del móvil: Inicio, Entreno, Dieta, Check -->
+<nav id="tabbar" class="hide" aria-label="Secciones">
+  <button data-tab="vHome"><i class="ti ti-h"></i>Inicio</button>
+  <button data-tab="vPick"><i class="ti ti-e"></i>Entreno</button>
+  <button data-tab="vDiet"><i class="ti ti-d"></i>Dieta</button>
+  <button data-tab="vCheck"><i class="ti ti-c"></i>Check</button>
+  <button data-tab="vProg"><i class="ti ti-p"></i>Progreso</button>
+</nav>
 <!-- INICIO -->
 <div id="vHome" class="hide">
 
@@ -1387,7 +1477,8 @@
     <b>Ahora mismo la app trabaja con Google Sheets.</b>
     El peso se guarda en la base de datos, as&iacute; que aqu&iacute; no puedo apuntarlo hasta que vuelvas a Supabase.
   </div>
-  <div class="card">
+  <div class="chpasos" id="chPasos"></div>
+  <div class="card" id="chPesoBox">
     <div class="lab">Peso de hoy</div>
     <input class="inp" id="chPeso" type="text" inputmode="decimal" placeholder="kg"
            autocapitalize="off" autocorrect="off" spellcheck="false">
@@ -1400,6 +1491,13 @@
     <button class="go" id="bChPer">Guardar perímetros</button>
     <div class="msg" id="chPerMsg"></div>
   </details>
+  <div class="card chk" id="chSens">
+    <div class="lab">Tu semana, del 1 al 5</div>
+    <div id="chSensF"></div>
+    <textarea class="inp" id="chSensN" rows="2" maxlength="400" placeholder="Algo que deba saber tu entrenador (opcional)"></textarea>
+    <button class="go" id="bChSens">Guardar</button>
+    <div class="msg" id="chSensMsg"></div>
+  </div>
   <div class="chcol2">
     <div class="card chk hide" id="chProg"></div>
     <div class="card chk" id="chHist"></div>
@@ -1444,6 +1542,17 @@
 
 <script type="application/json" id="cambiosData">
 [
+  {
+    "v": "v1.4.17",
+    "f": "04/12/2026",
+    "c": [
+      "Inicio nuevo: lo que toca hoy en grande, con un botón para empezar; debajo, Dieta y Check con su dato del día, y tu peso medio de la semana.",
+      "En el móvil hay una barra abajo para pasar entre Inicio, Entreno, Dieta, Check y Progreso sin volver atrás.",
+      "Check por pasos: peso, perímetros y «Tu semana» (hambre, energía y cumplimiento de la dieta, del 1 al 5, con una nota para tu entrenador).",
+      "Dieta: las comidas que marcas como hechas se pliegan; toca su nombre para abrirlas.",
+      "Mejoras técnicas."
+    ]
+  },
   {
     "v": "v1.4.16",
     "f": "04/12/2026",
@@ -1698,11 +1807,11 @@
     ]
   }
 ]
-</script><script src="./datos-supabase.js?r=31"></script>
+</script><script src="./datos-supabase.js?r=32"></script>
 <script>
 /* ============ PERFILES ============ */
-const VERSION='v1.4.16';
-const BUILD=110;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const VERSION='v1.4.17';
+const BUILD=111;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -2079,7 +2188,12 @@ async function cargaMisAvisos(){
   try{ misAvisos=Object.assign({pid:P.id},await T.avisos.mios(P.id)); }catch(e){ return; }
   if(!$('vHome').classList.contains('hide')) pintaHome();
 }
-
+async function cargaGestAvisos(){
+  const T=window.TRACKER_SB; if(!T||!T.avisos||!(T.activo&&T.activo())) return;
+  try{ gestAvisos=await T.avisos.todos(); }catch(e){}
+  try{ if(T.avisos.resumen) gestRes=await T.avisos.resumen(); }catch(e){}
+  try{ if(T.errores) gestEstado=await T.errores.estado(); }catch(e){}
+}
 let gestEstado=null;
 /* Estado del sistema (comprobación diaria y copia semanal) arriba de Personas */
 
@@ -3735,6 +3849,7 @@ const fichaDe=id=>((gestU&&gestU.perfiles)||[]).find(x=>x.id===id)||null;
 
 /* ---- Usuarios: quién tiene acceso, alta y baja. Todo lo decide el script;
         aquí solo se pide y se pinta. ---- */
+let gestFiltro='todos', gestPVista=(()=>{ try{ return localStorage.getItem('tracker.gestor.vista')||'lista'; }catch(e){ return 'lista'; } })(), gestRes=null;
 let gestU=null, gestUmsg=null, gestBaja='', gestEdita='', gestBusca='';   // (los dos últimos ya no se usan)
 
 const SRV=[['entreno','Entreno'],['dieta','Dieta'],['completo','Completo']];
@@ -4999,6 +5114,7 @@ function pintaDietComp(){
       try{ const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); ok=document.execCommand('copy'); ta.remove(); }catch(e2){} }
     b.textContent=ok?'Copiada: pégala en Notas o WhatsApp':'No se pudo copiar'; setTimeout(()=>{ if($('dcCopia')) $('dcCopia').textContent='Copiar dieta'; },2500); };
 }
+const dietAb=new Set();   // comidas hechas que se han vuelto a abrir
 function renderDieta(){
   renderCompra(); pintaDietComp();
   const modo=dietModo(), RG=regOn()&&dietRows&&dietRows.length;
@@ -5106,7 +5222,8 @@ function renderDieta(){
     // Los bloques largos que no son comidas (instrucciones, equivalencias) van plegados
     if(!comida&&!eq&&b.l.length>3)
       return `<details class="dcard"><summary><h3>${esc(b.n)}</h3><span>${b.l.length} puntos ▾</span></summary>${cuando}${cuerpo}</details>`;
-    return `<div class="dcard${comida?' meal':''}${todaH?' rok':''}">${cab}${cuando}${cuerpo}</div>`;
+    const pleg=todaH&&!dietAb.has(modo+'|'+b.n);
+    return `<div class="dcard${comida?' meal':''}${todaH?' rok':''}${pleg?' plegada':''}" data-dn="${esc(modo+'|'+b.n)}">${cab}${cuando}${cuerpo}</div>`;
   }).join('');
   const total=(tabla.length&&dia>0)?`<div class="ktot"><div class="k1"><div><b>≈ ${kfmt(dia)}</b> kcal</div><span>${modo==='entreno'?'Día de entreno':modo==='alto'?'Día alto':'Día de descanso'}</span></div>
     ${diaSinM?'':`<div class="kmac"><div class="mp"><i>${Math.round(diaM[1])} g</i><small>Proteína</small></div><div class="mh"><i>${Math.round(diaM[0])} g</i><small>Hidratos</small></div><div class="mg"><i>${Math.round(diaM[2])} g</i><small>Grasa</small></div></div>`}
@@ -5116,6 +5233,8 @@ function renderDieta(){
   let falta=''; try{ const T=window.TRACKER_SB; if(!RG&&!dietP&&T&&T.faltaSesion&&T.faltaSesion()) falta='<div class="card" id="regFalta" style="border-color:#4e6318;background:var(--accd)"><div class="lab" style="color:var(--acc)">Para marcar lo que comes</div><div class="msg" style="margin:0 0 10px">Este móvil sigue trabajando con la hoja. Vuelve a entrar con tu Google una vez y se activa el registro del día (y Progreso).</div><button class="go" id="bRegGoogle">Entrar con Google</button></div>'; }catch(e){}
   const nv=!dietP&&dietNovPend(dp().id), nov=nv?'<div class="card dnov"><div class="lab" style="color:var(--acc)">Tu dieta ha cambiado</div><div style="font-size:13.5px;line-height:1.5">'+esc(nv.txt)+'</div><button id="bNovOk">Entendido</button></div>':'';
   $('dietBody').innerHTML=nov+falta+total+tarjetas+instr;
+  // Comidas hechas, plegadas: tocando el título se abren o se cierran
+  [...$('dietBody').querySelectorAll('.dcard.rok .dhead h3')].forEach(h=>h.onclick=()=>{ const c=h.closest('.dcard'), k=c.dataset.dn; if(dietAb.has(k)) dietAb.delete(k); else dietAb.add(k); c.classList.toggle('plegada',!dietAb.has(k)); });
   if($('bNovOk')) $('bNovOk').onclick=()=>{ const o=dietNovTodo(), x=o[dp().id]; if(x){ x.visto=true; try{ localStorage.setItem(DNOVK,JSON.stringify(o)); }catch(e){} } renderDieta(); };
   if($('bRegGoogle')) $('bRegGoogle').onclick=()=>$('bGoogle').click();
   [...$('dietBody').querySelectorAll('[data-ak]')].forEach(bt=>bt.onclick=e=>{ e.stopPropagation(); ponDietSel(claves[+bt.dataset.ak],+bt.dataset.ai); if(RG) regToca(); });
@@ -5424,9 +5543,48 @@ function pintaSesHome(v){
   b.onclick=()=>{ if((conScript&&falta)||!conScript){ $('bGoogle').click(); return; } abrePick(); $('cfgLink').click(); const c=$('cfgBox'); if(c&&c.scrollIntoView) c.scrollIntoView({block:'center'}); };
   v.appendChild(b);
 }
+/* Elegir gestor o tracker (PC): cada tarjeta enseña lo útil antes de entrar */
+function homeDos(hg,ht){
+  let U=null; try{ U=JSON.parse(localStorage.getItem(GESTK+'.usu')||'null'); }catch(e){}
+  const L=(U&&U.perfiles)||[], act=L.filter(p=>p.estado!=='baja');
+  const kp=(n,t,c)=>'<span class="hkpi'+(c?' '+c:'')+'"><b>'+n+'</b>'+t+'</span>';
+  const av=[]; act.forEach(p=>{ const a=gestAvisos&&gestAvisos[p.id], pe=a&&checkPendiente(a.dia,a.ult), x=gestRes&&gestRes[p.id];
+    if(pe) av.push([p.nombre,pe==='hoy'?'check hoy':'falta el check','avi']);
+    if(x&&x.ult&&p.estado==='activo'){ const h=diaN(isoDia(new Date()))-diaN(x.ult); if(h>=4) av.push([p.nombre,h+' días sin entrenar','bad']); }
+    if(!(p.correos||[]).length) av.push([p.nombre,'sin correo','bad']);
+    if(p.estado==='pausa') av.push([p.nombre,'por activar','avi']); });
+  if(L.length) hg.insertAdjacentHTML('beforeend','<span class="hkpis">'+kp(act.filter(p=>p.estado==='activo').length,'activos','ok')+kp(av.length,av.length===1?'cosa que mirar':'cosas que mirar',av.length?'avi':'')+kp(L.length-act.length,'de baja')+'</span>'
+    +(av.length?'<span class="hlist">'+av.slice(0,4).map(a=>'<span><i class="'+a[2]+'"></i><b>'+esc(a[0])+'</b> · '+esc(a[1])+'</span>').join('')+'</span>':'')
+    );
+  hg.insertAdjacentHTML('beforeend','<span class="hgo">Abrir gestor</span>');
+  if(!gestAvisos&&window.TRACKER_SB&&!homeDos.yendo){ homeDos.yendo=true; cargaGestAvisos().then(()=>{ homeDos.yendo=false; if(enInicio()&&gestAvisos){ pintaHome(); ajustaHome(); } }); }
+  // Tracker: qué toca hoy
+  const ds=(P&&days[P.id])||[], sd=ds.length?sugDia():-1, dh=(sd>=0&&ds[sd])?ds[sd]:'';
+  if(dh) ht.insertAdjacentHTML('beforeend','<span class="hhoy"><em>'+(esRest(dh)?'Hoy':'Hoy toca')+'</em>'+esc(esRest(dh)?'descansas':dh)+'</span>');
+  ht.insertAdjacentHTML('beforeend','<span class="hgo">Abrir mi tracker</span>');
+}
+/* Inicio del tracker: el dato de cada botón (kcal del día, cuándo es el check) y una línea con el peso de la semana */
+let homePeso=null;
+function homeDatos(v){
+  const dt=$('hDieta'), ck=$('hCheck');
+  try{ const r=regTodo()[P.id+'|'+hoyISO()], d=r&&(r.d||r);
+    if(dt&&d&&d.tot&&d.plan){ const ob=(d.obj&&d.obj[0])||d.plan[0]; if(ob>0&&!dt.querySelector('.hmet')) dt.insertAdjacentHTML('beforeend','<span class="hmet">'+kfmt(d.tot[0])+' / '+kfmt(ob)+' kcal<i style="width:'+Math.min(100,Math.round(d.tot[0]/ob*100))+'%"></i></span>'); } }catch(e){}
+  if(ck){ const a=misAvisos&&P&&misAvisos.pid===P.id?misAvisos:null, pe=a&&checkPendiente(a.dia,a.ult), sm=ck.querySelector('small');
+    if(sm&&a&&a.dia) sm.textContent=pe==='hoy'?'toca hoy: peso y sensaciones':pe?'te falta el del '+DIAS_SEM[a.dia]:'el próximo, el '+DIAS_SEM[a.dia];
+    if(pe) ck.classList.add('hav'); }
+  const T=window.TRACKER_SB; if(!T||!T.peso||!T.peso.historial||!(T.activo&&T.activo())||!P||!P.id) return;
+  const pinta=()=>{ const h=homePeso&&homePeso.pid===P.id?homePeso:null; if(!h||!h.sem) return; let e=$('hPeso');
+    if(!e){ e=document.createElement('button'); e.id='hPeso'; e.className='homepeso'; e.onclick=()=>goCheck(); const ses=v.querySelector('.homeses,.homevol'); v.insertBefore(e,ses||null); }
+    const d=h.ant?h.sem.media-h.ant.media:null;
+    e.innerHTML='<span>Peso · media de la semana</span><b>'+kgTxt(Math.round(h.sem.media*10)/10)+' kg</b>'+(d!=null?'<em class="'+(d<=0?'baja':'sube')+'">'+(d>0?'+':'')+kgTxt(Math.round(d*10)/10)+'</em>':'')+'<small>'+h.sem.dias+(h.sem.dias===1?' día':' días')+'</small>'; };
+  if(homePeso&&homePeso.pid===P.id&&Date.now()-homePeso.ts<600000){ pinta(); return; }
+  const pid=P.id; T.peso.historial(pid).then(l=>{ const sp=semanasPeso(l||[]), lun=nDia(lunes(diaN(hoyISO())));
+    const sem=sp.find(x=>x.lunes===lun)||null, ant=sp.filter(x=>x.lunes<lun).slice(-1)[0]||null;
+    homePeso={pid,ts:Date.now(),sem:sem||ant,ant:sem?ant:null}; if(enInicio()&&P.id===pid) pinta(); }).catch(()=>{});
+}
 function pintaHome(){
   const v=$('vHome'); if(!v) return;
-  [...v.querySelectorAll('.homebtn,.homevol,.homeses')].forEach(e=>e.remove());
+  [...v.querySelectorAll('.homebtn,.homevol,.homeses,.hrow,.homepeso')].forEach(e=>e.remove());
   if(!v.classList.contains('hide')){ const bk=$('back'); if(bk) bk.classList.add('hide'); }   // en el inicio no hay a dónde volver
   [...v.querySelectorAll('.homeav')].forEach(e=>e.remove());
   { const a=misAvisos&&P&&misAvisos.pid===P.id?misAvisos:null, pe=a&&checkPendiente(a.dia,a.ult);
@@ -5439,8 +5597,9 @@ function pintaHome(){
   const btn=(id,tit,sub)=>{ const b=document.createElement('button');
     b.className='homebtn'; b.id=id; b.innerHTML=esc(tit)+'<small>'+esc(sub)+'</small>'; v.appendChild(b); return b; };
   if(eligiendo){
-    btn('hGestor','Gestor','tus asesorados: altas, rutinas, dietas y progreso').onclick=()=>goGest(true);
-    btn('hTracker','Tracker','tu dieta, tu entreno y tu check').onclick=()=>{ homeElegido='tracker'; pintaHome(); ajustaHome(); };
+    const hg=btn('hGestor','Gestor','tus asesorados: altas, rutinas, dietas y progreso'); hg.onclick=()=>goGest(true);
+    const ht=btn('hTracker','Tracker','tu dieta, tu entreno y tu check'); ht.onclick=()=>{ homeElegido='tracker'; pintaHome(); ajustaHome(); };
+    homeDos(hg,ht);
     pintaSesHome(v);
   } else {
     // Qué toca hoy, para destacar el botón que corresponde y que cada uno diga
@@ -5458,14 +5617,19 @@ function pintaHome(){
       Dieta:()=>{ const b=btn('hDieta','Dieta',subDie); b.onclick=()=>goDieta('home');
         if(dietNovPend(P.id)) b.insertAdjacentHTML('beforeend','<span class="hnov">Nueva</span>'); return b; },
       Entreno:()=>{ const b=btn('hEntreno','Entreno',subEnt); b.onclick=abrePick; return b; },
-      Check:()=>{ const b=btn('hCheck','Check','peso y perímetros de hoy'); b.onclick=goCheck; return b; }
+      Check:()=>{ const b=btn('hCheck','Check','peso, perímetros y tu semana'); b.onclick=goCheck; return b; }
     };
     // el que toca va primero y marcado; los otros dos, debajo, en su orden
     const destacado=entrena?'Entreno':descanso?'Dieta':'';
     const orden=destacado?[destacado].concat(['Dieta','Entreno','Check'].filter(x=>x!==destacado))
       :['Dieta','Entreno','Check'];
-    orden.forEach(k=>{ const b=mk[k]();
-      if(k===destacado){ b.classList.add('ac','hoyb'); b.insertAdjacentHTML('afterbegin','<span class="hk">Hoy toca</span>'); } });
+    const bs=orden.map(k=>{ const b=mk[k]();
+      if(k===destacado){ b.classList.add('ac','hoyb'); b.insertAdjacentHTML('afterbegin','<span class="hk">Hoy toca</span>'); } return b; });
+    // El primero, en grande; los otros dos, debajo y en fila, con su dato del día
+    bs[0].classList.add('hbig');
+    if(bs[0].id==='hEntreno'&&entrena){ bs[0].innerHTML='<span class="hk">Hoy toca</span>'+esc(diaHoy)+'<small>'+esc(R?'Microciclo '+R:'elegir el día y apuntar series')+'</small><span class="hgo">Empezar entreno</span>'; }
+    const fila=document.createElement('div'); fila.className='hrow'; v.appendChild(fila); bs.slice(1).forEach(b=>fila.appendChild(b));
+    homeDatos(v); setTimeout(()=>{ try{ pintaTab(); }catch(e){} },0);
     if(gestPuede()){
       const a=document.createElement('button');
       a.className='homevol'; a.textContent='‹ Gestor o tracker';
@@ -5486,9 +5650,26 @@ function ajustaHome(){
   document.body.classList.add('home');
   const h=e=>e?(e.getBoundingClientRect().height||0):0;
   const quita=e=>(e&&e.classList.contains('on'))?h(e):0;
-  const libre=(window.innerHeight||600)-h(document.querySelector('.top'))-quita($('rest'))-quita($('pendBar'));
+  const tb=$('tabbar'), libre=(window.innerHeight||600)-h(document.querySelector('.top'))-quita($('rest'))-quita($('pendBar'))-(tb&&!tb.classList.contains('hide')?h(tb):0);
   v.style.height=Math.max(240,Math.round(libre))+'px';
 }
+/* Barra de abajo del móvil: sale en Inicio, Entreno (elegir día), Dieta, Check y Progreso del tracker; no en la sesión, el gestor ni la bienvenida */
+const TABV=['vHome','vPick','vDiet','vCheck','vProg'];
+function pintaTab(){
+  const t=$('tabbar'); if(!t) return;
+  const vis=TABV.find(id=>{ const e=$(id); return e&&!e.classList.contains('hide'); });
+  const otras=['vSess','vEx','vSum','vGest','vAlta'].some(id=>{ const e=$(id); return e&&!e.classList.contains('hide'); });
+  const on=!EN_PC()&&!!vis&&!otras&&!dietP&&!(vis==='vHome'&&($('vHome').classList.contains('dos')||$('vHome').classList.contains('conNov')))&&!!(P&&P.id);
+  t.classList.toggle('hide',!on); document.body.classList.toggle('contab',on);
+  [...t.children].forEach(b=>b.classList.toggle('on',b.dataset.tab===vis));
+  if(on&&vis==='vHome') ajustaHome();
+}
+(function(){ const t=$('tabbar'); if(!t) return;
+  t.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ const k=b.dataset.tab;
+    if(k==='vHome') goHome(); else if(k==='vPick') abrePick(); else if(k==='vDiet') goDieta('home'); else if(k==='vCheck') goCheck(); else goProgreso(); });
+  let pend=false; const mo=new MutationObserver(()=>{ if(pend) return; pend=true; setTimeout(()=>{ pend=false; try{ pintaTab(); }catch(e){} },0); });
+  ['vHome','vPick','vDiet','vCheck','vProg','vSess','vEx','vSum','vGest','vAlta'].forEach(id=>{ const e=$(id); if(e) mo.observe(e,{attributes:true,attributeFilter:['class']}); });
+})();
 /* Alto de la cabecera fija, para que las barras pegadas arriba (dieta del gestor, registro) queden debajo y no encima */
 (function(){ const t=document.querySelector('.top'); if(!t) return; const pon=()=>{ try{ document.documentElement.style.setProperty('--topH',t.offsetHeight+'px'); }catch(e){} };
   pon(); try{ new ResizeObserver(pon).observe(t); }catch(e){ window.addEventListener('resize',pon); } })();
@@ -5765,7 +5946,7 @@ async function guardaPer(){
   if(mal.length){ m.className='msg bad'; m.textContent='Revisa: '+mal.join(', ')+' (en cm, con coma o punto).'; return; }
   if(!Object.keys(per).length){ m.className='msg bad'; m.textContent='Escribe al menos un perímetro.'; return; }
   $('bChPer').disabled=true; m.className='msg'; m.innerHTML='<span class="spin"></span> Guardando…';
-  try{ await window.TRACKER_SB.peso.perimetros(P.id,hoyISO(),per); m.textContent='Guardados.'; await cargaChkHist(); }
+  try{ await window.TRACKER_SB.peso.perimetros(P.id,hoyISO(),per); m.textContent='Guardados.'; CHK.per=true; pintaChkPasos(); await cargaChkHist(); }
   catch(e){ m.className='msg bad'; m.textContent='No he podido guardarlos: '+errHumano(e).replace(/\.$/,'')+'.'; }
   $('bChPer').disabled=false;
 }
@@ -5777,7 +5958,44 @@ function goCheck(){
   $('ttl').textContent='Check'; $('sub').textContent=P.name||'';
   sueltaWL(); window.scrollTo(0,0);
   $('chProg').classList.add('hide');
-  pintaCheck(); cargaPeso(); chkHist=[]; $('chPer').dataset.pintado=''; pintaChkHist(); cargaChkHist();
+  pintaCheck(); cargaPeso(); chkHist=[]; $('chPer').dataset.pintado=''; pintaChkHist(); cargaChkHist(); cargaChkDia();
+}
+/* Check por pasos: peso, perímetros y cómo ha ido la semana (hambre, energía, dieta, del 1 al 5, y una nota).
+   Las sensaciones se guardan en medidas.datos.sens del día; las ve el gestor en la Semana. */
+const SENS=[['hambre','Hambre','1 nada · 5 mucha'],['energia','Energía en el gimnasio','1 muy baja · 5 muy alta'],['dieta','Cumplimiento de la dieta','1 poco · 5 al 100 %']];
+const CHK={pid:'',peso:false,per:false,sens:null};
+function pintaChkPasos(){
+  const c=$('chPasos'); if(!c) return;
+  const ps=[['chPesoBox','Peso',CHK.peso],['chPerBox','Perímetros',CHK.per],['chSens','Tu semana',!!CHK.sens]];
+  c.innerHTML=ps.map((x,i)=>'<button data-ir="'+x[0]+'" class="'+(x[2]?'ok':'')+'"><i>'+(x[2]?'✓':(i+1))+'</i>'+x[1]+'</button>').join('');
+  c.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{ const e=$(b.dataset.ir); if(!e) return; if(e.tagName==='DETAILS') e.open=true; e.scrollIntoView({block:'start',behavior:'smooth'}); });
+}
+function pintaSens(){
+  const f=$('chSensF'); if(!f) return; const v=CHK.sens||{};
+  f.innerHTML=SENS.map(x=>'<div class="sensf"><div class="sensl"><b>'+x[1]+'</b><small>'+x[2]+'</small></div><div class="sensb">'
+    +[1,2,3,4,5].map(n=>'<button data-sk="'+x[0]+'" data-sv="'+n+'" class="'+(+v[x[0]]===n?'on':'')+'" aria-label="'+x[1]+' '+n+'">'+n+'</button>').join('')+'</div></div>').join('');
+  f.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{ f.querySelectorAll('[data-sk="'+b.dataset.sk+'"]').forEach(o=>o.classList.toggle('on',o===b)); });
+  if(CHK.sens&&CHK.sens.nota!=null&&!$('chSensN').value) $('chSensN').value=CHK.sens.nota;
+}
+async function cargaChkDia(){
+  const T=window.TRACKER_SB; CHK.pid=P.id; CHK.peso=false; CHK.per=false; CHK.sens=null; $('chSensN').value='';
+  pintaChkPasos(); pintaSens(); $('chSensMsg').textContent='';
+  const ok=sbPeso(); $('bChSens').disabled=!ok;
+  if(!ok||!T.peso.dia) return;
+  const pid=P.id;
+  try{ const d=await T.peso.dia(pid,hoyISO()); if(CHK.pid!==pid) return;
+    if(d){ CHK.peso=d.peso!=null; const x=d.datos||{}; CHK.per=!!(x.perimetros&&Object.keys(x.perimetros).length); CHK.sens=x.sens||null; }
+    pintaChkPasos(); pintaSens(); }catch(e){}
+}
+async function guardaSens(){
+  const T=window.TRACKER_SB; if(!sbPeso()||!T.peso.sensaciones) return;
+  const s={}; let n=0; SENS.forEach(x=>{ const b=$('chSensF').querySelector('[data-sk="'+x[0]+'"].on'); if(b){ s[x[0]]=+b.dataset.sv; n++; } });
+  const nota=$('chSensN').value.trim(); if(nota) s.nota=nota;
+  if(!n&&!nota){ $('chSensMsg').className='msg bad'; $('chSensMsg').textContent='Marca al menos una de las tres o escribe algo.'; return; }
+  $('bChSens').disabled=true; $('chSensMsg').className='msg'; $('chSensMsg').innerHTML='<span class="spin"></span> Guardando…';
+  try{ await T.peso.sensaciones(P.id,hoyISO(),s); CHK.sens=s; pintaChkPasos(); $('chSensMsg').textContent='Guardado. Tu entrenador lo verá en tu semana.'; }
+  catch(e){ $('chSensMsg').className='msg bad'; $('chSensMsg').textContent='No he podido guardarlo: '+errHumano(e).replace(/\.$/,'')+'. Inténtalo otra vez.'; }
+  $('bChSens').disabled=false;
 }
 function pintaCheck(){
   const ok=sbPeso();
@@ -5814,7 +6032,7 @@ async function guardaPeso(){
   try{
     await window.TRACKER_SB.peso.pon(pid,hoyISO(),n);
     $('chPeso').value=kgTxt(n);
-    $('chMsg').className='msg'; $('chMsg').textContent='Guardado: '+kgTxt(n)+' kg.'; cargaChkHist();
+    $('chMsg').className='msg'; $('chMsg').textContent='Guardado: '+kgTxt(n)+' kg.'; cargaChkHist(); CHK.peso=true; pintaChkPasos();
     if(misAvisos&&misAvisos.pid===pid) misAvisos.ult=hoyISO();   // ya no falta el check
   }catch(e){
     $('chMsg').className='msg bad';
@@ -5832,6 +6050,7 @@ $('back').onclick=()=>{ if(!$('vSess').classList.contains('hide')) abrePick();
   else if(!$('vPick').classList.contains('hide')) goHome(); else goSess(); };
 $('bChHome').onclick=goHome;
 $('bChSave').onclick=guardaPeso;
+$('bChSens').onclick=guardaSens;
 $('bChPer').onclick=guardaPer;
 $('bChProg').onclick=()=>goProgreso();
 $('chPeso').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); guardaPeso(); } });
@@ -6155,10 +6374,10 @@ if('serviceWorker' in navigator){
 /* ---- Gestor aparte (gestor.js): se carga la primera vez que hace falta ---- */
 let _gestCarga=null;
 function cargaGestor(){
-  if(window.__GESTOR===110) return Promise.resolve();
+  if(window.__GESTOR===111) return Promise.resolve();
   return _gestCarga||(_gestCarga=new Promise((ok,ko)=>{
-    const s=document.createElement('script'); s.src='./gestor.js?b=110';
-    s.onload=()=>{ if(window.__GESTOR===110) ok(); else { _gestCarga=null; ko(new Error('el gestor no es de esta versión: recarga la página')); } };
+    const s=document.createElement('script'); s.src='./gestor.js?b=111';
+    s.onload=()=>{ if(window.__GESTOR===111) ok(); else { _gestCarga=null; ko(new Error('el gestor no es de esta versión: recarga la página')); } };
     s.onerror=()=>{ _gestCarga=null; s.remove(); ko(new Error('no se ha podido cargar el gestor: revisa la conexión')); };
     document.head.appendChild(s);
   }));
