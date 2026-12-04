@@ -554,6 +554,25 @@
       var out = {}; Object.keys(SB_PERFILES).forEach(function (id) { var p = SB_PERFILES[id]; if (porPid[p]) out[id] = porPid[p]; });
       return out;
     },
+    /* Para la lista de personas del gestor: último entreno, entrenos y días de dieta apuntados esta semana y peso medio de esta semana y la anterior (por id de la app) */
+    resumen: async function () {
+      var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+      var iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+      var lun = new Date(hoy.getTime() - ((hoy.getDay() + 6) % 7) * 86400000), ant = new Date(lun.getTime() - 7 * 86400000);
+      var desde = iso(new Date(hoy.getTime() - 35 * 86400000)), L = iso(lun), A = iso(ant);
+      var r = await Promise.all([
+        rest('/rest/v1/sesiones?select=perfil_id,fecha&fecha=gte.' + desde + '&order=fecha.desc&limit=5000'),
+        rest('/rest/v1/dia_dieta?select=perfil_id,fecha&fecha=gte.' + L + '&limit=5000'),
+        rest('/rest/v1/medidas?select=perfil_id,fecha,peso&peso=not.is.null&fecha=gte.' + A + '&limit=5000')]);
+      var porPid = {}, de = function (pid) { return porPid[pid] || (porPid[pid] = { ult: null, ses: 0, dieta: 0, ps: [], pa: [] }); };
+      (r[0] || []).forEach(function (x) { var o = de(x.perfil_id); if (!o.ult || x.fecha > o.ult) o.ult = x.fecha; if (x.fecha >= L) o.ses++; });
+      (r[1] || []).forEach(function (x) { de(x.perfil_id).dieta++; });
+      (r[2] || []).forEach(function (x) { var o = de(x.perfil_id); (x.fecha >= L ? o.ps : o.pa).push(+x.peso); });
+      var med = function (l) { return l.length ? l.reduce(function (a, b) { return a + b; }, 0) / l.length : null; };
+      var out = {}; Object.keys(SB_PERFILES).forEach(function (id) { var o = porPid[SB_PERFILES[id]]; if (!o) return;
+        out[id] = { ult: o.ult, ses: o.ses, dieta: o.dieta, peso: med(o.ps), pesoAnt: med(o.pa) }; });
+      return out;
+    },
     diaLee: async function (idApp) { var f = await rest('/rest/v1/ficha?select=dia_check&perfil_id=eq.' + (await pidDe(idApp))); return (f && f[0] && f[0].dia_check) || null; },
     diaPon: async function (idApp, dia) {
       await rest('/rest/v1/ficha?on_conflict=perfil_id', { method: 'POST', body: [{ perfil_id: await pidDe(idApp), dia_check: dia || null }],
@@ -565,6 +584,18 @@
     pon: async function (idApp, fecha, kg) { return DB.pesoPon(await pidDe(idApp), fecha, kg); },
     historial: async function (idApp) {
       return (await rest('/rest/v1/medidas?select=fecha,peso,datos&perfil_id=eq.' + (await pidDe(idApp)) + '&order=fecha.asc&limit=2000')) || [];
+    },
+    /* Sensaciones del check (hambre, energía, dieta: 1-5; nota) en medidas.datos.sens, sin pisar lo demás */
+    sensaciones: async function (idApp, fecha, sens) {
+      var pid = await pidDe(idApp);
+      var l = await rest('/rest/v1/medidas?select=datos&perfil_id=eq.' + pid + '&fecha=eq.' + fecha);
+      var datos = Object.assign({}, (l && l[0] && l[0].datos) || {}, { sens: sens });
+      await rest('/rest/v1/medidas?on_conflict=perfil_id,fecha', { method: 'POST', body: [{ perfil_id: pid, fecha: fecha, datos: datos }],
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
+    },
+    dia: async function (idApp, fecha) {
+      var l = await rest('/rest/v1/medidas?select=peso,datos&perfil_id=eq.' + (await pidDe(idApp)) + '&fecha=eq.' + fecha);
+      return (l && l[0]) || null;
     },
     /* Perímetros del día en medidas.datos.perimetros, sin pisar el peso ni las notas ni otras claves de datos */
     perimetros: async function (idApp, fecha, per) {
