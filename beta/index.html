@@ -694,6 +694,13 @@
     font-size:12px;font-weight:650}
   .pendbar .pb2 .dz{background:#3a1a16;color:var(--bad)}
   .syn{cursor:pointer}
+  .qq{display:inline-grid;place-items:center;width:17px;height:17px;min-height:0;padding:0;margin-left:6px;border-radius:50%;border:1px solid #3a4150;background:transparent;color:var(--dim);font-size:10.5px;font-weight:800;line-height:1;vertical-align:middle;cursor:pointer}
+  .qqpop{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:80;background:#1c2029;border:1px solid #3a4150;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:520px;margin:0 auto}
+  .qqpop b{display:block;margin-bottom:4px;color:var(--acc)}
+  #chProg .cardio .csem{margin-top:0;padding-top:0;border-top:0}
+  .cardio .csem{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
+  .cardio .csem:empty{display:none} .cardio .csem b{color:var(--txt);font-size:15px}
+  .cardio .csem i{flex:1 0 100%;height:6px;border-radius:4px;background:#2a2f3a;overflow:hidden} .cardio .csem u{display:block;height:100%;background:var(--acc);text-decoration:none}
   .pick{position:relative}
   .soloAncho{display:none}
   @media (min-width:900px){ .soloAncho{display:block} }
@@ -1358,6 +1365,9 @@
     "f": "04/12/2026",
     "c": [
       "Cardio: apunta los minutos que has hecho; se guardan con lo que marcas (por ejemplo «Bici · 25 min»). «Paseo» pasa a llamarse «Caminar», hay una opción nueva, «Correr», y las escaleras pasan a ser «Stairmaster».",
+      "Cardio: debajo, lo que llevas esta semana frente a tu pauta («Esta semana 75 / 175 min»). También en Progreso.",
+      "Un «?» junto a Microciclo, RIR y EJ alternativo explica qué es cada cosa.",
+      "Si falla la conexión, la app lo dice claro y deja reintentar; fuera la etiqueta «hoja ok» de arriba.",
       "DIETA: «Lista de la compra», «Descargar PDF» y «Copiar dieta» pasan al final, después de las comidas.",
       "Elegir día: fuera el «Hoy toca» de arriba; lo dice la tarjeta grande.",
       "Elegir día: si hoy ya has entrenado, el día sale arriba en grande («Hoy · hecho ✓») y al tocarlo abre su resumen.",
@@ -1607,7 +1617,7 @@
 <script>
 /* ============ PERFILES ============ */
 const VERSION='v1.4.16 beta';
-const BUILD=102;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
+const BUILD=103;   // sube en cada publicación dentro de la misma versión: es lo que detecta el aviso de actualización
 
 /* Diagnóstico: cualquier fallo silencioso se pinta en pantalla. No depende
    de ningún elemento del maquetado, se crea el suyo. */
@@ -1775,7 +1785,8 @@ let reintentar=null;
 function mostrarErrorDias(titulo,detalle){
   const b=$('dayErr'); if(!b) return;
   b.querySelector('b').textContent=titulo;
-  $('dayErrTxt').textContent=detalle||'';
+  // el detalle técnico solo lo ve el gestor; los demás, en cristiano
+  $('dayErrTxt').textContent=detalle?(ESGESTOR?detalle:errHumano(detalle)):'';
   b.classList.remove('hide');
 }
 /* ============ COPIA LOCAL (IndexedDB) ============ */
@@ -1947,7 +1958,24 @@ const enSesion=()=>!!S&&$('vPick').classList.contains('hide')&&$('vHome').classL
 /* Portada: la pantalla de inicio o la de elegir día. En las dos se sigue
    leyendo la hoja por detrás, para que al entrar ya esté todo cargado. */
 const enPortada=()=>!$('vPick').classList.contains('hide')||!$('vHome').classList.contains('hide');
-function setSyn(cls,txt){ const e=$('syn'); e.className='syn '+(cls||''); e.textContent=txt; }
+function setSyn(cls,txt){ const e=$('syn'); e.className='syn '+(cls||''); e.textContent=txt;
+  // a quien no gestiona solo le enseñamos lo que le importa: pendiente de subir o sin conexión
+  if(!ESGESTOR){ const t=String(txt||''); e.textContent=/pend/.test(t)?t.replace(/pend\.?$/,'sin subir'):/conexi/.test(t)?'sin conexión':cls==='err'?'sin conexión':'';
+    e.classList.toggle('hide',!e.textContent); } else e.classList.remove('hide'); }
+/* «?» al lado de las palabras de entrenador: una línea de explicación */
+const QQ={micro:['Microciclo','Una vuelta completa a todos tus días de entrenamiento. Al acabar el último día empieza el siguiente microciclo y la app compara con lo que hiciste en el anterior.'],
+  rir:['RIR','Repeticiones en reserva: las que te quedaban antes de no poder hacer ni una más. RIR 2 = podrías haber hecho 2 más. RIR 0 = al fallo.'],
+  ejalt:['EJ alternativo','Si la máquina está ocupada o no la hay en tu gimnasio, cambias el ejercicio solo por hoy. Tu rutina no cambia.']};
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-qq]'); const v=document.querySelector('.qqpop');
+  if(!b){ if(v&&!e.target.closest('.qqpop')) v.remove(); return; }
+  e.preventDefault(); e.stopPropagation(); if(v) v.remove(); const t=QQ[b.dataset.qq]; if(!t) return;
+  const d=document.createElement('div'); d.className='qqpop'; d.innerHTML='<b>'+t[0]+'</b>'+t[1]; d.onclick=()=>d.remove(); document.body.appendChild(d);
+  clearTimeout(window.__qqT); window.__qqT=setTimeout(()=>d.remove(),9000); },true);
+/* Un error técnico dicho en cristiano: lo que ve quien usa la app */
+function errHumano(e){ const m=String((e&&e.message)||e||'');
+  if(/Unexpected token|JSON|Failed to fetch|NetworkError|Load failed|network|timeout|abort|<!DOCTYPE|HTTP 5\d\d/i.test(m)) return 'No hay conexión con tus datos. Comprueba la cobertura y vuelve a intentarlo.';
+  if(/permiso|permission|401|403|token|sesi[oó]n/i.test(m)) return 'Tu sesión ha caducado. Vuelve a entrar con Google.';
+  return ESGESTOR?m:'Algo ha fallado al leer tus datos. Vuelve a intentarlo en un momento.'; }
 
 /* ============ LAYOUT AUTODETECTADO ============ */
 /* Lee fila 1 (cabeceras MICROCICLO n) y fila 2 (PESO/REPS/RIR/AJUSTE) y deduce
@@ -2069,7 +2097,7 @@ function botonesDias(ds){
   // Arriba: cuánto llevas del microciclo y el día que toca, en grande.
   const reales=ds.filter(d=>!esRest(d));
   const hechos=reales.filter(d=>diaHecho(d,R)).length;
-  if(R) h+='<div class="mcbar"><span class="pill">Microciclo <b>'+R+'</b></span>'
+  if(R) h+='<div class="mcbar"><span class="pill">Microciclo <b>'+R+'</b><span class="qq" role="button" tabindex="0" data-qq="micro" aria-label="Qué es">?</span></span>'
     +'<span class="pill"><b>'+hechos+'</b> de '+reales.length+'</span>'
     +'<span class="bar"><u style="width:'+Math.round(100*hechos/Math.max(1,reales.length))+'%"></u></span></div>';
   if(ds[sd]&&!esRest(ds[sd])&&!diaHecho(ds[sd],R)){
@@ -2245,7 +2273,7 @@ async function scanRolls(){
     setSyn('err','error');
     $('rollMsg').textContent = /sin cabeceras/.test(String(e&&e.message))
       ? 'No encuentro cabeceras «MICROCICLO n» en esta pestaña.'
-      : 'No he podido leer la pestaña: '+((e&&e.message)||e);
+      : errHumano(e);
   }
   renderPick();
 }
@@ -2348,7 +2376,7 @@ function pintaSust(e){
     +(x?'<div class="sn">Hoy haces <span class="sx">'+esc(x)+'</span> en lugar de '+esc(e.name)+'. No se compara con el ejercicio de la rutina.</div>':'')
     +(sustAbierto?'<div class="sf"><input id="iSust" maxlength="40" placeholder="Ejercicio que haces hoy" value="'+esc(x)+'"><button id="bSustOk">Guardar</button></div>'
         +(x?'<div class="sf"><button id="bSustNo">Volver al ejercicio de la rutina</button></div>':'')
-      :'<button id="bSust" class="sustchip">'+(x?'Cambiar EJ alt.':'EJ alternativo')+'</button>')
+      :'<button id="bSust" class="sustchip">'+(x?'Cambiar EJ alt.':'EJ alternativo')+'</button><span class="qq" role="button" tabindex="0" data-qq="ejalt" aria-label="Qué es">?</span>')
     +'</div>';
   if($('bSust')) $('bSust').onclick=()=>{ sustAbierto=true; pintaSust(e); const i=$('iSust'); if(i) i.focus(); };
   if($('bSustOk')) $('bSustOk').onclick=()=>ponSust(e,$('iSust').value);
@@ -2527,8 +2555,8 @@ async function loadSession(forzar){
   }catch(e){
     if(sLoc){ setSyn('pend','sin conexión'); if(S&&S.pid===p.id&&S.day===day) notaLocal(loc.ts); return; }
     setSyn('err','error');
-    $('pickMsg').className='msg bad'; $('pickMsg').textContent='Error al cargar: '+(e.message||e)
-      +'. Aún no hay copia de este día en el móvil.';
+    $('pickMsg').className='msg bad'; $('pickMsg').innerHTML=esc(errHumano(e))+' Aún no hay copia de este día en el móvil. <button class="mini" id="pmRe" style="margin-left:6px">Reintentar</button>';
+    const re=$('pmRe'); if(re) re.onclick=()=>{ $('pickMsg').textContent='Cargando…'; loadSession(false); };
   }
 }
 /* Lo registrado se aplica también a la copia local, sin esperar a la hoja. */
@@ -2707,7 +2735,7 @@ function renderSess(){
   }));
   const gl=gymLista(), gnom=S.gym||gl[0]||'El de siempre';
   $('sessMeta').innerHTML=`<button class="chip gymchip" id="chipGym">${esc(gnom)} ▾</button>
-    <span class="chip">Microciclo <b>${S.roll}</b></span>
+    <span class="chip">Microciclo <b>${S.roll}</b><span class="qq" role="button" tabindex="0" data-qq="micro" aria-label="Qué es">?</span></span>
     <span class="chip">Series <b>${tot}</b></span>
     <span class="chip">Tonelaje <b>${numfmt(Math.round(ton))} kg</b></span>`;
   const gb=$('gymBox'); if(gb) gb.classList.toggle('hide',!gymAbierto);
@@ -2983,7 +3011,7 @@ function renderEx(){
       ${draft.bl?'':`<div class="field vf"><div class="k">Reps</div>
         <button data-a="r+">+</button><input id="iR" inputmode="text" value="${esc(draft.r)}"><button data-a="r-">−</button>
         <div class="u">obj. ${esc(s.reps)}</div></div>`}
-      ${L.f.rir!==null?`<div class="field vf"><div class="k">RIR</div>
+      ${L.f.rir!==null?`<div class="field vf"><div class="k">RIR<span class="qq" role="button" tabindex="0" data-qq="rir" aria-label="Qué es">?</span></div>
         <button data-a="i+">+</button><input id="iRir" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(draft.rir==null?'':draft.rir)}"><button data-a="i-">−</button>
         <div class="u">${hasVal(s.rir)?'obj. '+esc(s.rir):'RIR'}</div></div>`:''}
     </div>
@@ -3968,7 +3996,8 @@ function rsDatos(p){
   const mic=r&&r.mic?('Microciclo '+r.mic):'—';
   const adh=r&&r.adh!=null&&r.ult!==null?(r.adh+' %'):'—';
   const c=(k,v)=>'<div><div class="k">'+k+'</div><div class="v'+(v==='—'?' dim':'')+'">'+esc(v)+'</div></div>';
-  return '<div class="rsmini">'+c('Último entreno',ult)+c('En curso',mic)+c('Adherencia · 4 semanas',adh)+'</div>'
+  const car=r&&r.cardio?(r.cardio.ses?r.cardio.min+' min':'0 min'):'—';
+  return '<div class="rsmini">'+c('Último entreno',ult)+c('En curso',mic)+c('Adherencia · 4 semanas',adh)+c('Cardio · esta semana',car)+'</div>'
     +(r?'':'<div class="gley" style="margin:6px 2px 0">Para ver aquí cómo va, abre antes el «Panel de todos».</div>');
 }
 /* Resumen: lo justo para saber por dónde anda, con los accesos de siempre. */
@@ -5927,6 +5956,19 @@ function guiaAuto(){
    la fecha que la app escribe junto a «MICROCICLO n» y de lo registrado. */
 let panelDat=null;
 const DIA_MS=86400000;
+/* Cardio de la semana (lunes a hoy): minutos apuntados en «Cardio: … · N min» de cada microciclo */
+const inicioSemana=()=>{ const d=new Date(Date.now()); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); return d.getTime(); };
+const minCardioCelda=t=>{ const l=(String(t||'').split('\n')[1]||'').trim(); if(!/^cardio\s*:/i.test(l)) return null; const m=l.match(/(\d+(?:[.,]\d+)?)\s*min/i); return m?+m[1].replace(',','.'):0; };
+function cardioSemanaDe(listaRows){
+  const ini=inicioSemana(); let min=0, ses=0;
+  (listaRows||[]).forEach(rows=>{ const L=rows&&detect(rows); if(!L) return;
+    for(let n=1;n<=L.n;n++){ const c=(rows[0]||[])[rollCol(L,n)+1], m=minCardioCelda(c); if(m===null) continue;
+      const ts=fechaTs(c); if(ts===null||ts<ini) continue; ses++; min+=m; } });
+  return {min:Math.round(min),ses};
+}
+/* Objetivo semanal de cardio sacado de la pauta: «25 minutos diarios» = 175; «150 min a la semana» = 150 */
+function cardioObjSemana(rx){ for(const t of rx||[]){ const m=String(t).match(/(\d+)\s*(?:min|')/i); if(!m) continue;
+    if(/diari|al día|cada día|todos los días/i.test(t)) return +m[1]*7; if(/semana/i.test(t)) return +m[1]; const v=String(t).match(/(\d+)\s*(?:d[ií]as|veces)/i); if(v) return +m[1]*(+v[1]); return +m[1]*7; } return 0; }
 function panelDe(p,pest,ley){
   const dias=(pest||[]).filter(x=>x&&x.filas), entreno=dias.filter(x=>!esRest(x.nombre));
   let descansos=dias.filter(x=>esRest(x.nombre)).length;
@@ -5953,6 +5995,7 @@ function panelDe(p,pest,ley){
   // lo que toca en 4 semanas: días de entreno de un ciclo repartidos en su duración
   const cicloDias=Math.max(r.ciclo,r.dias+Math.max(1,Math.round(r.dias/3)));
   r.toca28=r.dias?Math.round(28*r.dias/cicloDias):0;
+  r.cardio=cardioSemanaDe(dias.map(x=>x.filas));
   r.adh=r.toca28?Math.min(100,Math.round(r.ses28/r.toca28*100)):null;
   r.hace=r.ult===null?null:Math.floor((ahora-r.ult)/DIA_MS);
   r.estado=r.ult===null?(r.mic?'sinfecha':'nada'):(r.hace<=2?'ok':(r.hace<=5?'ojo':'mal'));
@@ -5978,9 +6021,9 @@ function pintaPanel(){
   const R=(panelDat||[]).slice().sort((a,b)=>((a.error?-1:orden[a.estado])-(b.error?-1:orden[b.estado]))||((b.hace||0)-(a.hace||0)));
   const EST={ok:['ok','Al día'],ojo:['ojo','Atención'],mal:['mal','Atrasado'],sinfecha:['ojo','Sin fechas'],nada:['nada','Sin empezar']};
   const fechaTxt=ts=>{ const d=new Date(ts); return d.getDate()+' '+MESES[d.getMonth()].toLowerCase(); };
-  let h='<div class="gscroll"><table class="gt gpan"><thead><tr><th>Persona</th><th>Estado</th><th>Última sesión</th><th>Microciclo en curso</th><th>Últimos 7 días<small>sesiones</small></th><th>Adherencia · 4 semanas</th><th>Récords<small>en el microciclo en curso</small></th><th>Estancados<small>ejercicios</small></th></tr></thead><tbody>';
+  let h='<div class="gscroll"><table class="gt gpan"><thead><tr><th>Persona</th><th>Estado</th><th>Última sesión</th><th>Microciclo en curso</th><th>Últimos 7 días<small>sesiones</small></th><th>Adherencia · 4 semanas</th><th>Récords<small>en el microciclo en curso</small></th><th>Estancados<small>ejercicios</small></th><th>Cardio<small>min esta semana</small></th></tr></thead><tbody>';
   R.forEach(r=>{
-    if(r.error){ h+='<tr><td class="ej"><button class="lnk" data-pv="'+esc(r.p.id)+'">'+esc(r.p.name)+'</button></td><td colspan="7" class="bad">No se ha podido leer: '+esc(r.error)+'</td></tr>'; return; }
+    if(r.error){ h+='<tr><td class="ej"><button class="lnk" data-pv="'+esc(r.p.id)+'">'+esc(r.p.name)+'</button></td><td colspan="8" class="bad">No se ha podido leer: '+esc(r.error)+'</td></tr>'; return; }
     const e=EST[r.estado];
     h+='<tr><td class="ej"><button class="lnk" data-pv="'+esc(r.p.id)+'">'+esc(r.p.name)+'</button><small>'+r.dias+(r.dias===1?' día':' días')+' de entreno'+(r.pausa?' · en pausa':'')+'</small></td>'
       +'<td><span class="pe pe-'+e[0]+'">'+e[1]+'</span></td>'
@@ -5989,7 +6032,8 @@ function pintaPanel(){
       +'<td>'+(r.ult===null?'—':'<b>'+r.ses7+'</b>')+'</td>'
       +'<td>'+(r.adh===null||r.ult===null?'—':'<b class="'+(r.adh>=85?'up':r.adh>=60?'':'down')+'">'+r.adh+' %</b><small>'+r.ses28+' de ~'+r.toca28+' sesiones</small>')+'</td>'
       +'<td>'+(r.mic?'<b>'+r.recs+'</b>':'—')+'</td>'
-      +'<td>'+(r.mic?'<b class="'+(r.estanca?'down':'')+'">'+r.estanca+'</b>':'—')+'</td></tr>';
+      +'<td>'+(r.mic?'<b class="'+(r.estanca?'down':'')+'">'+r.estanca+'</b>':'—')+'</td>'
+      +'<td>'+(r.cardio&&r.cardio.ses?'<b>'+r.cardio.min+'</b><small>'+r.cardio.ses+(r.cardio.ses===1?' sesión':' sesiones')+'</small>':'—')+'</td></tr>';
   });
   h+='</tbody></table></div><details class="gleyd"><summary>Cómo se calcula</summary><div class="gley">Ordenado por quién necesita atención. «Al día»: ha entrenado en los últimos 2 días; «Atención»: hace 3–5; «Atrasado»: más de 5. '
     +'Las sesiones salen de la fecha que la app apunta junto a cada microciclo; lo escrito a mano sin fecha cuenta para el microciclo pero no para la adherencia. '
@@ -6671,6 +6715,15 @@ let cardioRx=[];
 let cardioK='', cardioSel=[], cardioMin='';
 const cardioIgual=(a,b)=>a.map(x=>x.toLowerCase()).sort().join('|')===b.map(x=>x.toLowerCase()).sort().join('|');
 const cardioNumMin=v=>{ const n=parseFloat(String(v||'').replace(',','.')); return n>0?String(Math.round(n)):''; };
+/* «Esta semana: 75 / 175 min» con las copias locales de todos los días */
+async function cardioSemanaPinta(){
+  const el=$('cdSem'); if(!el||!P||!P.id) return; const pid=P.id;
+  const lista=[];
+  for(const d of (days[pid]||[])){ try{ const loc=await dbGet(dkey(pid,d)); if(loc&&loc.rows) lista.push(S&&S.pid===pid&&S.day===d?S.rows:loc.rows); }catch(e){} }
+  if(S&&S.pid===pid&&!(days[pid]||[]).includes(S.day)) lista.push(S.rows);
+  const w=cardioSemanaDe(lista), ob=cardioObjSemana(cardioRx), e2=$('cdSem'); if(!e2) return;
+  e2.innerHTML='<span>Esta semana</span><b>'+w.min+(ob?' / '+ob:'')+' min</b>'+(ob?'<i><u style="width:'+Math.min(100,Math.round(w.min/ob*100))+'%"></u></i>':'');
+}
 function pintaCardioBox(){
   const box=$('cardioBox'); if(!box) return;
   if(!S||!S.L){ box.innerHTML=''; cardioK=''; return; }
@@ -6688,7 +6741,9 @@ function pintaCardioBox(){
     +(pend?(algo?'Guardar cardio':'Guardar: sin cardio'):(guardado?'Cardio guardado ✓':'Sin cardio marcado'))+'</button>'
     +'<div class="cn">'+(pend?'Marca lo que hayas hecho, apunta los minutos y pulsa Guardar.'
                              :'Toca uno para marcarlo o quitarlo. Puedes marcar más de uno.')+'</div>'
+    +'<div class="csem" id="cdSem"></div>'
     +'</div></div>';
+  cardioSemanaPinta();
   [...box.querySelectorAll('[data-cd]')].forEach(b=>b.onclick=()=>{
     const v=CARDIOS[+b.dataset.cd][0];
     cardioSel=cardioSel.some(x=>x.toLowerCase()===v.toLowerCase())
@@ -7213,7 +7268,7 @@ const rxQtxt=x=>String(x.q).replace('.',',')+' '+rxUd(x.por);
 async function rxPinta(){
   const box=$('rxPanel'), A=REG.add; if(!box||!A) return;
   if(!REG.alim){ box.innerHTML='<div class="msg"><span class="spin"></span> Cargando alimentos…</div>';
-    try{ REG.alim=await window.TRACKER_SB.registro.alimentos(P.id); }catch(e){ box.innerHTML='<div class="msg bad">No he podido leer los alimentos: '+esc((e&&e.message)||e)+'.</div><button class="rxadd" id="rxX">Cerrar</button>'; $('rxX').onclick=()=>{ REG.add=null; renderDieta(); }; return; }
+    try{ REG.alim=await window.TRACKER_SB.registro.alimentos(P.id); }catch(e){ box.innerHTML='<div class="msg bad">No he podido leer los alimentos: '+esc(errHumano(e).replace(/\.$/,''))+'.</div><button class="rxadd" id="rxX">Cerrar</button>'; $('rxX').onclick=()=>{ REG.add=null; renderDieta(); }; return; }
     if(REG.add!==A) return; }
   const nrm=t=>sinTilde(String(t||'')).toLowerCase().trim();
   if(A.nuevo){
@@ -7229,7 +7284,7 @@ async function rxPinta(){
       if(!a.nombre||[a.kcal,a.hc,a.prot,a.grasa].some(v=>isNaN(v)||v<0||v>1000)){ $('rxNmsg').className='msg bad'; $('rxNmsg').textContent='Pon nombre y kcal, HC, P y G (números).'; return; }
       $('rxNok').disabled=true;
       try{ const n=await window.TRACKER_SB.registro.alimentoNuevo(P.id,a); REG.alim.push(n); A.nuevo=false; A.sel=n; rxPinta(); }
-      catch(e){ $('rxNok').disabled=false; $('rxNmsg').className='msg bad'; $('rxNmsg').textContent='No se ha guardado: '+((e&&e.message)||e)+'.'; }
+      catch(e){ $('rxNok').disabled=false; $('rxNmsg').className='msg bad'; $('rxNmsg').textContent='No se ha guardado: '+errHumano(e).replace(/\.$/,'')+'.'; }
     };
     return;
   }
@@ -7311,12 +7366,13 @@ function pintaProgreso(dias,hist){
   const sd=semanasDieta(dias), sp=semanasPeso(hist).slice(-12), sdv=sd.slice(-12);
   const fx=l=>new Date(l+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'});
   const c=(v,o)=>'<b>'+Math.round(v)+'</b>'+(o>0?' <small style="color:var(--dim2)">/ '+Math.round(o)+'</small>':'');
-  box.innerHTML='<div class="lab">Progreso</div>'+svgPesoKcal(sp,sdv)
+  box.innerHTML='<div class="lab">Progreso</div><div class="cardio" style="margin:0 0 10px"><div class="csem" id="cdSem"></div></div>'+svgPesoKcal(sp,sdv)
     +(sdv.length?'<div class="prg" style="overflow-x:auto;margin-top:10px"><table><tr><td><b>Semana</b></td><td><b>Días</b></td><td class="kc"><b>Kcal</b></td><td class="mp"><b>P</b></td><td class="mh"><b>HC</b></td><td class="mg"><b>G</b></td><td><b>Plan</b></td><td><b>Peso</b></td></tr>'
       +sdv.slice().reverse().map(w=>{ const p=sp.find(x=>x.lunes===w.lunes);
         return '<tr><td>'+fx(w.lunes)+'</td><td>'+w.dias+'</td><td>'+c(w.t[0],w.p[0])+'</td><td>'+c(w.t[1],w.p[1])+'</td><td>'+c(w.t[2],w.p[2])+'</td><td>'+c(w.t[3],w.p[3])+'</td><td>'+(w.cumple!=null?Math.round(w.cumple*100)+' %':'—')+'</td><td>'+(p?n1(p.media,1)+' <small>('+p.dias+')</small>':'—')+'</td></tr>'; }).join('')
       +'</table></div><div class="gley" style="margin-top:6px">Medias de los días registrados de cada semana frente al plan (lo que pone tu dieta). «Plan»: líneas hechas o cambiadas de las del plan. Los días sin registrar no cuentan.</div>'
       :'<div class="gley" style="margin-top:8px">Cuando marques comidas en DIETA, aquí saldrán tus medias semanales.</div>');
+  cardioSemanaPinta();   // cardio de esta semana, también aquí
 }
 async function goProgreso(){
   if(!$('vDiet').classList.contains('hide')) $('vDiet').classList.add('hide');
@@ -7326,7 +7382,7 @@ async function goProgreso(){
   try{
     const T=window.TRACKER_SB, [dias,hist]=await Promise.all([T.registro.dias(P.id),T.peso.historial(P.id)]);
     pintaProgreso(dias,hist);
-  }catch(e){ box.innerHTML='<div class="lab">Progreso</div><div class="msg bad">No he podido leerlo: '+esc((e&&e.message)||e)+'.</div>'; }
+  }catch(e){ box.innerHTML='<div class="lab">Progreso</div><div class="msg bad">No he podido leerlo: '+esc(errHumano(e).replace(/\.$/,''))+'.</div>'; }
 }
 
 /* ============ COLA PENDIENTE ============ */
@@ -7639,7 +7695,7 @@ async function abAdelante(){
     abPaso++; $('abMsg').textContent=''; pintaAlta(); window.scrollTo(0,0);
   }catch(e){
     abYendo=false; $('abMsg').className='msg bad';
-    $('abMsg').textContent='No se ha podido guardar: '+((e&&e.message)||e)+'. Inténtalo otra vez.';
+    $('abMsg').textContent='No se ha podido guardar: '+errHumano(e).replace(/\.$/,'')+'. Inténtalo otra vez.';
     $('abSig').disabled=false;
   }
 }
@@ -7684,7 +7740,7 @@ async function miraConsent(){
   $('consNo').onclick=()=>{ $('consMsg').className='msg bad'; $('consMsg').textContent='Sin tu consentimiento la app no puede guardar tus datos. Si tienes dudas, háblalo con tu entrenador; cuando quieras, vuelve aquí y acéptalo.'; };
   $('consSi').onclick=async()=>{ const b=$('consSi'); b.disabled=true; b.textContent='Guardando…';
     try{ await T.consent.pon(CONSENT_V); box.remove(); document.body.classList.remove('consOn'); sigue(); }
-    catch(e){ b.disabled=false; b.textContent='Acepto y continúo'; $('consMsg').className='msg bad'; $('consMsg').textContent='No se ha podido guardar: '+((e&&e.message)||e)+'. Comprueba la conexión y vuelve a intentarlo.'; } };
+    catch(e){ b.disabled=false; b.textContent='Acepto y continúo'; $('consMsg').className='msg bad'; $('consMsg').textContent='No se ha podido guardar: '+errHumano(e).replace(/\.$/,'')+'. Comprueba la conexión y vuelve a intentarlo.'; } };
 }
 async function verPrivacidad(){
   const T=window.TRACKER_SB; let fecha='';
@@ -7756,7 +7812,7 @@ async function guardaPer(){
   if(!Object.keys(per).length){ m.className='msg bad'; m.textContent='Escribe al menos un perímetro.'; return; }
   $('bChPer').disabled=true; m.className='msg'; m.innerHTML='<span class="spin"></span> Guardando…';
   try{ await window.TRACKER_SB.peso.perimetros(P.id,hoyISO(),per); m.textContent='Guardados.'; await cargaChkHist(); }
-  catch(e){ m.className='msg bad'; m.textContent='No he podido guardarlos: '+((e&&e.message)||e)+'.'; }
+  catch(e){ m.className='msg bad'; m.textContent='No he podido guardarlos: '+errHumano(e).replace(/\.$/,'')+'.'; }
   $('bChPer').disabled=false;
 }
 function goCheck(){
@@ -7790,7 +7846,7 @@ async function cargaPeso(){
   }catch(e){
     if(!sigue()) return;
     $('chMsg').className='msg bad';
-    $('chMsg').textContent='No he podido leerlo: '+((e&&e.message)||e)+'.';
+    $('chMsg').textContent='No he podido leerlo: '+errHumano(e).replace(/\.$/,'')+'.';
   }
 }
 async function guardaPeso(){
@@ -7807,7 +7863,7 @@ async function guardaPeso(){
     $('chMsg').className='msg'; $('chMsg').textContent='Guardado: '+kgTxt(n)+' kg.'; cargaChkHist();
   }catch(e){
     $('chMsg').className='msg bad';
-    $('chMsg').textContent='No he podido guardarlo: '+((e&&e.message)||e)+'. Inténtalo otra vez.';
+    $('chMsg').textContent='No he podido guardarlo: '+errHumano(e).replace(/\.$/,'')+'. Inténtalo otra vez.';
   }
   $('bChSave').disabled=!sbPeso();
 }
@@ -8124,7 +8180,7 @@ function arranca(){
   setSyn('pend','conectando');
   traePerfiles().then(()=>{ renderProf(); loadDays(); }).catch(e=>{
     setSyn('err','sin conexión');
-    mostrarErrorDias('No he podido conectar con tus hojas.',(e&&e.message)||String(e));
+    mostrarErrorDias(ESGESTOR?'No he podido conectar con tus hojas.':'No he podido cargar tu entrenamiento.',(e&&e.message)||String(e));
   });
 }
 reintentar=()=>{ if(PROFILES.length) reintentarDias(); else arranca(); };
