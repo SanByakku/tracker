@@ -14,3 +14,7 @@ secrets.json
 Thumbs.db
 __pycache__/
 *.pyc
+
+# Build completo: lo genera build.py para las pruebas, pero no se publica.
+# Son 788 KB en un repositorio público que no enlaza nadie.
+index.completo.html
