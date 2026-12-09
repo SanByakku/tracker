@@ -1,5 +1,5 @@
 /* ============================================================
-   TRACKER XLIV — adaptador de datos a Supabase · solo canal beta
+   TRACKER XLIV — adaptador de datos a Supabase
    v2 · 02/12/2026
    ------------------------------------------------------------
    La app habla en filas y columnas de hoja de cálculo; la base, en sesiones
@@ -17,15 +17,15 @@
 (function () {
   'use strict';
 
-  // Base de producción (proyecto «tracker»): la usan la app y la beta. El
-  // proyecto «tracker-beta» queda para probar migraciones.
+  // Base de producción (proyecto «tracker»). El canal beta se retiró el
+  // 09/12/2026; antes compartía esta misma base.
   var URL_SB = 'https://bjtokucrstzalmqctuvb.supabase.co';
   var KEY_SB = 'sb_publishable_LISs2t4UNKPm1ctdLShrXw_6lXg0qyH';
   var NMIC = 12;                         // microciclos por pestaña, como la hoja
   /* Qué perfil de la app es el de quien entra: se casa por nombre con su
      perfil de la base (mi_perfil) al pedir los perfiles. Sin correos ni IDs aquí. */
   var SB_PERFILES = {};               // id del perfil en la app → id en la base
-  var PRE = /\/beta\//.test(location.pathname) ? 'trackerb.' : 'tracker.';   // app y beta comparten origen
+  var PRE = 'tracker.';   // el canal beta, que usaba «trackerb.», se retiró
   var SESK = PRE + 'sb.sesion.v2', MODO = PRE + 'sb.modo.v2', MAPK = PRE + 'sb.perfiles.v2', PERFK = PRE + 'sb.perfresp.v1';
   try { SB_PERFILES = JSON.parse(localStorage.getItem(MAPK) || '{}') || {}; } catch (e) {}
 
@@ -784,7 +784,9 @@
       });
     });
     var ex = d.extra || {};
-    ['sup', 'mensual'].forEach(function (k) { var v = ex[k]; if (Array.isArray(v) && v.length) kc.push(['@' + k, '', v.join('; '), '']); });
+    /* pastillero: los suplementos en capsula, para que Meal prep los separe del
+       bote del intraentreno y de lo que no va en ninguno de los dos. */
+    ['sup', 'pastillero', 'mensual'].forEach(function (k) { var v = ex[k]; if (Array.isArray(v) && v.length) kc.push(['@' + k, '', v.join('; '), '']); });
     return out.concat(kc);
   }
   var dieta = {
@@ -956,6 +958,47 @@
         dias: r.dias || [], sesiones: r.sesiones || [], pesos: pesos };
     },
     biblioteca: async function () { return (await rest('/rest/v1/biblioteca?select=nombre,enlace,grupo&order=nombre.asc&limit=2000')) || []; },
+    /* Copiar una rutina: de otra persona o de una plantilla. Antes, a quien no
+       tenia rutina no habia forma de ponerle una desde el gestor. */
+    origenes: async function () {
+      var sel = 'id,nombre,activa,es_plantilla,plantilla_nom,desde,perfil_id,perfiles(nombre),dias(id,es_descanso,ejercicios(id))';
+      var rs = await rest('/rest/v1/rutinas?select=' + encodeURIComponent(sel)
+        + '&or=(activa.is.true,es_plantilla.is.true)&borrador=is.false&order=creado_en.desc&limit=120');
+      return (rs || []).map(function (r) {
+        var dd = r.dias || [], ej = 0;
+        dd.forEach(function (d) { ej += (d.ejercicios || []).length; });
+        return { id: r.id, nombre: r.nombre, plantilla: !!r.es_plantilla,
+          quien: r.es_plantilla ? (r.plantilla_nom || r.nombre) : (((r.perfiles || {}).nombre) || ''),
+          desde: r.desde, dias: dd.filter(function (d) { return !d.es_descanso; }).length, ejs: ej };
+      }).filter(function (r) { return r.dias > 0; });
+    },
+    /* La estructura, sin ningun id: asi guarda_rutina la crea entera de cero y
+       no se toca nada de la rutina de la que se copia. */
+    copia: async function (rid) {
+      var sel = 'id,nombre,dias(nombre,orden,es_descanso,ejercicios(orden,bloque,aviso,nombre,enlace,'
+              + 'series_prescritas(orden,reps,rir,descanso,notas)))';
+      var rs = await rest('/rest/v1/rutinas?select=' + encodeURIComponent(sel) + '&id=eq.' + rid);
+      var r = rs && rs[0]; if (!r) throw new Error('esa rutina ya no esta');
+      var ord = function (a, b) { return (a.orden || 0) - (b.orden || 0); };
+      return { nombre: r.nombre, dias: (r.dias || []).slice().sort(ord).map(function (d) {
+        return { id: null, nombre: d.nombre, es_descanso: !!d.es_descanso, conSesiones: false,
+          ejercicios: (d.ejercicios || []).slice().sort(ord).map(function (e) {
+            return { id: null, nombre: e.nombre, bloque: e.bloque || '', aviso: e.aviso || '', enlace: e.enlace || '',
+              series: (e.series_prescritas || []).slice().sort(ord).map(function (x) {
+                return { id: null, reps: x.reps || '', rir: x.rir || '',
+                  descanso: x.descanso == null ? '' : String(x.descanso), notas: x.notas || '', hecha: false }; }) }; }) }; }) };
+    },
+    crea: async function (idApp, nombre) {
+      var pid = await pidDe(idApp);
+      var r = await rest('/rest/v1/rpc/crea_rutina', { method: 'POST', body: { p_perfil: pid, p_nombre: nombre || null } });
+      cache = {};
+      return r;
+    },
+    plantilla: async function (rid, nombre) {
+      var r = await rest('/rest/v1/rpc/plantilla_rutina', { method: 'POST', body: { p_rutina: rid, p_nombre: nombre } });
+      cache = {};
+      return r;
+    },
     guarda: async function (idApp, rutinaId, dias) {
       var limpio = dias.map(function (d) { return { id: d.id || null, nombre: d.nombre, es_descanso: !!d.es_descanso,
         ejercicios: d.es_descanso ? [] : d.ejercicios.map(function (e) { return { id: e.id || null, nombre: e.nombre, bloque: e.bloque || '', aviso: e.aviso || '', enlace: e.enlace || '',

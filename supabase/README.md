@@ -1,3 +1,7 @@
+> **Nota del 09/12/2026.** El canal beta se retiró. Lo que este documento
+> cuenta sobre «beta» es historia: describe dónde se probaron las migraciones
+> en su día, no un entorno que siga existiendo.
+
 # Supabase — migración del tracker
 
 Estado a 26/11/2026. Contexto completo en el proyecto **APP Asesorías**:
