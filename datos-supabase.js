@@ -564,6 +564,41 @@
         headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
     }
   };
+  /* Servicio y cuotas (solo el gestor): tramos de alta/pausa/baja y el recibo de cada mes.
+     Los tramos los abre y cierra un disparador de la base al cambiar el estado o el servicio;
+     aquí solo se leen, se les pone precio y se marcan los meses pagados. */
+  var cuotas = {
+    lee: async function (idApp) {
+      var pid = await pidDe(idApp);
+      var r = await Promise.all([
+        rest('/rest/v1/periodos?select=id,desde,hasta,servicio,estado,cuota,notas&perfil_id=eq.' + pid + '&order=desde.desc'),
+        rest('/rest/v1/cuotas?select=id,mes,servicio,importe,pagado,pagado_en,notas&perfil_id=eq.' + pid + '&order=mes.desc')
+      ]);
+      return { periodos: r[0] || [], meses: r[1] || [] };
+    },
+    /* precio mensual del tramo; vacío lo deja sin poner */
+    cuotaPon: async function (idPeriodo, importe) {
+      var v = (importe === '' || importe === null || importe === undefined) ? null : +importe;
+      await rest('/rest/v1/periodos?id=eq.' + encodeURIComponent(idPeriodo),
+        { method: 'PATCH', body: { cuota: v }, headers: { Prefer: 'return=minimal' } });
+    },
+    mesPon: async function (idCuota, campos) {
+      await rest('/rest/v1/cuotas?id=eq.' + encodeURIComponent(idCuota),
+        { method: 'PATCH', body: campos || {}, headers: { Prefer: 'return=minimal' } });
+    },
+    /* un mes a mano: el disparador solo crea el del día 1, así que los de atrás se añaden aquí */
+    mesNuevo: async function (idApp, mes, servicio, importe) {
+      var f = { perfil_id: await pidDe(idApp), mes: mes, servicio: servicio,
+        importe: (importe === '' || importe === null || importe === undefined) ? null : +importe };
+      var l = await rest('/rest/v1/cuotas?on_conflict=perfil_id,mes',
+        { method: 'POST', body: [f], headers: { Prefer: 'resolution=merge-duplicates,return=representation' } });
+      return (l && l[0]) || null;
+    },
+    mesBorra: async function (idCuota) {
+      await rest('/rest/v1/cuotas?id=eq.' + encodeURIComponent(idCuota),
+        { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+    }
+  };
   /* Avisos al abrir: día de check (ficha.dia_check, 1 = lunes … 7 = domingo) y último peso apuntado */
   var avisos = {
     mios: async function (idApp) {
@@ -1080,6 +1115,6 @@
       try { var p = String(ses.access_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
         return String((JSON.parse(decodeURIComponent(escape(atob(p)))) || {}).email || ''); } catch (e) { return ''; }
     },
-    checks: checks, push: push, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, avisos: avisos, errores: errores, volumen: volumen, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+    checks: checks, push: push, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, avisos: avisos, errores: errores, volumen: volumen, cuotas: cuotas, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
