@@ -1203,6 +1203,32 @@
      lee: la rutina tal cual está en la base, con los ids de las series ya apuntadas (no se pueden quitar). */
   var rutinaEd = {
     puede: async function (idApp) { if (!usaSB || !ses) return false; if (SB_PERFILES[idApp]) return true; return mapeaSinHoja(idApp); },
+    /* Mesociclo nuevo como borrador (056): la persona no lo ve hasta activarlo */
+    borrador: async function (idApp) {
+      var pid = await pidDe(idApp);
+      var l = await rest('/rest/v1/rutinas?select=id,nombre,creado_en&perfil_id=eq.' + pid + '&borrador=is.true&es_plantilla=is.false&order=creado_en.desc&limit=1');
+      return (l && l[0]) || null;
+    },
+    creaBorrador: async function (idApp, desde) {
+      var pid = await pidDe(idApp);
+      return rest('/rest/v1/rpc/rutina_borrador', { method: 'POST', body: { p_perfil: pid, p_desde: desde || null } });
+    },
+    activaBorrador: async function (rid) { var r = await rest('/rest/v1/rpc/activa_borrador', { method: 'POST', body: { p_rutina: rid } }); cache = {}; return r; },
+    descartaBorrador: async function (rid) { return rest('/rest/v1/rpc/descarta_borrador', { method: 'POST', body: { p_rutina: rid } }); },
+    /* Una rutina concreta por su id (el borrador), con la misma forma que «lee» */
+    leeRutina: async function (idApp, rid) {
+      var pid = await pidDe(idApp);
+      var sel = 'id,nombre,dias(id,nombre,orden,es_descanso,ejercicios(id,orden,bloque,aviso,nombre,enlace,series_prescritas(id,orden,reps,rir,descanso,notas)))';
+      var rs = await rest('/rest/v1/rutinas?select=' + encodeURIComponent(sel) + '&id=eq.' + rid + '&perfil_id=eq.' + pid);
+      var r = rs && rs[0]; if (!r) throw new Error('ese borrador ya no está');
+      var ord = function (a, b) { return (a.orden || 0) - (b.orden || 0); };
+      return { rutina: r.id, nombre: r.nombre, dias: (r.dias || []).slice().sort(ord).map(function (d) {
+        return { id: d.id, nombre: d.nombre, es_descanso: !!d.es_descanso, conSesiones: false,
+          ejercicios: (d.ejercicios || []).slice().sort(ord).map(function (e) {
+            return { id: e.id, nombre: e.nombre, bloque: e.bloque || '', aviso: e.aviso || '', enlace: e.enlace || '',
+              series: (e.series_prescritas || []).slice().sort(ord).map(function (x) {
+                return { id: x.id, reps: x.reps || '', rir: x.rir || '', descanso: x.descanso == null ? '' : String(x.descanso), notas: x.notas || '', hecha: false }; }) }; }) }; }) };
+    },
     lee: async function (idApp) {
       if (!(await rutinaEd.puede(idApp))) throw new Error('esta persona aún no tiene su entreno en la base');
       var c = await DB.rutina(await pidDe(idApp)), hechas = {};
