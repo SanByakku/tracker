@@ -603,6 +603,16 @@
      pedido se haga junto: Diego y Amara viven en casas distintas y cada uno
      necesita lo suyo en su casa. La regla de la base solo deja ver lo propio
      (y al gestor, todo). */
+  /* Quien cocina contigo: solo id y nombre, por una funcion de la base. La fila
+     del perfil no se abre, que lleva el correo y mas cosas. */
+  var parejas = {
+    mia: async function () {
+      try {
+        var l = await rest('/rest/v1/rpc/mi_pareja', { method: 'POST', body: {} });
+        return (l && l.length) ? { id: l[0].id, nombre: l[0].nombre } : null;
+      } catch (e) { return null; }
+    }
+  };
   var suple = {
     lee: async function (idApp) {
       var pid = await pidDe(idApp);
@@ -861,6 +871,23 @@
         if (l && l.length) return l[0].id;
       }
       return null;
+    },
+    /* La pauta de la persona con la que cocinas, leida por su id de perfil y no
+       por correo. La app pide las dietas a la hoja de Google, y alli el token
+       de cada uno abre la suya y solo la suya; para leer la del otro hace falta
+       este camino, que es el que abre el permiso de parejas. Devuelve ya las
+       filas en el formato de la app: BLOQUE | CUANDO | TEXTO | DIA. */
+    /* Igual que filasDe, pero partiendo del id de la app: resuelve antes que
+       perfil de la base le corresponde, por sus correos. */
+    filasDeApp: async function (idApp, correos) {
+      var pid = DIETA_PID[idApp] || await dieta.pid(correos);
+      if (!pid) return null;
+      DIETA_PID[idApp] = pid;
+      return await dieta.filasDe(pid);
+    },
+    filasDe: async function (pid) {
+      var dv = await dietaPorId(await vigenteId(pid));
+      return dv ? dietaAFilas(dv) : null;
     },
     lee: async function (idApp, correos) {
       var pid = await dieta.pid(correos); if (!pid) return null;
@@ -1144,6 +1171,6 @@
       try { var p = String(ses.access_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
         return String((JSON.parse(decodeURIComponent(escape(atob(p)))) || {}).email || ''); } catch (e) { return ''; }
     },
-    checks: checks, push: push, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, avisos: avisos, errores: errores, volumen: volumen, cuotas: cuotas, suple: suple, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+    checks: checks, push: push, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, avisos: avisos, errores: errores, volumen: volumen, cuotas: cuotas, suple: suple, parejas: parejas, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
