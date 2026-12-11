@@ -885,12 +885,34 @@
       DIETA_PID[idApp] = pid;
       return await dieta.filasDe(pid);
     },
+    /* El perfil de la base que corresponde a un id de la app, por el registro
+       de usuarios (solo lo puede leer el gestor). */
+    pidPorClave: async function (idApp) {
+      if (!idApp) return null;
+      var l = null;
+      try { l = await rest('/rest/v1/usuarios?select=perfil_id&clave=eq.' + encodeURIComponent(String(idApp).toLowerCase())); } catch (e) { return null; }
+      return (l && l[0] && l[0].perfil_id) || null;
+    },
+    /* Marca de que la dieta de esa persona ya se trajo de la hoja (052). Mientras
+       no exista, el gestor la trae sola al abrirla; en cuanto existe, la hoja
+       no se vuelve a mirar nunca, para no pisar lo cambiado después en la base. */
+    migrada: async function (pid) {
+      var l = await rest('/rest/v1/dieta_migracion?select=resultado,hecha_en&perfil_id=eq.' + pid);
+      return (l && l[0]) || null;
+    },
+    migradaPon: async function (pid, resultado, lineas) {
+      await rest('/rest/v1/dieta_migracion?on_conflict=perfil_id', { method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: [{ perfil_id: pid, resultado: resultado, lineas: lineas == null ? null : lineas, hecha_en: new Date().toISOString() }] });
+    },
     filasDe: async function (pid) {
       var dv = await dietaPorId(await vigenteId(pid));
       return dv ? dietaAFilas(dv) : null;
     },
     lee: async function (idApp, correos) {
-      var pid = await dieta.pid(correos); if (!pid) return null;
+      // Los usuarios fijos (Diego, Amara) no traen correo en la ficha del gestor:
+      // sin este segundo camino, su dieta no se podía abrir en el editor nuevo.
+      var pid = await dieta.pid(correos) || await dieta.pidPorClave(idApp); if (!pid) return null;
       DIETA_PID[idApp] = pid;
       var dv = await dietaPorId(await vigenteId(pid)), prog = null;
       try { var pl = await rest('/rest/v1/dietas?select=' + encodeURIComponent(SEL_DIETA) + '&perfil_id=eq.' + pid + '&tipo=eq.dieta&origen=eq.gestor&vigente_desde=gt.' + hoyD() + '&order=creada_en.desc&limit=1');
