@@ -396,6 +396,34 @@
   try { usaSB = localStorage.getItem(MODO) === '1'; } catch (e) {}
   function ponModo(x) { usaSB = !!x; try { if (x) localStorage.setItem(MODO, '1'); else localStorage.removeItem(MODO); } catch (e) {} }
   var json = function (o) { return new Response(JSON.stringify(o), { status: 200, headers: { 'Content-Type': 'application/json' } }); };
+  /* Sesión solo de la base (paso 5, fase A): quien no es gestor entra con Google
+     contra la base y no abre sesión en el script. Su «token» empieza por «sb-» y
+     no vale para el script: nada suyo debe llegar allí. */
+  var SOLO_BASE = /^sb-/;
+  function tokenDe(opciones) { try { return String(JSON.parse(opciones.body).token || ''); } catch (e) { return ''; } }
+  function alScript(entrada, opciones) {
+    if (SOLO_BASE.test(tokenDe(opciones)))
+      return Promise.resolve(json({ error: 'la base no responde ahora mismo: prueba otra vez en un rato' }));
+    return fetchRed(entrada, opciones);
+  }
+  /* Quién eres, desde la base (054 · mis_perfiles): misma forma que «perfiles» del script */
+  async function perfilesBase(todos) {
+    var jp = await rest('/rest/v1/rpc/mis_perfiles', { method: 'POST', body: { todos: !!todos } });
+    if (!jp || !Array.isArray(jp.profiles)) throw new Error('la base no ha dado tus perfiles');
+    var yo = null; try { yo = await DB.yo(); } catch (e) {}
+    var lista = jp.profiles.concat(jp.todos || []);
+    for (var i = 0; i < lista.length; i++) {
+      var pf = lista[i];
+      if (pf.pid && yo && pf.pid === yo.id) SB_PERFILES[pf.id] = pf.pid;
+      else if (!SB_PERFILES[pf.id]) await mapeaSinHoja(pf.id);
+      delete pf.pid;
+      if (!SB_PERFILES[pf.id]) continue;
+      try { pf.dias = (await datos(pf.id, true)).dias.map(function (d) { return d.nombre; }); }
+      catch (e) { pf.dias = []; }
+    }
+    try { localStorage.setItem(MAPK, JSON.stringify(SB_PERFILES)); } catch (e) {}
+    return jp;
+  }
 
   window.fetch = async function (entrada, opciones) {
     var url = typeof entrada === 'string' ? entrada : (entrada && entrada.url) || '';
@@ -403,18 +431,40 @@
     var b; try { b = JSON.parse(opciones.body); } catch (e) { return fetchRed(entrada, opciones); }
     try {
       if (b.action === 'google' && b.id_token) {
+        // Fase A: quien no es gestor entra solo en la base. Con invitación (cuenta nueva) o si la
+        // base falla, como antes: el script. El gestor abre también la del script, que aún le hace falta.
+        if (!b.inv) {
+          try {
+            await entraGoogle(b.id_token); SB_PERFILES = {}; NO_BASE = {}; cache = {}; try { localStorage.removeItem(PERFK); } catch (e) {}
+            var yoG = await DB.yo();
+            if (yoG) {
+              ponModo(true);
+              var esG = false; try { esG = (await rest('/rest/v1/rpc/es_gestor', { method: 'POST', body: {} })) === true; } catch (e) {}
+              if (!esG) {
+                var rnd = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+                return json({ session: 'sb-' + rnd, quien: yoG.nombre, nonce: nonceDe(b.id_token), base: true });
+              }
+            }
+          } catch (e) { console.warn('[sb] entrar en la base:', e.message); }
+        }
         // La sesión del script sigue haciendo falta para todo lo que no está en la base
-        var rs = await fetchRed(entrada, opciones);
+        var rs = await alScript(entrada, opciones);
         try { await entraGoogle(b.id_token); SB_PERFILES = {}; NO_BASE = {}; cache = {}; try { localStorage.removeItem(PERFK); } catch (e) {}
           ponModo(!!(await DB.yo())); }
         catch (e) { ponModo(false); console.warn('[sb]', e.message); }
         return rs;
       }
+      if (SOLO_BASE.test(String(b.token || ''))) {
+        if (b.action === 'salir') { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {}; NO_BASE = {};
+          try { localStorage.removeItem(MAPK); localStorage.removeItem(PERFK); } catch (e) {} return json({ ok: true }); }
+        if (!ses) return json({ error: 'token' });
+        if (b.action === 'perfiles') { var jb = await perfilesBase(false); try { localStorage.setItem(PERFK, JSON.stringify(jb)); } catch (e) {} return json(jb); }
+      }
       if (b.action === 'salir') { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {}; NO_BASE = {};
-        try { localStorage.removeItem(MAPK); localStorage.removeItem(PERFK); } catch (e) {} return fetchRed(entrada, opciones); }
+        try { localStorage.removeItem(MAPK); localStorage.removeItem(PERFK); } catch (e) {} return alScript(entrada, opciones); }
       if (b.action === 'perfiles' && !(usaSB && ses)) {
         // La base está encendida en el script pero este móvil no tiene sesión en ella: avisar para volver a entrar con Google
-        var rq = await fetchRed(entrada, opciones), jq = await rq.clone().json().catch(function () { return null; });
+        var rq = await alScript(entrada, opciones), jq = await rq.clone().json().catch(function () { return null; });
         faltaSesion = !!(jq && !jq.error && jq.sb === true);
         return rq;
       }
@@ -422,7 +472,7 @@
         // Con sesión en la base, el arranque no espera al script: sale la última lista buena
         // al momento y se pone al día por detrás (para la próxima vez). El gestor (todos) va siempre al script.
         var pideScript = async function () {
-          var rp = await fetchRed(entrada, opciones), jp = await rp.clone().json().catch(function () { return null; });
+          var rp = await alScript(entrada, opciones), jp = await rp.clone().json().catch(function () { return null; });
           // El interruptor está en el script (SB_APP): si la base está apagada, todo va a la hoja
           if (jp && !jp.error) {
             if (jp.sb === true) {
@@ -446,6 +496,14 @@
           }
           return rp;
         };
+        // Fase A: tus perfiles salen de la base; el script solo si la base falla (y para la lista del gestor)
+        if (!b.todos) {
+          var scr = pideScript;
+          pideScript = async function () {
+            try { var jb = await perfilesBase(false); try { localStorage.setItem(PERFK, JSON.stringify(jb)); } catch (e) {} return json(jb); }
+            catch (e) { console.warn('[sb] perfiles de la base:', e.message); return scr(); }
+          };
+        }
         var guardada = null;
         if (!b.todos) try { guardada = JSON.parse(localStorage.getItem(PERFK) || 'null'); } catch (e) {}
         if (guardada && guardada.sb === true && Array.isArray(guardada.profiles) && guardada.profiles.length) {
@@ -456,7 +514,7 @@
       }
       if (usaSB && ses && b.action === 'dieta') {
         try { var fd = await dietaDeLaBase(b.perfil); if (fd) return json({ rows: fd.rows, instrucciones: fd.instrucciones, sb: true, dietaId: fd.id, cambios: fd.cambios, desde: fd.desde }); } catch (e) { console.warn('[sb] dieta:', e.message); }
-        return fetchRed(entrada, opciones);
+        return alScript(entrada, opciones);
       }
       // Preferencias (salto de carga, gimnasio): en la base (028). Si la base aún no las acepta, al script como antes
       if (usaSB && ses && b.perfil && !SB_PERFILES[b.perfil] && /^(todo|load|write|cardio|prefs|prefs_set)$/.test(b.action)) await mapeaSinHoja(b.perfil);
@@ -464,13 +522,13 @@
         try {
           if (b.action === 'prefs') return json({ prefs: await prefsBase(b, entrada, opciones) });
           return json(await rest('/rest/v1/rpc/prefs_pon', { method: 'POST', body: { perfil: SB_PERFILES[b.perfil], cambios: b.cambios || [] } }));
-        } catch (e) { console.warn('[sb] preferencias:', e.message); return fetchRed(entrada, opciones); }
+        } catch (e) { console.warn('[sb] preferencias:', e.message); return alScript(entrada, opciones); }
       }
       if (usaSB && ses && SB_PERFILES[b.perfil] && b.action === 'todo') {
         try { var rt = await accion(b); try { rt.prefs = await prefsBase(b, entrada, opciones); } catch (e) {} return json(rt); }
         catch (e) {
           if (SIN_RUTINA.test(e && e.message)) return json({ v: 'sb', perfil: b.perfil, leyenda: [], pestanas: [] });
-          console.warn('[sb] leo la hoja:', e.message); return fetchRed(entrada, opciones);
+          console.warn('[sb] leo la hoja:', e.message); return alScript(entrada, opciones);
         }
       }
       if (usaSB && ses && SB_PERFILES[b.perfil] && /^(todo|load|write|cardio)$/.test(b.action)) {
@@ -479,11 +537,11 @@
           // Si la base falla al leer, se lee la hoja (el espejo la tiene al día); al escribir, falla y queda en la cola
           // Sin rutina en la base todavía: no se enseña lo que haya en su hoja
           if (SIN_RUTINA.test(e && e.message)) return json(b.action === 'todo' ? { v: 'sb', perfil: b.perfil, leyenda: [], pestanas: [] } : { error: 'no_sheet' });
-          if (/^(todo|load)$/.test(b.action)) { console.warn('[sb] leo la hoja:', e.message); return fetchRed(entrada, opciones); }
+          if (/^(todo|load)$/.test(b.action)) { console.warn('[sb] leo la hoja:', e.message); return alScript(entrada, opciones); }
           throw e;
         }
       }
-      return fetchRed(entrada, opciones);
+      return alScript(entrada, opciones);
     } catch (e) {
       return json({ error: (e && e.message) || String(e) });
     }
@@ -499,7 +557,7 @@
     if (!Object.keys(pr).length && !hecho) {
       try {
         var cuerpo = JSON.stringify({ action: 'prefs', token: b.token, perfil: b.perfil });
-        var r = await fetchRed(entrada, Object.assign({}, opciones, { body: cuerpo })), j = await r.json();
+        var r = await alScript(entrada, Object.assign({}, opciones, { body: cuerpo })), j = await r.json();
         var cam = Object.keys((j && j.prefs) || {}).map(function (k) { return { clave: k, valor: j.prefs[k].v, t: j.prefs[k].t }; });
         if (cam.length) { await rest('/rest/v1/rpc/prefs_pon', { method: 'POST', body: { perfil: pid, cambios: cam } }); pr = j.prefs; }
         try { localStorage.setItem(mk, '1'); } catch (e) {}
