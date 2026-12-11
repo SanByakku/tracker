@@ -594,6 +594,20 @@
         { method: 'POST', body: [f], headers: { Prefer: 'resolution=merge-duplicates,return=representation' } });
       return (l && l[0]) || null;
     },
+    /* Lo que falta por cobrar, de todos (solo el gestor lo puede leer): por id de
+       la app, euros de los meses con importe y cuántos meses sin importe. */
+    pendientes: async function () {
+      var r = await Promise.all([
+        rest('/rest/v1/cuotas?select=perfil_id,importe&pagado=is.false&limit=2000'),
+        rest('/rest/v1/usuarios?select=clave,perfil_id')
+      ]);
+      var de = {}, out = {};
+      (r[1] || []).forEach(function (u) { if (u.perfil_id) de[u.perfil_id] = u.clave; });
+      (r[0] || []).forEach(function (c) { var k = de[c.perfil_id]; if (!k) return;
+        var o = out[k] || (out[k] = { euros: 0, meses: 0, sin: 0 });
+        if (c.importe === null || c.importe === undefined) o.sin++; else { o.euros += +c.importe; o.meses++; } });
+      return out;
+    },
     mesBorra: async function (idCuota) {
       await rest('/rest/v1/cuotas?id=eq.' + encodeURIComponent(idCuota),
         { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
@@ -969,6 +983,14 @@
     },
     alimentoCambia: async function (id, campos) {
       await rest('/rest/v1/alimentos?id=eq.' + id, { method: 'PATCH', body: campos, headers: { Prefer: 'return=minimal' } });
+    },
+    /* Las notas que ya has puesto en alguna dieta, una por línea, las más usadas
+       primero: para volver a ponerlas sin escribirlas. */
+    notasUsadas: async function () {
+      var l = (await rest('/rest/v1/dietas?select=notas&origen=eq.gestor&notas=not.is.null&order=creada_en.desc&limit=400')) || [], n = {}, txt = {};
+      l.forEach(function (d) { var vistas = {}; String(d.notas || '').split('\n').forEach(function (x) { x = x.trim(); var k = x.toLowerCase();
+        if (!x || x.length > 300 || vistas[k]) return; vistas[k] = 1; n[k] = (n[k] || 0) + 1; txt[k] = txt[k] || x; }); });
+      return Object.keys(n).sort(function (a, b) { return n[b] - n[a]; }).slice(0, 200).map(function (k) { return txt[k]; });
     },
     frases: async function () { return (await rest('/rest/v1/frases?select=id,texto&order=orden.asc,creada_en.asc')) || []; },
     frasePon: async function (t) { var l = await rest('/rest/v1/frases', { method: 'POST', body: [{ texto: t }], headers: { Prefer: 'return=representation' } }); return l && l[0]; },
