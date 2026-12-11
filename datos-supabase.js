@@ -244,19 +244,16 @@
     if (SB_PERFILES[id]) return SB_PERFILES[id];
     throw new Error('ese perfil no está en la base');
   }
-  /* Gestor: una persona sin hoja (registro «usuarios» con la hoja vacía, o con rutina activa en la base) vive en la base.
-     Se busca su perfil en el registro (solo lo puede leer el gestor) y se apunta en el
-     mapa, para que su rutina, sus series y su cardio vayan a la base como los tuyos. */
+  /* Gestor: el perfil de otra persona se busca en el registro «usuarios» (solo lo puede
+     leer el gestor) y se apunta en el mapa, para que su rutina, sus series y su cardio
+     vayan a la base como los tuyos. */
   var NO_BASE = {};
   async function mapeaSinHoja(id) {
     if (!id || SB_PERFILES[id] || NO_BASE[id]) return !!SB_PERFILES[id];
     var l = null;
     try { l = await rest('/rest/v1/usuarios?select=perfil_id,hoja&clave=eq.' + encodeURIComponent(String(id).toLowerCase())); } catch (e) { return false; }
-    var u = l && l[0], vale = !!(u && u.perfil_id && !u.hoja);
-    // Con hoja interna (la que crea el editor de mesociclos) también va a la base si allí tiene su rutina activa
-    if (u && u.perfil_id && !vale) {
-      try { var ra = await rest('/rest/v1/rutinas?select=id&perfil_id=eq.' + u.perfil_id + '&activa=is.true&limit=1'); vale = !!(ra && ra.length); } catch (e) {}
-    }
+    // Desde la fase D todo el mundo vive en la base: basta con que tenga perfil
+    var u = l && l[0], vale = !!(u && u.perfil_id);
     if (vale) {
       SB_PERFILES[id] = u.perfil_id;
       try { localStorage.setItem(MAPK, JSON.stringify(SB_PERFILES)); } catch (e) {}
@@ -396,33 +393,23 @@
   try { usaSB = localStorage.getItem(MODO) === '1'; } catch (e) {}
   function ponModo(x) { usaSB = !!x; try { if (x) localStorage.setItem(MODO, '1'); else localStorage.removeItem(MODO); } catch (e) {} }
   var json = function (o) { return new Response(JSON.stringify(o), { status: 200, headers: { 'Content-Type': 'application/json' } }); };
-  /* Sesión solo de la base (paso 5, fase A): quien no es gestor entra con Google
-     contra la base y no abre sesión en el script. Su «token» empieza por «sb-» y
-     no vale para el script: nada suyo debe llegar allí. */
-  var SOLO_BASE = /^sb-/;
-  function tokenDe(opciones) { try { return String(JSON.parse(opciones.body).token || ''); } catch (e) { return ''; } }
-  function alScript(entrada, opciones) {
-    if (SOLO_BASE.test(tokenDe(opciones)))
-      return Promise.resolve(json({ error: 'la base no responde ahora mismo: prueba otra vez en un rato' }));
-    return fetchRed(entrada, opciones);
-  }
+  /* Paso 5, fase D (11/12/2026): la app ya no habla con el script de Google. Todo va a la
+     base; lo que antes caía al script (leer la hoja si la base fallaba, acciones que la base
+     no conoce) ahora devuelve un error y no sale nada a la red. */
   /* Gestor de personas en la base (055, fase B). Devuelve la respuesta, o null si esa
      acción sigue en el script (alta con hoja, compartir la hoja: son de Google Drive). */
   var ALTAS = {};
   async function gestorBase(b, entrada, opciones) {
     var rpc = function (f, cuerpo) { return rest('/rest/v1/rpc/' + f, { method: 'POST', body: cuerpo || {} }); };
-    var otro = function (extra) { return alScript(entrada, Object.assign({}, opciones, { body: JSON.stringify(Object.assign({}, b, extra || {})) })); };
-    var delScript = async function (extra) { try { var r = await otro(extra); return await r.json(); } catch (e) { return null; } };
     var err = function (e) { return json({ error: (e && e.message || String(e)).replace(/^base de datos: /, '') }); };
     try {
       switch (b.action) {
         case 'g_usuarios': return json(await rpc('gestor_usuarios'));
         case 'g_ficha':
-          if (b.campos && b.campos.compartir !== undefined) return null;
+          if (b.campos) delete b.campos.compartir;   // las hojas de cálculo se retiraron
           return json(await rpc('gestor_ficha', { p_clave: String(b.id || ''), campos: b.campos || {} }));
         case 'g_baja': return json(await rpc('gestor_baja', { p_clave: String(b.id || '') }));
         case 'g_alta': {
-          if (!b.sinHoja) return null;
           // Una misma alta pedida dos veces (doble toque, reintento) devuelve la primera
           var k = String(b.clave || (String(b.nombre || '').toLowerCase() + '|' + String(b.correo || '').toLowerCase()));
           var pv = ALTAS[k]; if (pv && Date.now() - pv.t < 15 * 60000) return json(Object.assign({}, pv.r, { repetida: true }));
@@ -430,20 +417,9 @@
           ALTAS[k] = { t: Date.now(), r: ra }; return json(ra);
         }
         case 'g_invita': return json(await rpc('gestor_invita', { p_nombre: String(b.nombre || ''), p_servicio: String(b.servicio || ''), p_dias: Number(b.dias) || 14 }));
-        case 'g_invitaciones': {
-          // Las de la base y, mientras queden, las que se crearon antes en el script
-          var lb = (await rpc('gestor_invitaciones')).lista || [], ls = ((await delScript()) || {}).lista || [];
-          return json({ lista: lb.concat(ls.filter(function (x) { return !lb.some(function (y) { return y.h === x.h; }); })) });
-        }
-        case 'g_invita_baja':
-          try { return json(await rpc('gestor_invita_baja', { p_h: String(b.h || '') })); }
-          catch (e) { if (/invitaci[oó]n desconocida/.test(e.message)) return null; throw e; }
-        case 'g_enlace': {
-          var re = await rpc('gestor_enlace', { p_nuevo: !!b.nuevo, p_on: (b.on === true || b.on === false) ? b.on : null });
-          // El enlace fijo antiguo del script se apaga con el nuevo o al apagar este: así no queda uno suelto
-          if (b.nuevo || b.on === false) delScript({ nuevo: false, on: false });
-          return json(re);
-        }
+        case 'g_invitaciones': return json({ lista: (await rpc('gestor_invitaciones')).lista || [] });
+        case 'g_invita_baja': return json(await rpc('gestor_invita_baja', { p_h: String(b.h || '') }));
+        case 'g_enlace': return json(await rpc('gestor_enlace', { p_nuevo: !!b.nuevo, p_on: (b.on === true || b.on === false) ? b.on : null }));
         case 'g_planes': {
           var id = String(b.id || '').toLowerCase();
           var lp = await rest('/rest/v1/planes?select=clave,fecha,tipo,plan,comentario&order=fecha.asc,id.asc' + (id ? '&clave=eq.' + encodeURIComponent(id) : '')) || [];
@@ -476,164 +452,85 @@
   window.fetch = async function (entrada, opciones) {
     var url = typeof entrada === 'string' ? entrada : (entrada && entrada.url) || '';
     if (!ES_SCRIPT.test(url) || !opciones || typeof opciones.body !== 'string') return fetchRed(entrada, opciones);
-    var b; try { b = JSON.parse(opciones.body); } catch (e) { return fetchRed(entrada, opciones); }
+    var b; try { b = JSON.parse(opciones.body); } catch (e) { return json({ error: 'petición no válida' }); }
     try {
       if (b.action === 'google' && b.id_token) {
-        // Fase A: quien no es gestor entra solo en la base. Con invitación (cuenta nueva) o si la
-        // base falla, como antes: el script. El gestor abre también la del script, que aún le hace falta.
-        // Fase B: una invitación se canjea en la base (función «canjea»). Si la base no la conoce
-        // (las creadas antes en el script), sigue yendo al script como antes.
-        var porBase = !b.inv;
+        // Una invitación se canjea en la base (función «canjea») antes de entrar
         if (b.inv) {
-          try {
-            var rc = await fetchRed(URL_SB + '/functions/v1/canjea', { method: 'POST',
-              headers: { apikey: KEY_SB, 'Content-Type': 'application/json' }, body: JSON.stringify({ id_token: b.id_token, inv: b.inv }) });
-            var jc = await rc.json().catch(function () { return null; });
-            if (jc && jc.error && rc.status === 401) return json({ error: jc.error });
-            porBase = !!(jc && (jc.r === 'ok' || jc.r === 'ya'));
-          } catch (e) { console.warn('[sb] canje:', e.message); }
+          var rc = await fetchRed(URL_SB + '/functions/v1/canjea', { method: 'POST',
+            headers: { apikey: KEY_SB, 'Content-Type': 'application/json' }, body: JSON.stringify({ id_token: b.id_token, inv: b.inv }) });
+          var jc = await rc.json().catch(function () { return null; });
+          if (jc && jc.error) return json({ error: jc.error });
+          if (!jc || (jc.r !== 'ok' && jc.r !== 'ya')) return json({ error: 'esa invitación no vale: ya se usó, caducó o no existe' });
         }
-        if (porBase) {
-          try {
-            await entraGoogle(b.id_token); SB_PERFILES = {}; NO_BASE = {}; cache = {}; try { localStorage.removeItem(PERFK); } catch (e) {}
-            var yoG = await DB.yo();
-            if (yoG) {
-              ponModo(true);
-              var esG = false; try { esG = (await rest('/rest/v1/rpc/es_gestor', { method: 'POST', body: {} })) === true; } catch (e) {}
-              if (!esG) {
-                // De baja: la base le deja entrar (su cuenta ya existía), pero no tiene nada que ver
-                var mp = null; try { mp = await rest('/rest/v1/rpc/mis_perfiles', { method: 'POST', body: { todos: false } }); } catch (e) {}
-                if (mp && Array.isArray(mp.profiles) && !mp.profiles.length) {
-                  guardaSes(null); ponModo(false);
-                  return json({ error: 'correo no autorizado' });
-                }
-                var rnd = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (x) { return x.toString(16).padStart(2, '0'); }).join('');
-                return json({ session: 'sb-' + rnd, quien: yoG.nombre, nonce: nonceDe(b.id_token), base: true });
-              }
-            }
-          } catch (e) { console.warn('[sb] entrar en la base:', e.message); }
+        try {
+          await entraGoogle(b.id_token);
+        } catch (e) { console.warn('[sb] entrar en la base:', e.message); return json({ error: 'correo no autorizado' }); }
+        SB_PERFILES = {}; NO_BASE = {}; cache = {}; try { localStorage.removeItem(PERFK); } catch (e) {}
+        var yoG = await DB.yo();
+        if (!yoG) { guardaSes(null); ponModo(false); return json({ error: 'correo no autorizado' }); }
+        ponModo(true);
+        var esG = false; try { esG = (await rest('/rest/v1/rpc/es_gestor', { method: 'POST', body: {} })) === true; } catch (e) {}
+        if (!esG) {
+          // De baja: la base le deja entrar (su cuenta ya existía), pero no tiene nada que ver
+          var mp = null; try { mp = await rest('/rest/v1/rpc/mis_perfiles', { method: 'POST', body: { todos: false } }); } catch (e) {}
+          if (mp && Array.isArray(mp.profiles) && !mp.profiles.length) { guardaSes(null); ponModo(false); return json({ error: 'correo no autorizado' }); }
         }
-        // La sesión del script sigue haciendo falta para todo lo que no está en la base
-        var rs = await alScript(entrada, opciones);
-        try { await entraGoogle(b.id_token); SB_PERFILES = {}; NO_BASE = {}; cache = {}; try { localStorage.removeItem(PERFK); } catch (e) {}
-          ponModo(!!(await DB.yo())); }
-        catch (e) { ponModo(false); console.warn('[sb]', e.message); }
-        return rs;
-      }
-      if (SOLO_BASE.test(String(b.token || ''))) {
-        if (b.action === 'salir') { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {}; NO_BASE = {};
-          try { localStorage.removeItem(MAPK); localStorage.removeItem(PERFK); } catch (e) {} return json({ ok: true }); }
-        if (!ses) return json({ error: 'token' });
-        if (b.action === 'perfiles') { var jb = await perfilesBase(false); try { localStorage.setItem(PERFK, JSON.stringify(jb)); } catch (e) {} return json(jb); }
+        var rnd = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+        return json({ session: 'sb-' + rnd, quien: yoG.nombre, nonce: nonceDe(b.id_token), base: true });
       }
       if (b.action === 'salir') { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {}; NO_BASE = {};
-        try { localStorage.removeItem(MAPK); localStorage.removeItem(PERFK); } catch (e) {} return alScript(entrada, opciones); }
-      if (b.action === 'perfiles' && !(usaSB && ses)) {
-        // La base está encendida en el script pero este móvil no tiene sesión en ella: avisar para volver a entrar con Google
-        var rq = await alScript(entrada, opciones), jq = await rq.clone().json().catch(function () { return null; });
-        faltaSesion = !!(jq && !jq.error && jq.sb === true);
-        return rq;
-      }
-      if (b.action === 'perfiles' && usaSB && ses) {
-        // Con sesión en la base, el arranque no espera al script: sale la última lista buena
-        // al momento y se pone al día por detrás (para la próxima vez). El gestor (todos) va siempre al script.
-        var pideScript = async function () {
-          var rp = await alScript(entrada, opciones), jp = await rp.clone().json().catch(function () { return null; });
-          // El interruptor está en el script (SB_APP): si la base está apagada, todo va a la hoja
-          if (jp && !jp.error) {
-            if (jp.sb === true) {
-              await casaPerfiles(jp);
-              // Sin hoja, sus días salen de la rutina de la base (si ya tiene una)
-              var cambia = false;
-              // Los tuyos (profiles) y, para el gestor, la lista completa (todos)
-              var lista = (jp.profiles || []).concat(jp.todos || []);
-              for (var i = 0; i < lista.length; i++) {
-                var pf = lista[i];
-                if (pf && !SB_PERFILES[pf.id] && pf.sinHoja) await mapeaSinHoja(pf.id);
-                if (!pf || !SB_PERFILES[pf.id]) continue;
-                // En la base, los días son los de su rutina de la base, no los de su hoja
-                try { pf.dias = (await datos(pf.id, true)).dias.map(function (d) { return d.nombre; }); cambia = true; }
-                catch (e) { if (pf.sinHoja || SIN_RUTINA.test(e.message)) { pf.dias = []; cambia = true; } }
-              }
-              if (!b.todos) try { localStorage.setItem(PERFK, JSON.stringify(jp)); } catch (e) {}
-              if (cambia) return json(jp);
-            }
-            else { SB_PERFILES = {}; cache = {}; try { localStorage.removeItem(MAPK); localStorage.removeItem(PERFK); } catch (e) {} }
-          }
-          return rp;
-        };
-        // Fase A: tus perfiles salen de la base; el script solo si la base falla (y para la lista del gestor)
-        if (!b.todos) {
-          var scr = pideScript;
-          pideScript = async function () {
-            try { var jb = await perfilesBase(false); try { localStorage.setItem(PERFK, JSON.stringify(jb)); } catch (e) {} return json(jb); }
-            catch (e) { console.warn('[sb] perfiles de la base:', e.message); return scr(); }
-          };
-        }
-        var guardada = null;
-        if (!b.todos) try { guardada = JSON.parse(localStorage.getItem(PERFK) || 'null'); } catch (e) {}
+        try { localStorage.removeItem(MAPK); localStorage.removeItem(PERFK); } catch (e) {} return json({ ok: true }); }
+      // Sin sesión en la base no hay nada que hacer: a volver a entrar con Google
+      if (!ses) return json({ error: 'token' });
+      if (!usaSB) ponModo(true);
+      if (b.action === 'perfiles') {
+        if (b.todos) return json(await perfilesBase(true));
+        var nueva = async function () { var jb = await perfilesBase(false); try { localStorage.setItem(PERFK, JSON.stringify(jb)); } catch (e) {} return jb; };
+        // Arranque rápido: sale la última lista buena al momento y se pone al día por detrás
+        var guardada = null; try { guardada = JSON.parse(localStorage.getItem(PERFK) || 'null'); } catch (e) {}
         if (guardada && guardada.sb === true && Array.isArray(guardada.profiles) && guardada.profiles.length) {
-          pideScript().catch(function (e) { console.warn('[sb] perfiles:', e.message); });
+          nueva().catch(function (e) { console.warn('[sb] perfiles:', e.message); });
           return json(guardada);
         }
-        return pideScript();
+        return json(await nueva());
       }
-      if (usaSB && ses && /^g_/.test(String(b.action || ''))) {
+      if (/^g_/.test(String(b.action || ''))) {
         var rg = await gestorBase(b, entrada, opciones);
-        if (rg) return rg;
+        return rg || json({ error: 'esa acción ya no existe en la app' });
       }
-      if (usaSB && ses && b.action === 'dieta') {
-        try { var fd = await dietaDeLaBase(b.perfil); if (fd) return json({ rows: fd.rows, instrucciones: fd.instrucciones, sb: true, dietaId: fd.id, cambios: fd.cambios, desde: fd.desde }); } catch (e) { console.warn('[sb] dieta:', e.message); }
-        return alScript(entrada, opciones);
+      if (b.action === 'dieta') {
+        var fd = await dietaDeLaBase(b.perfil);
+        if (fd) return json({ rows: fd.rows, instrucciones: fd.instrucciones, sb: true, dietaId: fd.id, cambios: fd.cambios, desde: fd.desde });
+        return json({ rows: [], sb: true });
       }
-      // Preferencias (salto de carga, gimnasio): en la base (028). Si la base aún no las acepta, al script como antes
-      if (usaSB && ses && b.perfil && !SB_PERFILES[b.perfil] && /^(todo|load|write|cardio|prefs|prefs_set)$/.test(b.action)) await mapeaSinHoja(b.perfil);
-      if (usaSB && ses && SB_PERFILES[b.perfil] && (b.action === 'prefs_set' || b.action === 'prefs')) {
+      if (b.perfil && !SB_PERFILES[b.perfil] && /^(todo|load|write|cardio|prefs|prefs_set)$/.test(b.action)) await mapeaSinHoja(b.perfil);
+      if (/^(todo|load|write|cardio|prefs|prefs_set)$/.test(b.action) && !SB_PERFILES[b.perfil])
+        return json({ error: 'no encuentro ese perfil en la base' });
+      if (b.action === 'prefs') return json({ prefs: await prefsBase(b) });
+      if (b.action === 'prefs_set')
+        return json(await rest('/rest/v1/rpc/prefs_pon', { method: 'POST', body: { perfil: SB_PERFILES[b.perfil], cambios: b.cambios || [] } }));
+      if (/^(todo|load|write|cardio)$/.test(b.action)) {
         try {
-          if (b.action === 'prefs') return json({ prefs: await prefsBase(b, entrada, opciones) });
-          return json(await rest('/rest/v1/rpc/prefs_pon', { method: 'POST', body: { perfil: SB_PERFILES[b.perfil], cambios: b.cambios || [] } }));
-        } catch (e) { console.warn('[sb] preferencias:', e.message); return alScript(entrada, opciones); }
-      }
-      if (usaSB && ses && SB_PERFILES[b.perfil] && b.action === 'todo') {
-        try { var rt = await accion(b); try { rt.prefs = await prefsBase(b, entrada, opciones); } catch (e) {} return json(rt); }
-        catch (e) {
-          if (SIN_RUTINA.test(e && e.message)) return json({ v: 'sb', perfil: b.perfil, leyenda: [], pestanas: [] });
-          console.warn('[sb] leo la hoja:', e.message); return alScript(entrada, opciones);
-        }
-      }
-      if (usaSB && ses && SB_PERFILES[b.perfil] && /^(todo|load|write|cardio)$/.test(b.action)) {
-        try { return json(await accion(b)); }
-        catch (e) {
-          // Si la base falla al leer, se lee la hoja (el espejo la tiene al día); al escribir, falla y queda en la cola
-          // Sin rutina en la base todavía: no se enseña lo que haya en su hoja
+          var rt = await accion(b);
+          if (b.action === 'todo') try { rt.prefs = await prefsBase(b); } catch (e) {}
+          return json(rt);
+        } catch (e) {
+          // Sin rutina en la base todavía: se le dice que no tiene, igual que antes
           if (SIN_RUTINA.test(e && e.message)) return json(b.action === 'todo' ? { v: 'sb', perfil: b.perfil, leyenda: [], pestanas: [] } : { error: 'no_sheet' });
-          if (/^(todo|load)$/.test(b.action)) { console.warn('[sb] leo la hoja:', e.message); return alScript(entrada, opciones); }
           throw e;
         }
       }
-      return alScript(entrada, opciones);
+      return json({ error: 'esa acción ya no existe en la app' });
     } catch (e) {
       return json({ error: (e && e.message) || String(e) });
     }
   };
 
-  /* Preferencias de un perfil desde la base. La primera vez que salen vacías, se traen las
-     del script (pestaña PREFERENCIAS) y se guardan en la base: así se migran solas. */
-  async function prefsBase(b, entrada, opciones) {
-    var pid = SB_PERFILES[b.perfil];
-    var l = await rest('/rest/v1/perfiles?select=prefs&id=eq.' + pid), pr = (l && l[0] && l[0].prefs) || {};
-    var mk = PRE + 'sb.prefsmig.' + pid, hecho = false;
-    try { hecho = localStorage.getItem(mk) === '1'; } catch (e) {}
-    if (!Object.keys(pr).length && !hecho) {
-      try {
-        var cuerpo = JSON.stringify({ action: 'prefs', token: b.token, perfil: b.perfil });
-        var r = await alScript(entrada, Object.assign({}, opciones, { body: cuerpo })), j = await r.json();
-        var cam = Object.keys((j && j.prefs) || {}).map(function (k) { return { clave: k, valor: j.prefs[k].v, t: j.prefs[k].t }; });
-        if (cam.length) { await rest('/rest/v1/rpc/prefs_pon', { method: 'POST', body: { perfil: pid, cambios: cam } }); pr = j.prefs; }
-        try { localStorage.setItem(mk, '1'); } catch (e) {}
-      } catch (e) { console.warn('[sb] migrar preferencias:', e.message); }
-    }
-    return pr;
+  /* Preferencias de un perfil desde la base (las de la hoja ya se migraron) */
+  async function prefsBase(b) {
+    var l = await rest('/rest/v1/perfiles?select=prefs&id=eq.' + SB_PERFILES[b.perfil]);
+    return (l && l[0] && l[0].prefs) || {};
   }
   /* Cerrar la sesión de la base en todos los dispositivos (scope=global) */
   async function cierraTodo() {
@@ -950,7 +847,7 @@
   /* ---------- Dietas hechas en el gestor (viven en la base) ---------- */
   var POR = function (p) { p = String(p || '').toLowerCase().replace(/\s+/g, ''); return /unidad/.test(p) ? 'unidad' : /raci/.test(p) ? 'ración' : /ml/.test(p) ? '100 ml' : '100 g'; };
   var DIETA_PID = {};   // id de la app → perfil de la base (lo rellena el gestor al abrir a alguien)
-  var SEL_DIETA = 'id,vigente_desde,creada_en,origen,notas,extra,comidas(id,orden,nombre,hora,obj_kcal,obj_prot,obj_hc,obj_grasa,bloqueada,'
+  var SEL_DIETA = 'id,vigente_desde,creada_en,origen,notas,extra,comidas(id,orden,nombre,hora,obj_kcal,obj_prot,obj_hc,obj_grasa,obj_prot_r,obj_hc_r,obj_grasa_r,bloqueada,'
                 + 'items(id,grupo,orden,tipo_dia,cantidad,unidad,alimentos(id,nombre,alias,por,kcal,hc,prot,grasa,fibra,grupo,etiquetas)))';
   function aAlim(a) { return { id: a.id, nombre: a.nombre, alias: a.alias || [], por: POR(a.por), kcal: +a.kcal || 0, hc: +a.hc || 0, prot: +a.prot || 0, grasa: +a.grasa || 0, fibra: a.fibra == null ? null : +a.fibra, grupo: a.grupo || '', etiquetas: a.etiquetas || [] }; }
   var hoyD = function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
