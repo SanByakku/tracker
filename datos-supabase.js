@@ -599,6 +599,35 @@
         { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
     }
   };
+  /* Inventario de suplementación. El stock es siempre de UNA persona, aunque el
+     pedido se haga junto: Diego y Amara viven en casas distintas y cada uno
+     necesita lo suyo en su casa. La regla de la base solo deja ver lo propio
+     (y al gestor, todo). */
+  var suple = {
+    lee: async function (idApp) {
+      var pid = await pidDe(idApp);
+      return (await rest('/rest/v1/suple_stock?select=id,nombre,unidad,formato,tienda,envases,sueltos,actualizado_en'
+        + '&perfil_id=eq.' + pid + '&order=nombre.asc')) || [];
+    },
+    /* Una fila por persona y suplemento: si ya está, se actualiza. */
+    pon: async function (idApp, nombre, campos) {
+      var f = { perfil_id: await pidDe(idApp), nombre: String(nombre || '').trim() };
+      ['unidad', 'formato', 'tienda', 'envases', 'sueltos'].forEach(function (k) {
+        if (campos && campos[k] !== undefined) {
+          f[k] = (k === 'unidad' || k === 'tienda') ? campos[k]
+            : ((campos[k] === '' || campos[k] === null) ? null : +campos[k]);
+        }
+      });
+      f.actualizado_en = new Date().toISOString();
+      var l = await rest('/rest/v1/suple_stock?on_conflict=perfil_id,nombre',
+        { method: 'POST', body: [f], headers: { Prefer: 'resolution=merge-duplicates,return=representation' } });
+      return (l && l[0]) || null;
+    },
+    borra: async function (id) {
+      await rest('/rest/v1/suple_stock?id=eq.' + encodeURIComponent(id),
+        { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+    }
+  };
   /* Avisos al abrir: día de check (ficha.dia_check, 1 = lunes … 7 = domingo) y último peso apuntado */
   var avisos = {
     mios: async function (idApp) {
@@ -1115,6 +1144,6 @@
       try { var p = String(ses.access_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
         return String((JSON.parse(decodeURIComponent(escape(atob(p)))) || {}).email || ''); } catch (e) { return ''; }
     },
-    checks: checks, push: push, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, avisos: avisos, errores: errores, volumen: volumen, cuotas: cuotas, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+    checks: checks, push: push, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, avisos: avisos, errores: errores, volumen: volumen, cuotas: cuotas, suple: suple, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
