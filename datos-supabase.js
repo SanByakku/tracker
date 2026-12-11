@@ -406,6 +406,54 @@
       return Promise.resolve(json({ error: 'la base no responde ahora mismo: prueba otra vez en un rato' }));
     return fetchRed(entrada, opciones);
   }
+  /* Gestor de personas en la base (055, fase B). Devuelve la respuesta, o null si esa
+     acción sigue en el script (alta con hoja, compartir la hoja: son de Google Drive). */
+  var ALTAS = {};
+  async function gestorBase(b, entrada, opciones) {
+    var rpc = function (f, cuerpo) { return rest('/rest/v1/rpc/' + f, { method: 'POST', body: cuerpo || {} }); };
+    var otro = function (extra) { return alScript(entrada, Object.assign({}, opciones, { body: JSON.stringify(Object.assign({}, b, extra || {})) })); };
+    var delScript = async function (extra) { try { var r = await otro(extra); return await r.json(); } catch (e) { return null; } };
+    var err = function (e) { return json({ error: (e && e.message || String(e)).replace(/^base de datos: /, '') }); };
+    try {
+      switch (b.action) {
+        case 'g_usuarios': return json(await rpc('gestor_usuarios'));
+        case 'g_ficha':
+          if (b.campos && b.campos.compartir !== undefined) return null;
+          return json(await rpc('gestor_ficha', { p_clave: String(b.id || ''), campos: b.campos || {} }));
+        case 'g_baja': return json(await rpc('gestor_baja', { p_clave: String(b.id || '') }));
+        case 'g_alta': {
+          if (!b.sinHoja) return null;
+          // Una misma alta pedida dos veces (doble toque, reintento) devuelve la primera
+          var k = String(b.clave || (String(b.nombre || '').toLowerCase() + '|' + String(b.correo || '').toLowerCase()));
+          var pv = ALTAS[k]; if (pv && Date.now() - pv.t < 15 * 60000) return json(Object.assign({}, pv.r, { repetida: true }));
+          var ra = await rpc('gestor_alta', { j: b });
+          ALTAS[k] = { t: Date.now(), r: ra }; return json(ra);
+        }
+        case 'g_invita': return json(await rpc('gestor_invita', { p_nombre: String(b.nombre || ''), p_servicio: String(b.servicio || ''), p_dias: Number(b.dias) || 14 }));
+        case 'g_invitaciones': {
+          // Las de la base y, mientras queden, las que se crearon antes en el script
+          var lb = (await rpc('gestor_invitaciones')).lista || [], ls = ((await delScript()) || {}).lista || [];
+          return json({ lista: lb.concat(ls.filter(function (x) { return !lb.some(function (y) { return y.h === x.h; }); })) });
+        }
+        case 'g_invita_baja':
+          try { return json(await rpc('gestor_invita_baja', { p_h: String(b.h || '') })); }
+          catch (e) { if (/invitaci[oó]n desconocida/.test(e.message)) return null; throw e; }
+        case 'g_enlace': {
+          var re = await rpc('gestor_enlace', { p_nuevo: !!b.nuevo, p_on: (b.on === true || b.on === false) ? b.on : null });
+          // El enlace fijo antiguo del script se apaga con el nuevo o al apagar este: así no queda uno suelto
+          if (b.nuevo || b.on === false) delScript({ nuevo: false, on: false });
+          return json(re);
+        }
+        case 'g_planes': {
+          var id = String(b.id || '').toLowerCase();
+          var lp = await rest('/rest/v1/planes?select=clave,fecha,tipo,plan,comentario&order=fecha.asc,id.asc' + (id ? '&clave=eq.' + encodeURIComponent(id) : '')) || [];
+          return json({ planes: lp.map(function (r) { var f = String(r.fecha || '').split('-');
+            return { fecha: f.length === 3 ? f[2] + '/' + f[1] + '/' + f[0] : String(r.fecha || ''), id: r.clave, tipo: r.tipo, plan: r.plan || '', comentario: r.comentario || '' }; }) });
+        }
+      }
+    } catch (e) { return err(e); }
+    return null;
+  }
   /* Quién eres, desde la base (054 · mis_perfiles): misma forma que «perfiles» del script */
   async function perfilesBase(todos) {
     var jp = await rest('/rest/v1/rpc/mis_perfiles', { method: 'POST', body: { todos: !!todos } });
@@ -433,7 +481,19 @@
       if (b.action === 'google' && b.id_token) {
         // Fase A: quien no es gestor entra solo en la base. Con invitación (cuenta nueva) o si la
         // base falla, como antes: el script. El gestor abre también la del script, que aún le hace falta.
-        if (!b.inv) {
+        // Fase B: una invitación se canjea en la base (función «canjea»). Si la base no la conoce
+        // (las creadas antes en el script), sigue yendo al script como antes.
+        var porBase = !b.inv;
+        if (b.inv) {
+          try {
+            var rc = await fetchRed(URL_SB + '/functions/v1/canjea', { method: 'POST',
+              headers: { apikey: KEY_SB, 'Content-Type': 'application/json' }, body: JSON.stringify({ id_token: b.id_token, inv: b.inv }) });
+            var jc = await rc.json().catch(function () { return null; });
+            if (jc && jc.error && rc.status === 401) return json({ error: jc.error });
+            porBase = !!(jc && (jc.r === 'ok' || jc.r === 'ya'));
+          } catch (e) { console.warn('[sb] canje:', e.message); }
+        }
+        if (porBase) {
           try {
             await entraGoogle(b.id_token); SB_PERFILES = {}; NO_BASE = {}; cache = {}; try { localStorage.removeItem(PERFK); } catch (e) {}
             var yoG = await DB.yo();
@@ -441,6 +501,12 @@
               ponModo(true);
               var esG = false; try { esG = (await rest('/rest/v1/rpc/es_gestor', { method: 'POST', body: {} })) === true; } catch (e) {}
               if (!esG) {
+                // De baja: la base le deja entrar (su cuenta ya existía), pero no tiene nada que ver
+                var mp = null; try { mp = await rest('/rest/v1/rpc/mis_perfiles', { method: 'POST', body: { todos: false } }); } catch (e) {}
+                if (mp && Array.isArray(mp.profiles) && !mp.profiles.length) {
+                  guardaSes(null); ponModo(false);
+                  return json({ error: 'correo no autorizado' });
+                }
                 var rnd = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (x) { return x.toString(16).padStart(2, '0'); }).join('');
                 return json({ session: 'sb-' + rnd, quien: yoG.nombre, nonce: nonceDe(b.id_token), base: true });
               }
@@ -511,6 +577,10 @@
           return json(guardada);
         }
         return pideScript();
+      }
+      if (usaSB && ses && /^g_/.test(String(b.action || ''))) {
+        var rg = await gestorBase(b, entrada, opciones);
+        if (rg) return rg;
       }
       if (usaSB && ses && b.action === 'dieta') {
         try { var fd = await dietaDeLaBase(b.perfil); if (fd) return json({ rows: fd.rows, instrucciones: fd.instrucciones, sb: true, dietaId: fd.id, cambios: fd.cambios, desde: fd.desde }); } catch (e) { console.warn('[sb] dieta:', e.message); }
