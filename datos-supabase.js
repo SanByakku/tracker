@@ -847,8 +847,21 @@
     if (a.alim.por === 'unidad') return q + ' ' + n;
     return q + (a.alim.por === '100 ml' ? ' ml de ' : ' g de ') + n;
   }
+  /* Tomas de suplementación (extra.tomas): producto, cantidad, unidad, momento y
+     día. Salen como líneas «Suplementación: …» dentro de su comida, o en su
+     propio bloque (Al despertar, Intraentreno, Antes de dormir). */
+  var CUENTA = { 'cápsulas': 'cápsula', 'comprimidos': 'comprimido', 'perlas': 'perla', 'cazos': 'cazo', 'gotas': 'gota', 'sobres': 'sobre' };
+  function textoToma(t) {
+    var q = String(t.cant).replace('.', ','), u = t.ud || 'g';
+    if (CUENTA[u] && +t.cant === 1) u = CUENTA[u];
+    return 'Suplementación: ' + q + ' ' + u + ' de ' + String(t.nom).trim();
+  }
   function dietaAFilas(d) {
-    var out = [], vistos = {}, kc = [];
+    var out = [], vistos = {}, kc = [], ex = d.extra || {};
+    var tomas = (Array.isArray(ex.tomas) ? ex.tomas : []).filter(function (t) { return t && String(t.nom || '').trim() && +t.cant > 0; });
+    var toma = function (blq, hora, t) { return [blq, hora, textoToma(t), !t.dia || t.dia === 'ambos' ? '' : t.dia]; };
+    var de = function (m) { return tomas.filter(function (t) { return t.mom === m; }); };
+    de('despertar').forEach(function (t) { out.push(toma('Al despertar', '', t)); });
     (d.comidas || []).forEach(function (c) {
       (c.lineas || []).forEach(function (l) {
         if (!l.alts.length) return;
@@ -856,11 +869,26 @@
         l.alts.forEach(function (a) { var x = a.alim; if (vistos[x.id]) return; vistos[x.id] = 1;
           kc.push(['@kcal', [x.nombre].concat(x.alias || []).join('; '), [x.kcal, x.hc, x.prot, x.grasa].join('; '), x.por]); });
       });
+      de(String(c.nombre || '').trim()).forEach(function (t) { out.push(toma(c.nombre, c.hora || '', t)); });
     });
-    var ex = d.extra || {};
+    de('intra').forEach(function (t) { out.push(toma('Intraentreno', '', t)); });
+    de('dormir').forEach(function (t) { out.push(toma('Antes de dormir', '', t)); });
+    /* Las tomas no suman: van en la tabla de kcal con cero, para que la app no
+       las marque «sin dato». */
+    var kv = {};
+    tomas.forEach(function (t) { var n = String(t.nom).trim(), k = n.toLowerCase(); if (kv[k]) return; kv[k] = 1;
+      kc.push(['@kcal', n, '0; 0; 0; 0', CUENTA[t.ud] ? 'unidad' : (t.ud === 'ml' ? '100 ml' : '100 g')]); });
     /* pastillero: los suplementos en capsula, para que Meal prep los separe del
-       bote del intraentreno y de lo que no va en ninguno de los dos. */
-    ['sup', 'pastillero', 'mensual'].forEach(function (k) { var v = ex[k]; if (Array.isArray(v) && v.length) kc.push(['@' + k, '', v.join('; '), '']); });
+       bote del intraentreno y de lo que no va en ninguno de los dos. Las tomas
+       entran solas en la lista de suplementos, y las de cápsulas en el pastillero. */
+    var une = function (lista, mas) { var o = (Array.isArray(lista) ? lista : []).slice(), v = {};
+      o.forEach(function (x) { v[String(x).trim().toLowerCase()] = 1; });
+      mas.forEach(function (x) { var k = String(x).trim().toLowerCase(); if (k && !v[k]) { v[k] = 1; o.push(String(x).trim()); } });
+      return o; };
+    var L = { sup: une(ex.sup, tomas.map(function (t) { return t.nom; })),
+      pastillero: une(ex.pastillero, tomas.filter(function (t) { return /^(cápsulas|comprimidos|perlas)$/.test(t.ud); }).map(function (t) { return t.nom; })),
+      mensual: Array.isArray(ex.mensual) ? ex.mensual : [] };
+    ['sup', 'pastillero', 'mensual'].forEach(function (k) { var v = L[k]; if (v.length) kc.push(['@' + k, '', v.join('; '), '']); });
     return out.concat(kc);
   }
   var dieta = {
@@ -918,6 +946,11 @@
       try { var pl = await rest('/rest/v1/dietas?select=' + encodeURIComponent(SEL_DIETA) + '&perfil_id=eq.' + pid + '&tipo=eq.dieta&origen=eq.gestor&vigente_desde=gt.' + hoyD() + '&order=creada_en.desc&limit=1');
             prog = ordenaDieta(pl && pl[0]); } catch (e) {}
       return { pid: pid, dieta: dv, programada: prog };
+    },
+    /* Nombres de producto del pedido de suplementación de todos (el gestor los ve
+       todos): para que una toma se escriba igual que en el pedido. */
+    supNombres: async function () {
+      return ((await rest('/rest/v1/suple_stock?select=nombre&limit=1000')) || []).map(function (x) { return x.nombre; });
     },
     catalogo: async function () {
       var base = '/rest/v1/alimentos?perfil_id=is.null&order=nombre.asc&select=';
