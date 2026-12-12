@@ -399,7 +399,10 @@
   }
 
   /* ---------- enganche con la red ---------- */
-  var ES_SCRIPT = /^https:\/\/script\.google\.com\/macros\//;
+  // La app manda sus peticiones a una ruta interna (base.tracker.invalid) y se contestan aquí.
+  // Se sigue recogiendo la dirección vieja del script por si queda una copia antigua de la app:
+  // así nada sale nunca hacia Google.
+  var ES_SCRIPT = /^https:\/\/(script\.google\.com\/macros\/|base\.tracker\.invalid\/)/;
   var usaSB = false, faltaSesion = false;
   try { usaSB = localStorage.getItem(MODO) === '1'; } catch (e) {}
   function ponModo(x) { usaSB = !!x; try { if (x) localStorage.setItem(MODO, '1'); else localStorage.removeItem(MODO); } catch (e) {} }
