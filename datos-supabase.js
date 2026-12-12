@@ -511,6 +511,9 @@
         return rg || json({ error: 'esa acción ya no existe en la app' });
       }
       if (b.action === 'dieta') {
+        /* La dieta de otra persona (Prep con alguien más): si en este móvil aún no
+           estaba en el mapa de perfiles, se busca antes de darla por vacía. */
+        if (b.perfil && !SB_PERFILES[b.perfil] && !DIETA_PID[b.perfil]) await mapeaSinHoja(b.perfil);
         var fd = await dietaDeLaBase(b.perfil);
         if (fd) return json({ rows: fd.rows, instrucciones: fd.instrucciones, sb: true, dietaId: fd.id, cambios: fd.cambios, desde: fd.desde });
         return json({ rows: [], sb: true });
