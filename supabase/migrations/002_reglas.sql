@@ -1,5 +1,5 @@
 -- TRACKER XLIV · 002 reglas de seguridad (RLS) · 26/11/2026
--- Cada persona ve y escribe lo suyo; el gestor (Diego) ve y escribe todo.
+-- Cada persona ve y escribe lo suyo; el gestor ve y escribe todo.
 -- Se cumple dentro de Postgres, no en el código de la app.
 --
 -- Las dos funciones de identidad son SECURITY DEFINER para que consultar
@@ -25,7 +25,7 @@ grant execute on function es_gestor() to authenticated;
 -- La persona existe en "perfiles" antes de entrar nunca (la da de alta el
 -- gestor con su correo). Al entrar con Google se enlaza por correo. Si no hay
 -- perfil con ese correo no se crea nada: entra autenticada pero no ve ni una
--- fila. El alta la decide Diego, no quien se presente con un Google.
+-- fila. El alta la decide el gestor, no quien se presente con un Google.
 create or replace function enlazar_perfil()
 returns trigger language plpgsql security definer set search_path = public as $q$
 begin
@@ -62,7 +62,7 @@ create policy perfiles_ver on perfiles
   for select to authenticated
   using (auth_id = auth.uid() or es_gestor());
 
--- Nadie edita su propio perfil: servicio, estado y gestor los decide Diego.
+-- Nadie edita su propio perfil: servicio, estado y gestor los decide el gestor.
 -- Evita que alguien se ascienda a gestor.
 create policy perfiles_gestor_escribe on perfiles
   for all to authenticated
