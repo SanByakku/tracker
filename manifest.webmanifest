@@ -1,7 +1,7 @@
 {
   "name": "Tracker de entrenamiento",
   "short_name": "Tracker",
-  "description": "Registro de entrenamiento sobre las hojas de Diego y Amara",
+  "description": "Registro de entrenamiento y dieta, y gestión de asesorados",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

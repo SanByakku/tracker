@@ -127,13 +127,17 @@
   var fetchRed = window.fetch.bind(window);
   async function rest(ruta, o) {
     o = o || {};
+    /* Primero renovar (si toca) y después montar las cabeceras, para mandar siempre
+       el permiso nuevo y no uno caducado. */
+    if (ses && ses.expires_at && Date.now() / 1000 > ses.expires_at - 60 && !o.reintento) await renueva();
     var h = { apikey: KEY_SB, 'Content-Type': 'application/json' };
     if (ses && ses.access_token) h.Authorization = 'Bearer ' + ses.access_token;
     if (o.headers) for (var k in o.headers) h[k] = o.headers[k];
-    if (ses && ses.expires_at && Date.now() / 1000 > ses.expires_at - 60 && !o.reintento) await renueva();
     var r = await fetchRed(URL_SB + ruta, { method: o.method || 'GET', headers: h, body: o.body ? JSON.stringify(o.body) : undefined });
     if (r.status === 401 && !o.reintento) {
-      if (await renueva()) return rest(ruta, Object.assign({}, o, { reintento: true }));
+      /* Si otra petición ya renovó mientras esta iba de camino, basta con repetirla. */
+      var nuevo = ses && ses.access_token && h.Authorization !== 'Bearer ' + ses.access_token;
+      if (nuevo || await renueva()) return rest(ruta, Object.assign({}, o, { reintento: true }));
       throw new Error('la sesión de la base ha caducado: vuelve a entrar con Google');
     }
     if (!r.ok) {
@@ -144,7 +148,14 @@
     var tx = await r.text();
     return tx ? JSON.parse(tx) : null;
   }
-  async function renueva() {
+  /* Una sola renovación a la vez: las peticiones que llegan mientras tanto esperan
+     a la misma, en vez de renovar cada una por su cuenta. */
+  var renovando = null;
+  function renueva() {
+    if (!renovando) renovando = renuevaYa().finally(function () { renovando = null; });
+    return renovando;
+  }
+  async function renuevaYa() {
     if (!ses || !ses.refresh_token) return false;
     try {
       var r = await fetchRed(URL_SB + '/auth/v1/token?grant_type=refresh_token', {
@@ -639,7 +650,7 @@
     }
   };
   /* Inventario de suplementación. El stock es siempre de UNA persona, aunque el
-     pedido se haga junto: Diego y Amara viven en casas distintas y cada uno
+     pedido se haga junto: una pareja puede vivir en casas distintas y cada uno
      necesita lo suyo en su casa. La regla de la base solo deja ver lo propio
      (y al gestor, todo). */
   /* Quien cocina contigo: solo id y nombre, por una funcion de la base. La fila
@@ -760,18 +771,22 @@
       var st = null; try { st = l[0].notas ? JSON.parse(l[0].notas) : null; } catch (e) {}
       return { tipo: l[0].tipo_dia, estado: st };
     },
+    /* Día y líneas de consumo en una sola operación de la base (058). Todas las filas
+       llevan los mismos campos: si no, la base rechaza el envío entero. */
+    filas: function (estado) {
+      var filas = Object.keys(estado.l || {}).map(function (k, i) { var x = estado.l[k];
+        return { alimento_id: null, texto: String(x.t || '').slice(0, 300), cantidad: null, unidad: 'linea',
+          estado: x.e === 's' ? 'saltado' : x.c ? 'cambiado' : 'hecho', extra: false, orden: i }; });
+      (estado.x || []).forEach(function (x, i) { filas.push({ alimento_id: x.a || null, texto: String(x.nom || '').slice(0, 300),
+        cantidad: +x.q || null, unidad: x.por === 'unidad' ? 'ud' : x.por === 'ración' ? 'ración' : x.por === '100 ml' ? 'ml' : 'g',
+        estado: 'hecho', extra: true, orden: 1000 + i }); });
+      return filas;
+    },
     guarda: async function (idApp, fecha, tipo, estado) {
       var pid = await pidDe(idApp);
-      var d = await rest('/rest/v1/dia_dieta?on_conflict=perfil_id,fecha', { method: 'POST',
-        body: [{ perfil_id: pid, fecha: fecha, tipo_dia: tipo, notas: JSON.stringify(estado) }],
-        headers: { Prefer: 'resolution=merge-duplicates,return=representation' } });
-      var id = d && d[0] && d[0].id; if (!id) throw new Error('no se ha guardado el día');
-      await rest('/rest/v1/consumo?dia_id=eq.' + id, { method: 'DELETE' });
-      var filas = Object.keys(estado.l || {}).map(function (k, i) { var x = estado.l[k];
-        return { dia_id: id, perfil_id: pid, texto: String(x.t || '').slice(0, 300), unidad: 'linea', estado: x.e === 's' ? 'saltado' : x.c ? 'cambiado' : 'hecho', extra: false, orden: i }; });
-      (estado.x || []).forEach(function (x, i) { filas.push({ dia_id: id, perfil_id: pid, alimento_id: x.a || null, texto: String(x.nom || '').slice(0, 300),
-        cantidad: +x.q || null, unidad: x.por === 'unidad' ? 'ud' : x.por === 'ración' ? 'ración' : x.por === '100 ml' ? 'ml' : 'g', estado: 'hecho', extra: true, orden: 1000 + i }); });
-      if (filas.length) await rest('/rest/v1/consumo', { method: 'POST', body: filas, headers: { Prefer: 'return=minimal' } });
+      var id = await rest('/rest/v1/rpc/guarda_dia_dieta', { method: 'POST',
+        body: { perfil: pid, fecha: fecha, tipo: tipo, notas: JSON.stringify(estado), filas: registro.filas(estado) } });
+      if (!id) throw new Error('no se ha guardado el día');
       return id;
     },
     /* Alimentario para los extras: el catálogo común más los alimentos propios */
@@ -977,7 +992,7 @@
       return dv ? dietaAFilas(dv) : null;
     },
     lee: async function (idApp, correos) {
-      // Los usuarios fijos (Diego, Amara) no traen correo en la ficha del gestor:
+      // Los usuarios fijos (los del arranque) no traen correo en la ficha del gestor:
       // sin este segundo camino, su dieta no se podía abrir en el editor nuevo.
       var pid = await dieta.pid(correos) || await dieta.pidPorClave(idApp); if (!pid) return null;
       DIETA_PID[idApp] = pid;

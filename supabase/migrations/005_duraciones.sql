@@ -1,6 +1,6 @@
 -- TRACKER XLIV · 005 isométricos y vistas finales · 26/11/2026
 --
--- En los isométricos (Wall sit de Amara) la columna REPS lleva tiempo:
+-- En los isométricos (como el wall sit) la columna REPS lleva tiempo:
 -- "90s", "2 min". Es como debe apuntarse. Sin tratarlo, 40 kg x 90 s entraba
 -- al tonelaje como si fueran 90 repeticiones.
 -- dur_seg() lo reconoce como duración y reps_num() devuelve nulo: no suma

@@ -337,7 +337,7 @@ def generar_sql(datos: dict, perfil_id: str, rutina_id: str, dia_id: str,
         series_roll = roll.get('series', [])
 
         # Un ROLL sin ninguna serie no es una sesión (puede tener fecha pero
-        # Diego no llegó a entrenar, caso LEG 1 25NOV)
+        # no se llegó a entrenar, caso LEG 1 25NOV)
         if not series_roll:
             stmts.append(f'-- ROLL {n_roll}: sin series, se omite la sesión')
             continue

@@ -1,6 +1,6 @@
 -- 032: un mesociclo nuevo siempre archiva el anterior (no lo borra).
 -- Antes solo se archivaba si la rutina activa y la nueva tenían hoja apuntada y eran
--- distintas; la rutina activa de Diego no tenía hoja, así que un mesociclo nuevo la
+-- distintas; una rutina activa no tenía hoja, así que un mesociclo nuevo la
 -- habría borrado con sus sesiones y series. Además se apunta la hoja del perfil en las
 -- rutinas activas que no la tenían.
 update rutinas r set hoja = p.hoja

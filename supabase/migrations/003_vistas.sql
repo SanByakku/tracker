@@ -61,7 +61,7 @@ select perfil_id, rutina_id, ejercicio, es_alternativo, ciclo,
   avg(rir) as rir_medio
 from v_series group by perfil_id, rutina_id, ejercicio, es_alternativo, ciclo;
 
--- Récords: solo gimnasio habitual (decisión de Diego, 25/11/2026). Fuera no
+-- Récords: solo gimnasio habitual (decisión del gestor, 25/11/2026). Fuera no
 -- salta ningún récord. 1RM por Epley.
 create or replace view v_records as
 select distinct on (perfil_id, ejercicio)
