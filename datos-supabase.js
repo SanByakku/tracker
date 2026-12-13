@@ -418,7 +418,14 @@
     var err = function (e) { return json({ error: (e && e.message || String(e)).replace(/^base de datos: /, '') }); };
     try {
       switch (b.action) {
-        case 'g_usuarios': return json(await rpc('gestor_usuarios'));
+        case 'g_usuarios': {
+          var gu = await rpc('gestor_usuarios');
+          // V2.0 · módulos: las herramientas de cada persona (por clave). Si la base aún no
+          // las tiene, la lista sale igual y el gestor las deduce del servicio.
+          try { var gm = await rpc('gestor_modulos_lee'); (gu.perfiles || []).forEach(function (p) { if (gm && gm[p.id]) p.modulos = gm[p.id]; }); } catch (e) {}
+          return json(gu);
+        }
+        case 'g_modulos': return json(await rpc('gestor_modulos', { p_clave: String(b.id || ''), p_modulos: Array.isArray(b.modulos) ? b.modulos : [] }));
         case 'g_ficha':
           if (b.campos) delete b.campos.compartir;   // las hojas de cálculo se retiraron
           return json(await rpc('gestor_ficha', { p_clave: String(b.id || ''), campos: b.campos || {} }));
@@ -460,6 +467,15 @@
       catch (e) { pf.dias = []; }
     }
     try { localStorage.setItem(MAPK, JSON.stringify(SB_PERFILES)); } catch (e) {}
+    // V2.0 · módulos: las herramientas de cada perfil, para montar la barra de la app
+    try {
+      var pids = lista.map(function (pf) { return SB_PERFILES[pf.id]; }).filter(Boolean);
+      if (pids.length) {
+        var lm = await rest('/rest/v1/perfiles?select=id,modulos&id=in.(' + pids.join(',') + ')');
+        var porPid = {}; (lm || []).forEach(function (x) { porPid[x.id] = x.modulos; });
+        lista.forEach(function (pf) { var m = porPid[SB_PERFILES[pf.id]]; if (Array.isArray(m)) pf.modulos = m; });
+      }
+    } catch (e) {}
     return jp;
   }
 
