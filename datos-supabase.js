@@ -65,6 +65,51 @@
   }
   var normaV = function (x) { return String(x == null ? '' : x).trim().replace(',', '.').toLowerCase(); };
 
+  /* V2.0 tanda B · carrera y estaciones. La rejilla sigue teniendo cuatro casillas por
+     microciclo; en un ejercicio de carrera o de estación lo hecho va entero en la primera,
+     como texto («⏱ 400 m · 1:36 · RPE 8»), y la base lo guarda en sus columnas. Al no
+     empezar por un número, no cuenta como kilos en el tonelaje ni en las marcas.
+     El tipo de ejercicio viaja al principio de la casilla de configuración: «⟦cardio⟧». */
+  var MET = '\u23F1 ';
+  function tTxt(sg) {
+    if (sg == null || sg === '' || isNaN(Number(sg))) return '';
+    var t = Math.round(Number(sg)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = t % 60;
+    return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0');
+  }
+  function tLee(t) {
+    var p = String(t || '').trim().split(':').map(Number);
+    if (!p.length || p.some(isNaN)) return null;
+    return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : p[0];
+  }
+  var numT = function (v) { return String(Number(v)).replace('.', ','); };
+  function metTxt(o) {
+    if (!o) return '';
+    var a = [];
+    if (o.distancia != null && o.distancia !== '') a.push(numT(o.distancia) + ' m');
+    if (o.reps != null && String(o.reps).trim() !== '') a.push(String(o.reps).trim() + ' reps');
+    if (o.tiempo != null && o.tiempo !== '') a.push(tTxt(o.tiempo));
+    if (o.peso != null && o.peso !== '') a.push(numT(o.peso) + ' kg');
+    if (o.esfuerzo != null && o.esfuerzo !== '') a.push('RPE ' + numT(o.esfuerzo));
+    if (o.pulso != null && o.pulso !== '') a.push(numT(o.pulso) + ' ppm');
+    return a.join(' · ');
+  }
+  function metLee(t) {
+    var o = {}, s = String(t || '').replace(MET.trim(), '').trim();
+    s.split('·').forEach(function (p) {
+      p = p.trim(); var m;
+      if ((m = p.match(/^([\d.,]+)\s*m$/i))) o.distancia = Number(m[1].replace(',', '.'));
+      else if ((m = p.match(/^(\d+)\s*reps?$/i))) o.reps = m[1];
+      else if ((m = p.match(/^(\d+(?::\d{1,2}){1,2})$/))) o.tiempo = tLee(m[1]);
+      else if ((m = p.match(/^([\d.,]+)\s*kg$/i))) o.peso = Number(m[1].replace(',', '.'));
+      else if ((m = p.match(/^RPE\s*([\d.,]+)$/i))) o.esfuerzo = Number(m[1].replace(',', '.'));
+      else if ((m = p.match(/^(\d+)\s*ppm$/i))) o.pulso = Number(m[1]);
+    });
+    return o;
+  }
+  /* En el editor del gestor, las métricas pautadas de una serie, como texto ('' si no hay) */
+  var metEd = function (x) { var o = {}; ['distancia', 'tiempo', 'pulso', 'esfuerzo', 'peso'].forEach(function (k) { o[k] = x[k] == null ? '' : String(x[k]); }); return o; };
+  var esMet = function (e) { return !!e && (e.modo === 'cardio' || e.modo === 'estacion'); };
+
   /* La rejilla de un día, como la pestaña de la hoja.
      Devuelve { filas, mapa: {fila 1-based → {sp, orden}}, enlaces: {fila → url} } */
   function rejilla(c, dia) {
@@ -101,14 +146,19 @@
         bloque = e.bloque;
         filas.push([e.bloque, '', '', '', '', e.aviso || '']);
       }
+      var met = esMet(e);
       (e.series_prescritas || []).slice().sort(function (a, b) { return a.orden - b.orden; }).forEach(function (sp, i) {
-        var f = [i === 0 ? e.nombre : '', i === 0 ? (e.config || '') : '', sp.reps || '', sp.rir || '',
-                 sp.descanso == null ? (sp.reps || sp.rir ? '-' : '') : descTxt(sp.descanso), sp.notas || ''];
+        var f = met
+          ? [i === 0 ? e.nombre : '', i === 0 ? '\u27E6' + e.modo + '\u27E7' + (e.config || '') : '', metTxt(sp) || '—', '',
+             sp.descanso == null ? '-' : descTxt(sp.descanso), sp.notas || '']
+          : [i === 0 ? e.nombre : '', i === 0 ? (e.config || '') : '', sp.reps || '', sp.rir || '',
+             sp.descanso == null ? (sp.reps || sp.rir ? '-' : '') : descTxt(sp.descanso), sp.notas || ''];
         for (var n3 = 1; n3 <= NMIC; n3++) {
           var x = porSerie[sp.id + '|' + n3];
-          f.push(pesoTxt(x), x && x.reps || '', x && x.rir || '', x && x.ajuste || '');
+          if (met) { var mt = x ? metTxt(x) : ''; f.push(mt ? MET + mt : '', '', '', x && x.ajuste || ''); }
+          else f.push(pesoTxt(x), x && x.reps || '', x && x.rir || '', x && x.ajuste || '');
         }
-        mapa[filas.length + 1] = { sp: sp.id, orden: sp.orden };
+        mapa[filas.length + 1] = { sp: sp.id, orden: sp.orden, met: met };
         if (i === 0 && e.enlace) enlaces[filas.length + 1] = e.enlace;
         filas.push(f);
       });
@@ -190,9 +240,9 @@
     rutina: async function (pid) {
       // Una sola petición para rutina, días, ejercicios, series prescritas y sesiones con sus series;
       // los gimnasios, a la vez (antes eran tres peticiones una detrás de otra)
-      var sel = 'id,leyenda,dias(id,nombre,orden,es_descanso,ejercicios(id,orden,bloque,aviso,nombre,config,enlace,'
-              + 'series_prescritas(id,orden,reps,rir,descanso,notas)),'
-              + 'sesiones(id,dia_id,ciclo,fecha,etiqueta,cardio,gimnasio_id,gimnasio_libre,series(id,serie_prescrita_id,peso,peso_texto,reps,rir,ajuste)))';
+      var sel = 'id,leyenda,dias(id,nombre,orden,es_descanso,ejercicios(id,orden,bloque,aviso,nombre,config,enlace,modo,'
+              + 'series_prescritas(id,orden,reps,rir,descanso,notas,distancia,tiempo,pulso,esfuerzo,peso)),'
+              + 'sesiones(id,dia_id,ciclo,fecha,etiqueta,cardio,gimnasio_id,gimnasio_libre,series(id,serie_prescrita_id,peso,peso_texto,reps,rir,ajuste,distancia,tiempo,pulso,esfuerzo)))';
       var gimP = rest('/rest/v1/gimnasios?select=id,nombre,habitual,orden&perfil_id=eq.' + pid + '&order=orden.asc');
       var rs, junto = true;
       try { rs = await rest('/rest/v1/rutinas?select=' + encodeURIComponent(sel) + '&perfil_id=eq.' + pid + '&activa=is.true'); }
@@ -206,7 +256,7 @@
       if (!r) throw new Error('no tienes rutina activa en la base');
       var dias = (r.dias || []).sort(function (a, b) { return a.orden - b.orden; }), se = [];
       if (junto) dias.forEach(function (d) { (d.sesiones || []).forEach(function (x) { se.push(x); }); delete d.sesiones; });
-      else if (dias.length) se = await rest('/rest/v1/sesiones?select=' + encodeURIComponent('id,dia_id,ciclo,fecha,etiqueta,cardio,gimnasio_id,gimnasio_libre,series(id,serie_prescrita_id,peso,peso_texto,reps,rir,ajuste)')
+      else if (dias.length) se = await rest('/rest/v1/sesiones?select=' + encodeURIComponent('id,dia_id,ciclo,fecha,etiqueta,cardio,gimnasio_id,gimnasio_libre,series(id,serie_prescrita_id,peso,peso_texto,reps,rir,ajuste,distancia,tiempo,pulso,esfuerzo)')
                                     + '&dia_id=in.(' + dias.map(function (d) { return d.id; }).join(',') + ')') || [];
       return { rutina: r.id, leyenda: r.leyenda, dias: dias, gimnasios: gim || [], sesiones: se };
     },
@@ -361,6 +411,21 @@
     if (!s || b.date) s = await DB.sesion(fila);
     if (!s) throw new Error('no se pudo crear la sesión');
     if (b.clear) { await DB.borra(s.id, ref.sp); delete cache[id]; return { ok: true, cleared: true, fila: row }; }
+    if (ref.met) {
+      // Carrera o estación: todo viene en la primera casilla («⏱ 400 m · 1:36 · RPE 8»)
+      var mv = vals[0] === null || vals[0] === undefined || vals[0] === '' ? act[0] : vals[0], mo = metLee(mv);
+      // el ajuste (EJ Alternativo, «hoy lo saltas») se guarda igual que en la fuerza
+      var maj = vals[3] === null || vals[3] === undefined || vals[3] === '' ? act[3] : vals[3];
+      if (String(mv || '').trim() !== '' || String(maj || '').trim() !== '') {
+        await DB.serie({ sesion_id: s.id, serie_prescrita_id: ref.sp, perfil_id: fila.perfil_id, orden: ref.orden,
+          peso: mo.peso == null ? null : mo.peso, peso_texto: null, reps: mo.reps == null ? null : String(mo.reps), rir: null,
+          distancia: mo.distancia == null ? null : mo.distancia, tiempo: mo.tiempo == null ? null : mo.tiempo,
+          pulso: mo.pulso == null ? null : mo.pulso, esfuerzo: mo.esfuerzo == null ? null : mo.esfuerzo,
+          ajuste: String(maj == null ? '' : maj).trim() || null });
+      }
+      delete cache[id];
+      return { ok: true, fila: row };
+    }
     // Lo que viene vacío no se toca: se mezcla con lo que ya hay
     var v = [0, 1, 2, 3].map(function (k) { var x = vals[k]; return x === null || x === undefined || x === '' ? act[k] : x; });
     if (v.some(function (x) { return x !== '' && x != null; })) {
@@ -1152,16 +1217,16 @@
     /* Una rutina concreta por su id (el borrador), con la misma forma que «lee» */
     leeRutina: async function (idApp, rid) {
       var pid = await pidDe(idApp);
-      var sel = 'id,nombre,dias(id,nombre,orden,es_descanso,ejercicios(id,orden,bloque,aviso,nombre,enlace,series_prescritas(id,orden,reps,rir,descanso,notas)))';
+      var sel = 'id,nombre,dias(id,nombre,orden,es_descanso,ejercicios(id,orden,bloque,aviso,nombre,enlace,modo,series_prescritas(id,orden,reps,rir,descanso,notas,distancia,tiempo,pulso,esfuerzo,peso)))';
       var rs = await rest('/rest/v1/rutinas?select=' + encodeURIComponent(sel) + '&id=eq.' + rid + '&perfil_id=eq.' + pid);
       var r = rs && rs[0]; if (!r) throw new Error('ese borrador ya no está');
       var ord = function (a, b) { return (a.orden || 0) - (b.orden || 0); };
       return { rutina: r.id, nombre: r.nombre, dias: (r.dias || []).slice().sort(ord).map(function (d) {
         return { id: d.id, nombre: d.nombre, es_descanso: !!d.es_descanso, conSesiones: false,
           ejercicios: (d.ejercicios || []).slice().sort(ord).map(function (e) {
-            return { id: e.id, nombre: e.nombre, bloque: e.bloque || '', aviso: e.aviso || '', enlace: e.enlace || '',
+            return { id: e.id, nombre: e.nombre, bloque: e.bloque || '', aviso: e.aviso || '', enlace: e.enlace || '', modo: e.modo || 'fuerza',
               series: (e.series_prescritas || []).slice().sort(ord).map(function (x) {
-                return { id: x.id, reps: x.reps || '', rir: x.rir || '', descanso: x.descanso == null ? '' : String(x.descanso), notas: x.notas || '', hecha: false }; }) }; }) }; }) };
+                return Object.assign({ id: x.id, reps: x.reps || '', rir: x.rir || '', descanso: x.descanso == null ? '' : String(x.descanso), notas: x.notas || '', hecha: false }, metEd(x)); }) }; }) }; }) };
     },
     lee: async function (idApp) {
       if (!(await rutinaEd.puede(idApp))) throw new Error('esta persona aún no tiene su entreno en la base');
@@ -1172,8 +1237,8 @@
         return { id: d.id, nombre: d.nombre, es_descanso: !!d.es_descanso, conSesiones: !!conSes[d.id],
           ejercicios: (d.ejercicios || []).slice().sort(function (a, b) { return a.orden - b.orden; }).map(function (e) {
             var sp = (e.series_prescritas || []).slice().sort(function (a, b) { return a.orden - b.orden; });
-            return { id: e.id, nombre: e.nombre, bloque: e.bloque || '', aviso: e.aviso || '', enlace: e.enlace || '',
-              series: sp.map(function (x) { return { id: x.id, reps: x.reps || '', rir: x.rir || '', descanso: x.descanso == null ? '' : String(x.descanso), notas: x.notas || '', hecha: !!hechas[x.id] }; }) }; }) }; }) };
+            return { id: e.id, nombre: e.nombre, bloque: e.bloque || '', aviso: e.aviso || '', enlace: e.enlace || '', modo: e.modo || 'fuerza',
+              series: sp.map(function (x) { return Object.assign({ id: x.id, reps: x.reps || '', rir: x.rir || '', descanso: x.descanso == null ? '' : String(x.descanso), notas: x.notas || '', hecha: !!hechas[x.id] }, metEd(x)); }) }; }) }; }) };
     },
     /* Los bloques (mesociclos) de una persona: el de ahora y los terminados, con lo que se apuntó en cada uno */
     bloques: async function (idApp) {
@@ -1213,7 +1278,7 @@
       return { rutina: { id: r.id, nombre: r.nombre, desde: r.desde, hasta: r.hasta, activa: !!r.activa },
         dias: r.dias || [], sesiones: r.sesiones || [], pesos: pesos };
     },
-    biblioteca: async function () { return (await rest('/rest/v1/biblioteca?select=nombre,enlace,grupo&order=nombre.asc&limit=2000')) || []; },
+    biblioteca: async function () { return (await rest('/rest/v1/biblioteca?select=nombre,enlace,grupo,modo,campos,defectos&order=nombre.asc&limit=2000')) || []; },
     /* Copiar una rutina: de otra persona o de una plantilla. Antes, a quien no
        tenia rutina no habia forma de ponerle una desde el gestor. */
     origenes: async function () {
@@ -1231,18 +1296,18 @@
     /* La estructura, sin ningun id: asi guarda_rutina la crea entera de cero y
        no se toca nada de la rutina de la que se copia. */
     copia: async function (rid) {
-      var sel = 'id,nombre,dias(nombre,orden,es_descanso,ejercicios(orden,bloque,aviso,nombre,enlace,'
-              + 'series_prescritas(orden,reps,rir,descanso,notas)))';
+      var sel = 'id,nombre,dias(nombre,orden,es_descanso,ejercicios(orden,bloque,aviso,nombre,enlace,modo,'
+              + 'series_prescritas(orden,reps,rir,descanso,notas,distancia,tiempo,pulso,esfuerzo,peso)))';
       var rs = await rest('/rest/v1/rutinas?select=' + encodeURIComponent(sel) + '&id=eq.' + rid);
       var r = rs && rs[0]; if (!r) throw new Error('esa rutina ya no esta');
       var ord = function (a, b) { return (a.orden || 0) - (b.orden || 0); };
       return { nombre: r.nombre, dias: (r.dias || []).slice().sort(ord).map(function (d) {
         return { id: null, nombre: d.nombre, es_descanso: !!d.es_descanso, conSesiones: false,
           ejercicios: (d.ejercicios || []).slice().sort(ord).map(function (e) {
-            return { id: null, nombre: e.nombre, bloque: e.bloque || '', aviso: e.aviso || '', enlace: e.enlace || '',
+            return { id: null, nombre: e.nombre, bloque: e.bloque || '', aviso: e.aviso || '', enlace: e.enlace || '', modo: e.modo || 'fuerza',
               series: (e.series_prescritas || []).slice().sort(ord).map(function (x) {
-                return { id: null, reps: x.reps || '', rir: x.rir || '',
-                  descanso: x.descanso == null ? '' : String(x.descanso), notas: x.notas || '', hecha: false }; }) }; }) }; }) };
+                return Object.assign({ id: null, reps: x.reps || '', rir: x.rir || '',
+                  descanso: x.descanso == null ? '' : String(x.descanso), notas: x.notas || '', hecha: false }, metEd(x)); }) }; }) }; }) };
     },
     crea: async function (idApp, nombre) {
       var pid = await pidDe(idApp);
@@ -1258,7 +1323,10 @@
     guarda: async function (idApp, rutinaId, dias) {
       var limpio = dias.map(function (d) { return { id: d.id || null, nombre: d.nombre, es_descanso: !!d.es_descanso,
         ejercicios: d.es_descanso ? [] : d.ejercicios.map(function (e) { return { id: e.id || null, nombre: e.nombre, bloque: e.bloque || '', aviso: e.aviso || '', enlace: e.enlace || '',
-          series: e.series.map(function (x) { return { id: x.id || null, reps: x.reps || '', rir: x.rir || '', descanso: x.descanso === '' || x.descanso == null ? '' : String(x.descanso), notas: x.notas || '' }; }) }; }) }; });
+          modo: e.modo || 'fuerza',
+          series: e.series.map(function (x) { return Object.assign({ id: x.id || null, reps: x.reps || '', rir: x.rir || '', descanso: x.descanso === '' || x.descanso == null ? '' : String(x.descanso), notas: x.notas || '' },
+            { distancia: x.distancia == null ? '' : String(x.distancia), tiempo: x.tiempo == null ? '' : String(x.tiempo), pulso: x.pulso == null ? '' : String(x.pulso),
+              esfuerzo: x.esfuerzo == null ? '' : String(x.esfuerzo), peso: x.peso == null ? '' : String(x.peso) }); }) }; }) }; });
       var r = await rest('/rest/v1/rpc/guarda_rutina', { method: 'POST', body: { p_rutina: rutinaId, p_dias: limpio } });
       cache = {};
       return r;
