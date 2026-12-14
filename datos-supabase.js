@@ -922,7 +922,7 @@
         if (!l || !l.length) continue;
         var f = await DB.fichaLee(l[0].id);
         var m = await rest('/rest/v1/medidas?select=fecha,peso&perfil_id=eq.' + l[0].id + '&peso=not.is.null&order=fecha.desc&limit=1');
-        return { ficha: f, peso: m && m[0] ? { fecha: m[0].fecha, kg: Number(m[0].peso) } : null };
+        return { pid: l[0].id, ficha: f, peso: m && m[0] ? { fecha: m[0].fecha, kg: Number(m[0].peso) } : null };
       }
       return null;
     }
