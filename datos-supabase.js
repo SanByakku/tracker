@@ -848,6 +848,19 @@
         headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
     }
   };
+  /* Cardio del día (072, 14/12/2026): fuera de la sesión de entreno. Una fila por
+     perfil y fecha con los tipos y los minutos; quitarlo deja la fila vacía. */
+  var cardio = {
+    lee: async function (idApp, desde) {
+      var q = '/rest/v1/cardio_dia?select=fecha,tipos,minutos&perfil_id=eq.' + (await pidDe(idApp)) + (desde ? '&fecha=gte.' + desde : '') + '&order=fecha.asc&limit=2000';
+      return ((await rest(q)) || []).filter(function (r) { return (r.tipos && r.tipos.length) || r.minutos; });
+    },
+    pon: async function (idApp, fecha, tipos, minutos) {
+      await rest('/rest/v1/cardio_dia?on_conflict=perfil_id,fecha', { method: 'POST',
+        body: [{ perfil_id: await pidDe(idApp), fecha: fecha, tipos: tipos || [], minutos: minutos == null || minutos === '' ? null : Number(minutos) }],
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
+    }
+  };
   /* Registro de la dieta del día (DIETA). Un dia_dieta por perfil y fecha; el
      estado completo de las líneas va en dia_dieta.notas (JSON) y cada línea
      tocada también como fila de «consumo». */
@@ -1404,6 +1417,6 @@
       try { var p = String(ses.access_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
         return String((JSON.parse(decodeURIComponent(escape(atob(p)))) || {}).email || ''); } catch (e) { return ''; }
     },
-    checks: checks, push: push, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, avisos: avisos, errores: errores, volumen: volumen, cuotas: cuotas, suple: suple, parejas: parejas, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+    checks: checks, push: push, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, avisos: avisos, errores: errores, volumen: volumen, cuotas: cuotas, cardio: cardio, suple: suple, parejas: parejas, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
