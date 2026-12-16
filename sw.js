@@ -2,13 +2,14 @@
    - Archivos de la app: copia primero; en paralelo se pide a la red y se guarda la nueva para la próxima vez.
      El aviso de versión nueva de la app (que pide «?v=…» directo a la red) avisa cuando hay otra versión.
    - Las llamadas a la hoja, a Google y a la base nunca pasan por aquí. */
-const CACHE = 'tracker-v4';
+const CACHE = 'tracker-v5';
 /* datos-supabase.js entra en la copia de arranque. Sin el no hay base de datos:
    la app cae a la hoja y lo unico que se nota es que faltan cosas. gestor.js no
    entra: son 300 KB que solo usa quien gestiona, y los asesorados no. */
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './datos-supabase.js',
                 './icon-192.png', './icon-512.png', './icon-maskable-512.png',
-                './apple-touch-icon.png'];
+                './apple-touch-icon.png',
+                './gestor.webmanifest', './gestor-192.png', './gestor-512.png'];
 /* El mismo archivo sin la parte de despues del «?». Los archivos llevan «?r=» y
    «?b=» con la version, asi que una copia guardada de la version anterior no
    responde a la direccion nueva: hay que buscarla por el camino. */
