@@ -174,6 +174,19 @@
     ses = s;
     try { if (s) localStorage.setItem(SESK, JSON.stringify(s)); else localStorage.removeItem(SESK); } catch (e) {}
   }
+  /* 17/12 · Revisión M-13: con varias pestañas o ventanas, la que renueva el permiso
+     lo guarda; las demás lo cogen al momento en vez de usar el viejo (que ya no vale). */
+  function sesDelAlmacen() { try { return JSON.parse(localStorage.getItem(SESK) || 'null'); } catch (e) { return null; } }
+  try { if (window.addEventListener) window.addEventListener('storage', function (ev) { if (ev.key === SESK) ses = sesDelAlmacen(); }); } catch (e) {}
+  /* M-15: ninguna petición se queda colgada para siempre (bloqueaba la cola) */
+  var ESPERA_MAX = 30000;
+  function conTope(url, op) {
+    var c = typeof AbortController === 'function' ? new AbortController() : null;
+    var t = c ? setTimeout(function () { c.abort(); }, ESPERA_MAX) : null;
+    return fetchRed(url, Object.assign({}, op, c ? { signal: c.signal } : {}))
+      .catch(function (e) { if (c && c.signal.aborted) throw new Error('sin respuesta de la base: prueba más tarde'); throw e; })
+      .finally(function () { if (t) clearTimeout(t); });
+  }
   var fetchRed = window.fetch.bind(window);
   async function rest(ruta, o) {
     o = o || {};
@@ -183,7 +196,7 @@
     var h = { apikey: KEY_SB, 'Content-Type': 'application/json' };
     if (ses && ses.access_token) h.Authorization = 'Bearer ' + ses.access_token;
     if (o.headers) for (var k in o.headers) h[k] = o.headers[k];
-    var r = await fetchRed(URL_SB + ruta, { method: o.method || 'GET', headers: h, body: o.body ? JSON.stringify(o.body) : undefined });
+    var r = await conTope(URL_SB + ruta, { method: o.method || 'GET', headers: h, body: o.body ? JSON.stringify(o.body) : undefined });
     if (r.status === 401 && !o.reintento) {
       /* Si otra petición ya renovó mientras esta iba de camino, basta con repetirla. */
       var nuevo = ses && ses.access_token && h.Authorization !== 'Bearer ' + ses.access_token;
@@ -206,9 +219,13 @@
     return renovando;
   }
   async function renuevaYa() {
+    /* Si otra pestaña ya lo renovó, vale el suyo */
+    var alm = sesDelAlmacen();
+    if (alm && ses && alm.access_token && alm.access_token !== ses.access_token && alm.expires_at && Date.now() / 1000 < alm.expires_at - 60) { ses = alm; return true; }
+    if (alm && alm.refresh_token) ses = alm;
     if (!ses || !ses.refresh_token) return false;
     try {
-      var r = await fetchRed(URL_SB + '/auth/v1/token?grant_type=refresh_token', {
+      var r = await conTope(URL_SB + '/auth/v1/token?grant_type=refresh_token', {
         method: 'POST', headers: { apikey: KEY_SB, 'Content-Type': 'application/json' },
         body: JSON.stringify({ refresh_token: ses.refresh_token }) });
       if (!r.ok) return false;
@@ -631,6 +648,11 @@
     return (l && l[0] && l[0].prefs) || {};
   }
   /* Cerrar la sesión de la base en todos los dispositivos (scope=global) */
+  /* 17/12 · Revisión M-06: «Cerrar sesión» de un solo aparato también la cierra en el servidor */
+  async function cierraEsta() {
+    try { if (ses) await rest('/auth/v1/logout?scope=local', { method: 'POST', body: {} }); }
+    finally { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {}; try { localStorage.removeItem(MAPK); localStorage.removeItem(PERFK); } catch (e) {} }
+  }
   async function cierraTodo() {
     try { if (ses) await rest('/auth/v1/logout?scope=global', { method: 'POST', body: {} }); }
     finally { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {}; try { localStorage.removeItem(MAPK); localStorage.removeItem(PERFK); } catch (e) {} }
@@ -1425,6 +1447,6 @@
       try { var p = String(ses.access_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
         return String((JSON.parse(decodeURIComponent(escape(atob(p)))) || {}).email || ''); } catch (e) { return ''; }
     },
-    checks: checks, push: push, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, avisos: avisos, errores: errores, volumen: volumen, cuotas: cuotas, cardio: cardio, suple: suple, maquinas: maquinas, parejas: parejas, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+    checks: checks, push: push, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, cierraEsta: cierraEsta, peso: peso, avisos: avisos, errores: errores, volumen: volumen, cuotas: cuotas, cardio: cardio, suple: suple, maquinas: maquinas, parejas: parejas, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
