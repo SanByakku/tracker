@@ -772,6 +772,13 @@
       } catch (e) { return null; }
     }
   };
+  /* Duración de las sesiones (migración 081): de la primera a la última serie.
+     lista(idApp, n) → [{dia, ciclo, fecha, minutos, series}], la más reciente primero. */
+  var duraciones = {
+    lista: async function (idApp, n) {
+      return (await rest('/rest/v1/rpc/duracion_sesiones', { method: 'POST', body: { p_perfil: await pidDe(idApp), p_n: n || 40 } })) || [];
+    }
+  };
   /* Máquinas por gimnasio (migración 075): se comparten entre quienes tienen un gimnasio
      con el mismo nombre. lista() → { gimnasio: [{nombre, libras}] } */
   var maquinas = {
@@ -1447,6 +1454,6 @@
       try { var p = String(ses.access_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
         return String((JSON.parse(decodeURIComponent(escape(atob(p)))) || {}).email || ''); } catch (e) { return ''; }
     },
-    checks: checks, push: push, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, cierraEsta: cierraEsta, peso: peso, avisos: avisos, errores: errores, volumen: volumen, cuotas: cuotas, cardio: cardio, suple: suple, maquinas: maquinas, parejas: parejas, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+    checks: checks, push: push, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, cierraEsta: cierraEsta, peso: peso, avisos: avisos, errores: errores, volumen: volumen, cuotas: cuotas, cardio: cardio, suple: suple, maquinas: maquinas, duraciones: duraciones, parejas: parejas, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
