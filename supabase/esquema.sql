@@ -2520,43 +2520,24 @@ CREATE OR REPLACE FUNCTION public.rescata_avisos()
  SET search_path TO 'public', 'extensions', 'vault'
 AS $function$
 declare
-  MARGEN constant int := 60;          -- segundos de cortesia para la cadena de saltos
-  llave text;
-  destino text;
-  cuantos int;
+  MARGEN constant int := 60;
+  llave text; destino text; cuantos int;
 begin
-  select count(*) into cuantos
-    from push_avisos
-   where estado = 'pendiente'
-     and enviar_en <= now() - make_interval(secs => MARGEN);
-
-  if cuantos = 0 then
-    return jsonb_build_object('rescatados', 0);
-  end if;
-
-  select decrypted_secret into llave
-    from vault.decrypted_secrets where name = 'service_key';
-  select decrypted_secret into destino
-    from vault.decrypted_secrets where name = 'functions_url';
-
+  select count(*) into cuantos from push_avisos
+   where estado = 'pendiente' and enviar_en <= now() - make_interval(secs => MARGEN);
+  if cuantos = 0 then return jsonb_build_object('rescatados', 0); end if;
+  select decrypted_secret into llave from vault.decrypted_secrets where name = 'service_key';
+  select decrypted_secret into destino from vault.decrypted_secrets where name = 'functions_url';
   if llave is null or destino is null then
-    return jsonb_build_object('rescatados', 0, 'falta',
-      'pon service_key y functions_url en el Vault');
+    return jsonb_build_object('rescatados', 0, 'falta', 'pon service_key y functions_url en el Vault');
   end if;
-
   perform net.http_post(
-    url     := destino || '/push',
-    headers := jsonb_build_object(
-                 'Content-Type', 'application/json',
-                 'Authorization', 'Bearer ' || llave,
-                 'apikey', llave),
-    body    := jsonb_build_object('accion', 'rescata'),
-    timeout_milliseconds := 20000
-  );
-
+    url := destino || '/push',
+    headers := jsonb_build_object('Content-Type', 'application/json', 'apikey', llave),
+    body := jsonb_build_object('accion', 'rescata'),
+    timeout_milliseconds := 20000);
   return jsonb_build_object('pendientes', cuantos, 'llamada', true);
-end;
-$function$
+end; $function$
 ;
 
 CREATE OR REPLACE FUNCTION public.respaldo_para(correo text)
@@ -2867,7 +2848,7 @@ create policy alimentos_alta on public.alimentos as PERMISSIVE for INSERT to aut
 
 create policy alimentos_cambia on public.alimentos as PERMISSIVE for UPDATE to authenticated using (((perfil_id = ( SELECT mi_perfil() AS mi_perfil)) OR ( SELECT es_gestor() AS es_gestor))) with check (((perfil_id = ( SELECT mi_perfil() AS mi_perfil)) OR ( SELECT es_gestor() AS es_gestor)));
 
-create policy alimentos_pareja on public.alimentos as PERMISSIVE for SELECT to public using (cocina_con(perfil_id));
+create policy alimentos_pareja on public.alimentos as PERMISSIVE for SELECT to authenticated using (cocina_con(perfil_id));
 
 create policy alimentos_quita on public.alimentos as PERMISSIVE for DELETE to authenticated using (((perfil_id = ( SELECT mi_perfil() AS mi_perfil)) OR ( SELECT es_gestor() AS es_gestor)));
 
@@ -2899,7 +2880,7 @@ create policy checks_ver on public.checks as PERMISSIVE for SELECT to authentica
 
 create policy comidas_mias on public.comidas as PERMISSIVE for ALL to authenticated using (((perfil_id = ( SELECT mi_perfil() AS mi_perfil)) OR ( SELECT es_gestor() AS es_gestor))) with check (((perfil_id = ( SELECT mi_perfil() AS mi_perfil)) OR ( SELECT es_gestor() AS es_gestor)));
 
-create policy comidas_pareja on public.comidas as PERMISSIVE for SELECT to public using (cocina_con(perfil_id));
+create policy comidas_pareja on public.comidas as PERMISSIVE for SELECT to authenticated using (cocina_con(perfil_id));
 
 create policy comidas_pauta_del on public.comidas as RESTRICTIVE for DELETE to authenticated using (( SELECT es_gestor() AS es_gestor));
 
@@ -2925,7 +2906,7 @@ create policy dia_dieta_modulo_ins on public.dia_dieta as RESTRICTIVE for INSERT
 
 create policy dia_dieta_modulo_upd on public.dia_dieta as RESTRICTIVE for UPDATE to authenticated using (true) with check ((( SELECT es_gestor() AS es_gestor) OR tiene_modulo(perfil_id, 'dieta'::text)));
 
-create policy dia_dieta_pareja on public.dia_dieta as PERMISSIVE for SELECT to public using (cocina_con(perfil_id));
+create policy dia_dieta_pareja on public.dia_dieta as PERMISSIVE for SELECT to authenticated using (cocina_con(perfil_id));
 
 create policy dias_mias on public.dias as PERMISSIVE for ALL to authenticated using (((perfil_id = ( SELECT mi_perfil() AS mi_perfil)) OR ( SELECT es_gestor() AS es_gestor))) with check (((perfil_id = ( SELECT mi_perfil() AS mi_perfil)) OR ( SELECT es_gestor() AS es_gestor)));
 
@@ -2939,7 +2920,7 @@ create policy dieta_migracion_gestor on public.dieta_migracion as PERMISSIVE for
 
 create policy dietas_mias on public.dietas as PERMISSIVE for ALL to authenticated using (((perfil_id = ( SELECT mi_perfil() AS mi_perfil)) OR ( SELECT es_gestor() AS es_gestor))) with check (((perfil_id = ( SELECT mi_perfil() AS mi_perfil)) OR ( SELECT es_gestor() AS es_gestor)));
 
-create policy dietas_pareja on public.dietas as PERMISSIVE for SELECT to public using (cocina_con(perfil_id));
+create policy dietas_pareja on public.dietas as PERMISSIVE for SELECT to authenticated using (cocina_con(perfil_id));
 
 create policy dietas_pauta_del on public.dietas as RESTRICTIVE for DELETE to authenticated using (( SELECT es_gestor() AS es_gestor));
 
@@ -2973,7 +2954,7 @@ create policy gimnasios_mias on public.gimnasios as PERMISSIVE for ALL to authen
 
 create policy items_mias on public.items as PERMISSIVE for ALL to authenticated using (((perfil_id = ( SELECT mi_perfil() AS mi_perfil)) OR ( SELECT es_gestor() AS es_gestor))) with check (((perfil_id = ( SELECT mi_perfil() AS mi_perfil)) OR ( SELECT es_gestor() AS es_gestor)));
 
-create policy items_pareja on public.items as PERMISSIVE for SELECT to public using (cocina_con(perfil_id));
+create policy items_pareja on public.items as PERMISSIVE for SELECT to authenticated using (cocina_con(perfil_id));
 
 create policy items_pauta_del on public.items as RESTRICTIVE for DELETE to authenticated using (( SELECT es_gestor() AS es_gestor));
 
@@ -2981,15 +2962,15 @@ create policy items_pauta_ins on public.items as RESTRICTIVE for INSERT to authe
 
 create policy items_pauta_upd on public.items as RESTRICTIVE for UPDATE to authenticated using (( SELECT es_gestor() AS es_gestor)) with check (( SELECT es_gestor() AS es_gestor));
 
-create policy maquinas_gestor on public.maquinas as PERMISSIVE for ALL to public using (( SELECT es_gestor() AS es_gestor)) with check (( SELECT es_gestor() AS es_gestor));
+create policy maquinas_gestor on public.maquinas as PERMISSIVE for ALL to authenticated using (( SELECT es_gestor() AS es_gestor)) with check (( SELECT es_gestor() AS es_gestor));
 
 create policy medidas_mias on public.medidas as PERMISSIVE for ALL to authenticated using (((perfil_id = ( SELECT mi_perfil_alta() AS mi_perfil_alta)) OR ( SELECT es_gestor() AS es_gestor))) with check (((perfil_id = ( SELECT mi_perfil_alta() AS mi_perfil_alta)) OR ( SELECT es_gestor() AS es_gestor)));
 
 create policy objetivos_mios on public.objetivos as PERMISSIVE for ALL to authenticated using (((perfil_id = ( SELECT mi_perfil() AS mi_perfil)) OR ( SELECT es_gestor() AS es_gestor))) with check (((perfil_id = ( SELECT mi_perfil() AS mi_perfil)) OR ( SELECT es_gestor() AS es_gestor)));
 
-create policy parejas_gestor on public.parejas as PERMISSIVE for ALL to public using (( SELECT es_gestor() AS es_gestor)) with check (( SELECT es_gestor() AS es_gestor));
+create policy parejas_gestor on public.parejas as PERMISSIVE for ALL to authenticated using (( SELECT es_gestor() AS es_gestor)) with check (( SELECT es_gestor() AS es_gestor));
 
-create policy parejas_mias on public.parejas as PERMISSIVE for SELECT to public using (((a = ( SELECT mi_perfil_alta() AS mi_perfil_alta)) OR (b = ( SELECT mi_perfil_alta() AS mi_perfil_alta))));
+create policy parejas_mias on public.parejas as PERMISSIVE for SELECT to authenticated using (((a = ( SELECT mi_perfil_alta() AS mi_perfil_alta)) OR (b = ( SELECT mi_perfil_alta() AS mi_perfil_alta))));
 
 create policy perfiles_alta on public.perfiles as PERMISSIVE for INSERT to authenticated with check (( SELECT es_gestor() AS es_gestor));
 
@@ -3047,7 +3028,7 @@ create policy sesiones_modulo_ins on public.sesiones as RESTRICTIVE for INSERT t
 
 create policy sesiones_modulo_upd on public.sesiones as RESTRICTIVE for UPDATE to authenticated using (true) with check ((( SELECT es_gestor() AS es_gestor) OR tiene_modulo(perfil_id, 'entreno'::text)));
 
-create policy suple_stock_mio on public.suple_stock as PERMISSIVE for ALL to public using (((perfil_id = ( SELECT mi_perfil_alta() AS mi_perfil_alta)) OR ( SELECT es_gestor() AS es_gestor))) with check (((perfil_id = ( SELECT mi_perfil_alta() AS mi_perfil_alta)) OR ( SELECT es_gestor() AS es_gestor)));
+create policy suple_stock_mio on public.suple_stock as PERMISSIVE for ALL to authenticated using (((perfil_id = ( SELECT mi_perfil_alta() AS mi_perfil_alta)) OR ( SELECT es_gestor() AS es_gestor))) with check (((perfil_id = ( SELECT mi_perfil_alta() AS mi_perfil_alta)) OR ( SELECT es_gestor() AS es_gestor)));
 
 create policy usuarios_gestor_lee on public.usuarios as PERMISSIVE for SELECT to authenticated using (es_gestor());
 

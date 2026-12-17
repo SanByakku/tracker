@@ -12,7 +12,17 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const URL_SB = Deno.env.get('SUPABASE_URL')!;
-const SERVICIO = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+/* Llave de servicio: la nueva (sb_secret_…, en SUPABASE_SECRET_KEYS). La antigua
+   (SUPABASE_SERVICE_ROLE_KEY) solo se usa si la nueva no está. 17/12/2026. */
+function llavesServicio(): string[] {
+  const l: string[] = [];
+  try { const k = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}'); for (const v of Object.values(k)) if (typeof v === 'string' && v) l.push(v); } catch { /* sin llaves nuevas */ }
+  const vieja = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+  if (vieja && (!l.length || vieja.startsWith('sb_secret_')) && !l.includes(vieja)) l.push(vieja);
+  return l;
+}
+const LLAVES = llavesServicio();
+const SERVICIO = LLAVES[0];
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, content-type, apikey',

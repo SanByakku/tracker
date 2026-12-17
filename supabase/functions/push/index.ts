@@ -19,7 +19,23 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 import * as webpush from 'jsr:@negrel/webpush@0.5.0';
 
 const URL_SB = Deno.env.get('SUPABASE_URL')!;
-const SERVICIO = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+/* Llave de servicio: la nueva (sb_secret_…, en SUPABASE_SECRET_KEYS). La antigua
+   (SUPABASE_SERVICE_ROLE_KEY) solo se usa si la nueva no está. 17/12/2026. */
+function llavesServicio(): string[] {
+  const l: string[] = [];
+  try { const k = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}'); for (const v of Object.values(k)) if (typeof v === 'string' && v) l.push(v); } catch { /* sin llaves nuevas */ }
+  const vieja = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+  if (vieja && (!l.length || vieja.startsWith('sb_secret_')) && !l.includes(vieja)) l.push(vieja);
+  return l;
+}
+const LLAVES = llavesServicio();
+/* Quien llama con la llave de servicio (pg_cron o la propia función): va en «apikey». */
+function esServicio(req: Request): boolean {
+  const a = req.headers.get('apikey') || '';
+  const b = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  return LLAVES.some((k) => k && (a === k || b === k));
+}
+const SERVICIO = LLAVES[0];
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, content-type, apikey',
@@ -95,7 +111,7 @@ async function manda(perfil: string, titulo: string, cuerpo: string) {
   if (!subs?.length) return { enviados: 0, fallos: ['sin suscripcion'] };
   const c = await claves();
   const vk = await webpush.importVapidKeys({ publicKey: JSON.parse(c.publica), privateKey: JSON.parse(c.privada) });
-  const app = await webpush.ApplicationServer.new({ contactInformation: Deno.env.get('VAPID_CONTACTO') ?? 'mailto:avisos@invalid.example', vapidKeys: vk });
+  const app = await webpush.ApplicationServer.new({ contactInformation: Deno.env.get('VAPID_CONTACTO') ?? 'https://sanbyakku.github.io/tracker/', vapidKeys: vk });
   const carga = JSON.stringify({ titulo, cuerpo, tag: 'descanso' });
   let enviados = 0; const fallos: string[] = [];
   for (const s of subs) {
@@ -131,7 +147,7 @@ async function espera(id: string) {
       try {
         const r = await fetch(`${URL_SB}/functions/v1/push`, {
           method: 'POST',
-          headers: { Authorization: 'Bearer ' + SERVICIO, apikey: SERVICIO, 'Content-Type': 'application/json' },
+          headers: { apikey: SERVICIO, 'Content-Type': 'application/json' },
           body: JSON.stringify({ accion: 'sigue', id }),
         });
         if (r.ok) return;
@@ -169,7 +185,7 @@ Deno.serve(async (req) => {
     /* Siguiente salto de una espera larga. Va antes del control de usuario:
        la funcion se llama a si misma con la llave de servicio, no como nadie. */
     if (accion === 'sigue') {
-      if (req.headers.get('Authorization') !== 'Bearer ' + SERVICIO) return json({ error: 'no' }, 401);
+      if (!esServicio(req)) return json({ error: 'no' }, 401);
       arranca(String(cuerpo.id || ''));
       return json({ ok: true });
     }
@@ -183,7 +199,7 @@ Deno.serve(async (req) => {
        fin de un descanso. Es la red de seguridad, y tambien la salida de lo
        programado (dia de check), que solo inserta la fila. */
     if (accion === 'rescata') {
-      if (req.headers.get('Authorization') !== 'Bearer ' + SERVICIO) return json({ error: 'no' }, 401);
+      if (!esServicio(req)) return json({ error: 'no' }, 401);
       const sb = admin();
       const limite = new Date(Date.now() - 30 * 1000).toISOString();
       const { data: viejos } = await sb.from('push_avisos')
