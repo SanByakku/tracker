@@ -750,6 +750,14 @@
       } catch (e) { return null; }
     }
   };
+  /* Máquinas por gimnasio (migración 075): se comparten entre quienes tienen un gimnasio
+     con el mismo nombre. lista() → { gimnasio: [{nombre, libras}] } */
+  var maquinas = {
+    lista: async function () { return (await rest('/rest/v1/rpc/maquinas_lee', { method: 'POST', body: {} })) || {}; },
+    pon: async function (gym, nombre, libras) {
+      return rest('/rest/v1/rpc/maquina_pon', { method: 'POST', body: { p_gimnasio: String(gym || ''), p_nombre: String(nombre || ''), p_libras: !!libras } });
+    }
+  };
   var suple = {
     lee: async function (idApp) {
       var pid = await pidDe(idApp);
@@ -1417,6 +1425,6 @@
       try { var p = String(ses.access_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
         return String((JSON.parse(decodeURIComponent(escape(atob(p)))) || {}).email || ''); } catch (e) { return ''; }
     },
-    checks: checks, push: push, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, avisos: avisos, errores: errores, volumen: volumen, cuotas: cuotas, cardio: cardio, suple: suple, parejas: parejas, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+    checks: checks, push: push, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, peso: peso, avisos: avisos, errores: errores, volumen: volumen, cuotas: cuotas, cardio: cardio, suple: suple, maquinas: maquinas, parejas: parejas, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
