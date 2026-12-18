@@ -785,6 +785,15 @@
     },
     borra: async function (id) { await rest('/rest/v1/notas_banco?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); }
   };
+  /* Plantillas de día (086): un día de rutina guardado para reutilizarlo; solo del gestor */
+  var plantillasDia = {
+    lista: async function () { return (await rest('/rest/v1/plantillas_dia?select=id,nombre,contenido,creado_en&order=creado_en.desc&limit=200')) || []; },
+    crea: async function (nombre, contenido) {
+      var r = await rest('/rest/v1/plantillas_dia', { method: 'POST', body: [{ nombre: String(nombre || '').trim().slice(0, 60), contenido: contenido }], headers: { Prefer: 'return=representation' } });
+      return r && r[0];
+    },
+    borra: async function (id) { await rest('/rest/v1/plantillas_dia?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); }
+  };
   var duraciones = {
     lista: async function (idApp, n) {
       return (await rest('/rest/v1/rpc/duracion_sesiones', { method: 'POST', body: { p_perfil: await pidDe(idApp), p_n: n || 40 } })) || [];
@@ -1467,6 +1476,6 @@
       try { var p = String(ses.access_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
         return String((JSON.parse(decodeURIComponent(escape(atob(p)))) || {}).email || ''); } catch (e) { return ''; }
     },
-    checks: checks, push: push, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, cierraEsta: cierraEsta, peso: peso, avisos: avisos, errores: errores, volumen: volumen, cuotas: cuotas, cardio: cardio, suple: suple, maquinas: maquinas, duraciones: duraciones, notasBanco: notasBanco, parejas: parejas, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+    checks: checks, push: push, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, cierraEsta: cierraEsta, peso: peso, avisos: avisos, errores: errores, volumen: volumen, cuotas: cuotas, cardio: cardio, suple: suple, maquinas: maquinas, duraciones: duraciones, notasBanco: notasBanco, plantillasDia: plantillasDia, parejas: parejas, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();
