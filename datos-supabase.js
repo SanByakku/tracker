@@ -1266,7 +1266,7 @@
     /* Mesociclo nuevo como borrador (056): la persona no lo ve hasta activarlo */
     borrador: async function (idApp) {
       var pid = await pidDe(idApp);
-      var l = await rest('/rest/v1/rutinas?select=id,nombre,creado_en&perfil_id=eq.' + pid + '&borrador=is.true&es_plantilla=is.false&order=creado_en.desc&limit=1');
+      var l = await rest('/rest/v1/rutinas?select=id,nombre,creado_en,programada,programada_error&perfil_id=eq.' + pid + '&borrador=is.true&es_plantilla=is.false&order=creado_en.desc&limit=1');
       return (l && l[0]) || null;
     },
     creaBorrador: async function (idApp, desde) {
@@ -1274,15 +1274,17 @@
       return rest('/rest/v1/rpc/rutina_borrador', { method: 'POST', body: { p_perfil: pid, p_desde: desde || null } });
     },
     activaBorrador: async function (rid) { var r = await rest('/rest/v1/rpc/activa_borrador', { method: 'POST', body: { p_rutina: rid } }); cache = {}; return r; },
+    /* Que el borrador entre solo un día (085); null quita la programación */
+    programaBorrador: async function (rid, fecha) { return rest('/rest/v1/rpc/programa_borrador', { method: 'POST', body: { p_rutina: rid, p_fecha: fecha || null } }); },
     descartaBorrador: async function (rid) { return rest('/rest/v1/rpc/descarta_borrador', { method: 'POST', body: { p_rutina: rid } }); },
     /* Una rutina concreta por su id (el borrador), con la misma forma que «lee» */
     leeRutina: async function (idApp, rid) {
       var pid = await pidDe(idApp);
-      var sel = 'id,nombre,dias(id,nombre,orden,es_descanso,ejercicios(id,orden,bloque,aviso,nota_bloque,nombre,enlace,modo,series_prescritas(id,orden,reps,rir,descanso,notas,distancia,tiempo,pulso,esfuerzo,peso)))';
+      var sel = 'id,nombre,programada,programada_error,dias(id,nombre,orden,es_descanso,ejercicios(id,orden,bloque,aviso,nota_bloque,nombre,enlace,modo,series_prescritas(id,orden,reps,rir,descanso,notas,distancia,tiempo,pulso,esfuerzo,peso)))';
       var rs = await rest('/rest/v1/rutinas?select=' + encodeURIComponent(sel) + '&id=eq.' + rid + '&perfil_id=eq.' + pid + '&dias.ejercicios.retirado=is.false');
       var r = rs && rs[0]; if (!r) throw new Error('ese borrador ya no está');
       var ord = function (a, b) { return (a.orden || 0) - (b.orden || 0); };
-      return { rutina: r.id, nombre: r.nombre, dias: (r.dias || []).slice().sort(ord).map(function (d) {
+      return { rutina: r.id, nombre: r.nombre, programada: r.programada || null, programadaError: r.programada_error || null, dias: (r.dias || []).slice().sort(ord).map(function (d) {
         return { id: d.id, nombre: d.nombre, es_descanso: !!d.es_descanso, conSesiones: false,
           ejercicios: (d.ejercicios || []).slice().sort(ord).map(function (e) {
             return { id: e.id, nombre: e.nombre, bloque: e.bloque || '', aviso: e.aviso || '', nota_bloque: e.nota_bloque || '', enlace: e.enlace || '', modo: e.modo || 'fuerza',
