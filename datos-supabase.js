@@ -153,7 +153,7 @@
         var f = met
           ? [i === 0 ? e.nombre : '', i === 0 ? '\u27E6' + e.modo + '\u27E7' + (e.config || '') + avTxt : '', metTxt(sp) || '—', '',
              sp.descanso == null ? '-' : descTxt(sp.descanso), sp.notas || '']
-          : [i === 0 ? e.nombre : '', i === 0 ? (e.config || '') + avTxt : '', sp.reps || '', sp.rir || '',
+          : [i === 0 ? e.nombre : '', i === 0 ? (e.modo === 'goma' ? '\u27E6goma\u27E7' : '') + (e.config || '') + avTxt : '', sp.reps || '', sp.rir || '',
              sp.descanso == null ? (sp.reps || sp.rir ? '-' : '') : descTxt(sp.descanso), sp.notas || ''];
         for (var n3 = 1; n3 <= NMIC; n3++) {
           var x = porSerie[sp.id + '|' + n3];
