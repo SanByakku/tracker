@@ -940,6 +940,9 @@
       (estado.x || []).forEach(function (x, i) { filas.push({ alimento_id: x.a || null, texto: String(x.nom || '').slice(0, 300),
         cantidad: +x.q || null, unidad: x.por === 'unidad' ? 'ud' : x.por === 'ración' ? 'ración' : x.por === '100 ml' ? 'ml' : 'g',
         estado: 'hecho', extra: true, orden: 1000 + i }); });
+      /* 20/12 · el cheat: una línea fuera del plan, en raciones (1 = 100 %) */
+      if (estado.ch && +estado.ch.pc > 0) filas.push({ alimento_id: null, texto: 'Cheat', cantidad: Math.round(+estado.ch.pc) / 100, unidad: 'ración',
+        estado: 'hecho', extra: true, orden: 2000 });
       return filas;
     },
     guarda: async function (idApp, fecha, tipo, estado) {
