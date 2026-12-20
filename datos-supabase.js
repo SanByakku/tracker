@@ -792,7 +792,10 @@
       var r = await rest('/rest/v1/plantillas_dia', { method: 'POST', body: [{ nombre: String(nombre || '').trim().slice(0, 60), contenido: contenido }], headers: { Prefer: 'return=representation' } });
       return r && r[0];
     },
-    borra: async function (id) { await rest('/rest/v1/plantillas_dia?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); }
+    borra: async function (id) { await rest('/rest/v1/plantillas_dia?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); },
+    renombra: async function (id, nombre) {
+      await rest('/rest/v1/plantillas_dia?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: { nombre: String(nombre || '').trim().slice(0, 60) }, headers: { Prefer: 'return=minimal' } });
+    }
   };
   var duraciones = {
     lista: async function (idApp, n) {
