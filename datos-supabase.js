@@ -835,6 +835,24 @@
         { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
     }
   };
+  /* Aviso de comida (BUILD 143): {"1":"08:00","3":"14:30","4":""}, por número de comida.
+     '' = sin aviso. El servidor (avisa_comidas, cada 5 minutos) manda el aviso a esa hora. */
+  var avisosComida = {
+    lee: async function (idApp) {
+      var pid = await pidDe(idApp);
+      var r = await rest('/rest/v1/avisos_comida?select=horas&perfil_id=eq.' + pid);
+      return (r && r[0] && r[0].horas) || {};
+    },
+    guarda: async function (idApp, horas) {
+      var pid = await pidDe(idApp), h = {};
+      Object.keys(horas || {}).forEach(function (k) { var v = String(horas[k] || '');
+        if (/^\d{1,2}$/.test(k) && (v === '' || /^\d{2}:\d{2}$/.test(v))) h[k] = v; });
+      await rest('/rest/v1/avisos_comida?on_conflict=perfil_id', { method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: [{ perfil_id: pid, horas: h, actualizado: new Date().toISOString() }] });
+      return h;
+    }
+  };
   /* Avisos al abrir: día de check (ficha.dia_check, 1 = lunes … 7 = domingo) y último peso apuntado */
   var avisos = {
     mios: async function (idApp) {
@@ -1482,6 +1500,6 @@
       try { var p = String(ses.access_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
         return String((JSON.parse(decodeURIComponent(escape(atob(p)))) || {}).email || ''); } catch (e) { return ''; }
     },
-    checks: checks, push: push, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, cierraEsta: cierraEsta, peso: peso, avisos: avisos, errores: errores, volumen: volumen, cuotas: cuotas, cardio: cardio, suple: suple, maquinas: maquinas, duraciones: duraciones, notasBanco: notasBanco, plantillasDia: plantillasDia, parejas: parejas, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
+    checks: checks, push: push, consent: consent, privacidad: privacidad, faltaSesion: function () { return faltaSesion && !(usaSB && ses); }, cierraTodo: cierraTodo, cierraEsta: cierraEsta, peso: peso, avisos: avisos, avisosComida: avisosComida, errores: errores, volumen: volumen, cuotas: cuotas, cardio: cardio, suple: suple, maquinas: maquinas, duraciones: duraciones, notasBanco: notasBanco, plantillasDia: plantillasDia, parejas: parejas, registro: registro, rutinaPl: rutinaPl, ficha: ficha, gasto: gasto, dieta: dieta, rejilla: rejilla, huellaFila: huellaFila, huella: huella,
     fechaIso: fechaIso, cicloDeCol: cicloDeCol, _DB: DB, _accion: accion, _cache: function () { cache = {}; }, _casa: casaPerfiles, _mapa: function () { return SB_PERFILES; } };
 })();

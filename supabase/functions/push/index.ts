@@ -105,14 +105,15 @@ const SALTO = 110;
 const TOPE = 30 * 60;   // nada de esperas absurdas
 
 /* Manda un aviso a todos los moviles de un perfil. Devuelve cuantos salieron. */
-async function manda(perfil: string, titulo: string, cuerpo: string) {
+// tag: en el móvil, un aviso sustituye al anterior del mismo tipo, y solo a ese
+async function manda(perfil: string, titulo: string, cuerpo: string, tag = 'descanso') {
   const sb = admin();
   const { data: subs } = await sb.from('push_subs').select('endpoint,p256dh,auth').eq('perfil_id', perfil);
   if (!subs?.length) return { enviados: 0, fallos: ['sin suscripcion'] };
   const c = await claves();
   const vk = await webpush.importVapidKeys({ publicKey: JSON.parse(c.publica), privateKey: JSON.parse(c.privada) });
   const app = await webpush.ApplicationServer.new({ contactInformation: Deno.env.get('VAPID_CONTACTO') ?? 'https://sanbyakku.github.io/tracker/', vapidKeys: vk });
-  const carga = JSON.stringify({ titulo, cuerpo, tag: 'descanso' });
+  const carga = JSON.stringify({ titulo, cuerpo, tag });
   let enviados = 0; const fallos: string[] = [];
   for (const s of subs) {
     if (!endpointValido(String(s.endpoint))) { fallos.push('dirección no válida'); continue; }
@@ -203,14 +204,14 @@ Deno.serve(async (req) => {
       const sb = admin();
       const limite = new Date(Date.now() - 30 * 1000).toISOString();
       const { data: viejos } = await sb.from('push_avisos')
-        .select('id,perfil_id,texto').eq('estado', 'pendiente').lte('enviar_en', limite)
+        .select('id,perfil_id,texto,tipo').eq('estado', 'pendiente').lte('enviar_en', limite)
         .order('enviar_en').limit(50);
       let enviados = 0, perdidos = 0;
       for (const a of viejos || []) {
         const { data: mio } = await sb.from('push_avisos')
           .update({ estado: 'enviado' }).eq('id', a.id).eq('estado', 'pendiente').select('id');
         if (!mio?.length) continue;                              // lo cogio la cadena
-        const r = await manda(String(a.perfil_id), 'Tracker', String(a.texto || 'Te toca algo.'));
+        const r = await manda(String(a.perfil_id), 'Tracker', String(a.texto || 'Te toca algo.'), String(a.tipo || 'descanso'));
         if (r.enviados) enviados++; else perdidos++;
       }
       return json({ revisados: (viejos || []).length, enviados, perdidos });
