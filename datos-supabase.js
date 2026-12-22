@@ -656,8 +656,9 @@
     finally { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {}; try { localStorage.removeItem(MAPK); localStorage.removeItem(PERFK); } catch (e) {} }
   }
   async function cierraTodo() {
-    try { if (ses) await rest('/auth/v1/logout?scope=global', { method: 'POST', body: {} }); }
-    finally { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {}; try { localStorage.removeItem(MAPK); localStorage.removeItem(PERFK); } catch (e) {} }
+    // si falla no se borra nada: hay que poder decir que los demás siguen abiertos (22/12)
+    if (ses) await rest('/auth/v1/logout?scope=global', { method: 'POST', body: {} });
+    { guardaSes(null); ponModo(false); cache = {}; SB_PERFILES = {}; try { localStorage.removeItem(MAPK); localStorage.removeItem(PERFK); } catch (e) {} }
   }
   /* El perfil que la app llama «id» es el del script; en la base tiene otro */
   /* Respuesta del gestor al check de la semana (tabla checks, migración 041).
@@ -1018,7 +1019,7 @@
         var pid = l[0].id;
         var f = await DB.fichaLee(pid);
         var m = await rest('/rest/v1/medidas?select=fecha,peso&perfil_id=eq.' + pid + '&peso=not.is.null&order=fecha.desc&limit=1');
-        var o = await rest('/rest/v1/objetivos?select=tipo_dia,kcal,hc,prot,grasa,desde&perfil_id=eq.' + pid + '&order=desde.desc&limit=10');
+        var o = await rest('/rest/v1/objetivos?select=tipo_dia,kcal,hc,prot,grasa,desde&perfil_id=eq.' + pid + '&order=desde.desc&limit=200');
         var c = await rest('/rest/v1/calculos?select=creado_en,peso,gasto,objetivo&perfil_id=eq.' + pid + '&order=creado_en.desc&limit=1');
         var obj = {};
         (o || []).forEach(function (x) { if (!obj[x.tipo_dia]) obj[x.tipo_dia] = x; });
@@ -1152,8 +1153,8 @@
        de usuarios (solo lo puede leer el gestor). */
     pidPorClave: async function (idApp) {
       if (!idApp) return null;
-      var l = null;
-      try { l = await rest('/rest/v1/usuarios?select=perfil_id&clave=eq.' + encodeURIComponent(String(idApp).toLowerCase())); } catch (e) { return null; }
+      // un fallo de red no es «no existe»: que lo diga quien pregunta (22/12)
+      var l = await rest('/rest/v1/usuarios?select=perfil_id&clave=eq.' + encodeURIComponent(String(idApp).toLowerCase()));
       return (l && l[0] && l[0].perfil_id) || null;
     },
     /* Marca de que la dieta de esa persona ya se trajo de la hoja (052). Mientras
@@ -1178,8 +1179,9 @@
       var pid = await dieta.pid(correos) || await dieta.pidPorClave(idApp); if (!pid) return null;
       DIETA_PID[idApp] = pid;
       var dv = await dietaPorId(await vigenteId(pid)), prog = null;
-      try { var pl = await rest('/rest/v1/dietas?select=' + encodeURIComponent(SEL_DIETA) + '&perfil_id=eq.' + pid + '&tipo=eq.dieta&origen=eq.gestor&vigente_desde=gt.' + hoyD() + '&order=creada_en.desc&limit=1');
-            prog = ordenaDieta(pl && pl[0]); } catch (e) {}
+      // si esto falla se dice: callarlo enseñaba «sin dieta programada» teniéndola (22/12)
+      var pl = await rest('/rest/v1/dietas?select=' + encodeURIComponent(SEL_DIETA) + '&perfil_id=eq.' + pid + '&tipo=eq.dieta&origen=eq.gestor&vigente_desde=gt.' + hoyD() + '&order=creada_en.desc&limit=1');
+      prog = ordenaDieta(pl && pl[0]);
       return { pid: pid, dieta: dv, programada: prog };
     },
     /* Nombres de producto del pedido de suplementación de todos (el gestor los ve
@@ -1486,7 +1488,7 @@
       try {
         var reg = await navigator.serviceWorker.ready;
         var sub = await reg.pushManager.getSubscription();
-        if (sub) { await fn('baja', { endpoint: sub.endpoint }); await sub.unsubscribe(); }
+        if (sub) { try { await fn('baja', { endpoint: sub.endpoint }); } catch (e) { /* sin red: se da de baja aquí y el servidor la quita al fallarle */ } await sub.unsubscribe(); }
       } catch (err) {}
       return push.estado();
     }
